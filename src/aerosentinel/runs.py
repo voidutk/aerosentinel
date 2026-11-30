@@ -25,9 +25,13 @@ def cfg_dict(cfg: DictConfig) -> dict[str, Any]:
 
 
 def config_hash(cfg: DictConfig) -> str:
-    """Hash of everything that defines the experiment (all keys except ``seed``)."""
+    """Hash of everything that defines the experiment (all keys except ``seed``).
+
+    ``allow_dirty`` is excluded too: it changes provenance checks, not results.
+    """
     d = cfg_dict(cfg)
     d.pop("seed", None)
+    d.pop("allow_dirty", None)
     return hashlib.sha256(json.dumps(d, sort_keys=True).encode()).hexdigest()[:16]
 
 
@@ -58,19 +62,23 @@ def prepare_dev_from_cfg(cfg: DictConfig) -> DevData:
     )
 
 
-#: Generated outputs: changes here do not make the tree dirty (``evaluate`` writes results
-#: JSONs and ``make_tables`` rewrites README tables while a batch of runs is in progress).
-GENERATED_PATHS: tuple[str, ...] = ("reports/results", "README.md")
+#: Paths whose content determines a trained model or a metric: the package, the Hydra configs
+#: and the locked environment. Edits elsewhere (README, docs, tests, reporting scripts) do not
+#: change any number, so they do not make a run dirty.
+COMPUTE_PATHS: tuple[str, ...] = ("src", "configs", "pyproject.toml", "uv.lock")
+
+
+class DirtyTreeError(RuntimeError):
+    """A run was started from uncommitted code or configs."""
 
 
 def git_info(root: Path) -> dict[str, Any]:
-    """Current commit SHA and whether tracked code or config had uncommitted changes.
+    """Current commit SHA and whether the code that computes results differs from it.
 
-    Untracked files and the generated outputs in :data:`GENERATED_PATHS` do not count as
-    dirty. Generated outputs feed no computation. Untracked files are ignored so that logs
-    and scratch output do not flag every run; note that an untracked source file *could*
-    change results and would not be flagged. Configs are covered separately: their resolved
-    content is recorded in every run (``config`` and ``config_hash``).
+    ``dirty`` is True when any path in :data:`COMPUTE_PATHS` has uncommitted changes,
+    including untracked files there (a new, uncommitted source or config file could change
+    results). Changes elsewhere do not count. Call this at process start, before any work, so
+    the record describes the code that was imported.
     """
 
     def _git(*args: str) -> str:
@@ -81,16 +89,23 @@ def git_info(root: Path) -> dict[str, Any]:
         except (OSError, subprocess.CalledProcessError):
             return ""
 
-    return {
-        "sha": _git("rev-parse", "HEAD") or None,
-        "dirty": bool(
-            _git(
-                "status",
-                "--porcelain",
-                "--untracked-files=no",
-                "--",
-                ".",
-                *(f":(exclude){p}" for p in GENERATED_PATHS),
-            )
-        ),
-    }
+    sha = _git("rev-parse", "HEAD") or None
+    status = _git("status", "--porcelain", "--untracked-files=all", "--", *COMPUTE_PATHS)
+    return {"sha": sha, "dirty": bool(status), "paths": list(COMPUTE_PATHS)}
+
+
+def require_clean(info: dict[str, Any], allow_dirty: bool) -> None:
+    """Refuse to start a run from uncommitted code unless ``allow_dirty`` (tests only).
+
+    Raises
+    ------
+    DirtyTreeError
+        If the tree is dirty (or not a git checkout) and ``allow_dirty`` is False.
+    """
+    if allow_dirty:
+        return
+    if info.get("sha") is None or info.get("dirty"):
+        raise DirtyTreeError(
+            f"refusing to train from uncommitted code ({info}); commit first, "
+            "or pass allow_dirty=true (tests only; recorded in the run)"
+        )

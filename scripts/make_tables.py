@@ -179,7 +179,9 @@ def _ncmapss_runs(results: list[Result], primary: bool = True) -> list[Result]:
     caps = primary_caps(results)
     rows = []
     for r in results:
-        if not r["dataset"].startswith("ncmapss-") or r["model"] == "data":
+        if not r["dataset"].startswith("ncmapss-") or r["model"] != "lgbm":
+            continue
+        if r["setting"].startswith("lofco") or "summary" not in r:
             continue
         is_primary = (
             caps.get(r["dataset"], r["config"]["data"]["cap"]) == r["config"]["data"]["cap"]
@@ -191,7 +193,8 @@ def _ncmapss_runs(results: list[Result], primary: bool = True) -> list[Result]:
     def key(r: Result) -> tuple[str, str, int, int, int]:
         parts = r["setting"].split("-")
         cap = int(r["config"]["data"]["cap"])
-        return (r["dataset"], r["model"], cap, order.get(parts[1], 9), 0 if "res" in parts else 1)
+        inputs = {"res": 0, "nores6": 1, "nores": 2}.get(parts[2], 9)
+        return (r["dataset"], r["model"], cap, order.get(parts[1], 9), inputs)
 
     return sorted(rows, key=key)
 
@@ -205,7 +208,25 @@ def _cruise_cell(r: Result) -> str:
 
 
 def _inputs(r: Result) -> str:
-    return "W + X_s + residuals" if "residuals" in r["protocol"]["inputs"] else "W + X_s"
+    if "residuals" in r["protocol"]["inputs"]:
+        return "W + X_s + residuals"
+    first = r["protocol"].get("first_scored_cycle", 1)
+    return "W + X_s (from cycle 6)" if first == 6 else "W + X_s"
+
+
+def _best_ge6(rows: list[Result]) -> dict[str, float]:
+    """Best (lowest) mean test per-cycle RMSE on cycles >= 6, per dataset."""
+    best: dict[str, float] = {}
+    for r in rows:
+        m = r["summary"]["test_per_cycle_ge6_capped"]["rmse"]["mean"]
+        best[r["dataset"]] = min(best.get(r["dataset"], float("inf")), m)
+    return best
+
+
+def _ge6_cell(r: Result, best: dict[str, float]) -> str:
+    st = r["summary"]["test_per_cycle_ge6_capped"]["rmse"]
+    cell = fmt(st, 2)
+    return f"**{cell}**" if st["mean"] == best[r["dataset"]] else cell
 
 
 def render_ncmapss_table(results: list[Result]) -> str:
@@ -213,28 +234,23 @@ def render_ncmapss_table(results: list[Result]) -> str:
     rows = _ncmapss_runs(results)
     if not rows:
         return "_No N-CMAPSS results yet. Run `uv run python scripts/run_ncmapss_baselines.py`._"
-    best: dict[str, float] = {}
-    for r in rows:
-        m = r["summary"]["test_per_cycle_capped"]["rmse"]["mean"]
-        best[r["dataset"]] = min(best.get(r["dataset"], float("inf")), m)
+    best = _best_ge6(rows)
     lines = [
-        "| Subset | Model | Setting | Inputs | Val RMSE (OOF) | **Test RMSE** | Test score "
-        "(mean) | Test RMSE, cycles ≥ 6 | Test RMSE, cruise-scorable cycles (n) "
+        "| Subset | Model | Setting | Inputs | Val RMSE (OOF) | Test RMSE | Test score "
+        "(mean) | **Test RMSE, cycles ≥ 6** | Test RMSE, cruise-scorable cycles (n) "
         "| Test RMSE per window | Test RMSE uncapped | Test cycles scored / without window |",
         "|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for r in rows:
         s = r["summary"]
         rm = fmt(s["test_per_cycle_capped"]["rmse"], 2)
-        if s["test_per_cycle_capped"]["rmse"]["mean"] == best[r["dataset"]]:
-            rm = f"**{rm}**"
         ex = r["excluded_test_cycles"]["total"]
         lines.append(
             f"| {r['dataset'].removeprefix('ncmapss-').upper()} | LightGBM "
             f"| {NCMAPSS_SETTING[r['setting'].split('-')[1]]} | {_inputs(r)} "
             f"| {fmt(s['oof_val_per_cycle_capped']['rmse'], 2)} | {rm} "
             f"| {fmt(s['test_per_cycle_capped']['score_mean'], 2)} "
-            f"| {fmt(s['test_per_cycle_ge6_capped']['rmse'], 2)} "
+            f"| {_ge6_cell(r, best)} "
             f"| {_cruise_cell(r)} "
             f"| {fmt(s['test_per_window_capped']['rmse'], 2)} "
             f"| {fmt(s['test_per_cycle_uncapped']['rmse'], 2)} "
@@ -258,14 +274,17 @@ def render_ncmapss_table(results: list[Result]) -> str:
         "",
         f"Mean ± sample std over seeds {', '.join(map(str, r0['seeds']))}. Per-cycle metrics "
         "(median of a cycle's window predictions) are primary; RMSE in cycles, lower is better; "
-        "**bold** = best test RMSE. Score = mean Saxena score (d = pred − true). "
+        "**bold** = best test RMSE on cycles ≥ 6, the like-for-like column (every run scores "
+        "those cycles; residual runs cannot score cycles 1–5). "
+        "Score = mean Saxena score (d = pred − true). "
         f"Truth capped at {cfg['cap']} unless marked uncapped. Windows: T = {cfg['window']} "
         f"model samples at downsample {cfg['downsample_factor']} (one sample every "
         f"{cfg['downsample_factor']} s), stride {cfg['stride']} for every split. "
         "Val = out-of-fold per-cycle RMSE on the calibration unit of each of the 6 rotation "
         "folds (4 train / 1 early-stopping / 1 calib unit); the test prediction is the mean of "
         "the 6 fold models. Residual models are trained and scored from cycle 6 (their "
-        'baseline uses cycles 1–5), so compare runs on the "cycles ≥ 6" column. '
+        'baseline uses cycles 1–5); "W + X_s (from cycle 6)" is the control trained and '
+        "scored from cycle 6 too, so it differs from the residual run in inputs only. "
         '"Cruise-scorable cycles" scores every run on exactly the test cycles the cruise-only '
         "run with the same inputs can score (no retraining), so full flight and cruise only "
         "compare like for like in that column.",
@@ -404,12 +423,310 @@ def render_ncmapss_data(results: list[Result]) -> str:
     return "\n".join(out) if out else "_No N-CMAPSS data audits yet._"
 
 
+# --- N-CMAPSS (Phase 3) --------------------------------------------------------------------
+
+MODEL_LABEL = {"lgbm": "LightGBM", "tcn": "TCN", "tsmixer": "TSMixer", "transformer": "Transformer"}
+NET_FAMILIES = ("tcn", "tsmixer", "transformer")
+RANKING = "ncmapss-ds02_data_model-ranking-cap48-ds10"
+#: A family whose fits ran the whole epoch budget this often is flagged as possibly undertrained.
+MAX_EPOCH_FLAG = 0.25
+
+
+def _parts(r: Result) -> list[str]:
+    return str(r["setting"]).split("-")
+
+
+def _grid_runs(results: list[Result], cap: int = 48, ds: str = "ds10") -> list[Result]:
+    """DS02 rotation runs with residual inputs at ``cap`` and ``ds`` (the Phase 3 grid)."""
+    out = []
+    for r in results:
+        if r["dataset"] != "ncmapss-ds02" or r["model"] == "data" or "summary" not in r:
+            continue
+        p = _parts(r)
+        if (
+            len(p) < 5
+            or p[2] != "res"
+            or f"cap{cap}" not in p
+            or ds not in p
+            or "-lam" in r["setting"]
+        ):
+            continue
+        out.append(r)
+    fam = {m: i for i, m in enumerate(("lgbm", *NET_FAMILIES))}
+    return sorted(out, key=lambda r: (fam.get(r["model"], 9), _parts(r)[0], _parts(r)[1] != "full"))
+
+
+def _task(r: Result) -> str:
+    return "multi-task" if _parts(r)[0] == "multi" else "single-task"
+
+
+def _epochs_cell(r: Result) -> str:
+    """Median epochs run and the share of fits that used the whole budget (nets only)."""
+    fits = [s["fit"] for s in r["per_seed"]]
+    if "epochs_run" not in fits[0]:
+        its = sorted(i for f in fits for i in f["best_iterations"])
+        return f"{its[len(its) // 2]} rounds"
+    eps = sorted(e for f in fits for e in f["epochs_run"])
+    hit = r["summary"]["share_fits_hit_max_epochs"]
+    return f"{eps[len(eps) // 2]} ({hit:.0%})"
+
+
+def _rank_of(results: list[Result]) -> dict[str, int]:
+    rk = _find(results, RANKING)
+    return {} if rk is None else {x["experiment"]: int(x["rank"]) for x in rk["ranking"]}
+
+
+def render_ncmapss_grid(results: list[Result]) -> str:
+    """Phase 3 grid on DS02 (ds10, cap 48, residual inputs): every model, task and setting."""
+    rows = _grid_runs(results)
+    rows = [r for r in rows if "oof_val_per_cycle_ge6_capped" in r["summary"]]
+    if not rows:
+        return "_No Phase 3 grid results yet. Run `scripts/run_ncmapss_grid.py`._"
+    best = _best_ge6(rows)
+    ranks = _rank_of(results)
+    lines = [
+        "| Model | Task | Setting | Params | Val RMSE (OOF, cycles ≥ 6) | Rank | "
+        "**Test RMSE, cycles ≥ 6** | Test RMSE, cruise-scorable cycles (n) | "
+        "Test RMSE per window | Test RMSE uncapped | Test score (mean) | Epochs (hit max) |",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for r in rows:
+        s = r["summary"]
+        lines.append(
+            f"| {MODEL_LABEL[r['model']]} | {_task(r)} | {NCMAPSS_SETTING[_parts(r)[1]]} "
+            f"| {r['per_seed'][0]['n_params']:,} "
+            f"| {fmt(s['oof_val_per_cycle_ge6_capped']['rmse'], 2)} "
+            f"| {ranks.get(r['experiment'], '–')} | {_ge6_cell(r, best)} | {_cruise_cell(r)} "
+            f"| {fmt(s['test_per_window_capped']['rmse'], 2)} "
+            f"| {fmt(s['test_per_cycle_uncapped']['rmse'], 2)} "
+            f"| {fmt(s['test_per_cycle_capped']['score_mean'], 2)} | {_epochs_cell(r)} |"
+        )
+    units = rows[0]["test_units"]
+    lines += [
+        "",
+        "Per test unit (per-cycle RMSE, cycles ≥ 6 for every run here, capped truth):",
+        "",
+        "| Model | Task | Setting | " + " | ".join(f"unit {u}" for u in units) + " |",
+        "|---|---|---|" + "---:|" * len(units),
+    ]
+    for r in rows:
+        pu = r["summary"]["test_per_unit_per_cycle_capped"]
+        cells = " | ".join(fmt(pu[str(u)]["rmse"], 2) if pu[str(u)] else "–" for u in units)
+        lines.append(
+            f"| {MODEL_LABEL[r['model']]} | {_task(r)} | {NCMAPSS_SETTING[_parts(r)[1]]} "
+            f"| {cells} |"
+        )
+    budget = next((r.get("train_budget") for r in rows if r.get("train_budget")), None)
+    lines += [
+        "",
+        f"Mean ± sample std over seeds {', '.join(map(str, rows[0]['seeds']))}; DS02 test "
+        "units 11, 14, 15; inputs W + X_s + residuals, trained and scored from cycle 6; truth "
+        "capped at 48; T = 64 at downsample 10, stride 10 for every split. **Bold** = best "
+        "test RMSE on cycles ≥ 6. Rank = position in the frozen ranking by out-of-fold "
+        "validation RMSE (never test). Params: trainable weights (nets) or leaves summed over "
+        "the 6 fold models (LightGBM). Epochs: median epochs run over all fits and the share "
+        "of fits that never early-stopped (LightGBM: median best boosting round).",
+    ]
+    if budget:
+        lines[-1] += (
+            f" Net budget, identical for every net: {budget['max_epochs']} epochs × "
+            f"{budget['steps_per_epoch']} steps × batch {budget['batch_size']}, AdamW lr "
+            f"{budget['lr']:g}, cosine with warmup, early stopping (patience "
+            f"{budget['patience']}) on the validation unit's per-cycle RMSE."
+        )
+    return "\n".join(lines)
+
+
+def render_ncmapss_ranking(results: list[Result]) -> str:
+    """The frozen OOF ranking, the Kaggle picks and the multi-task lambda sweep."""
+    rk = _find(results, RANKING)
+    if rk is None:
+        return "_Ranking not frozen yet (`scripts/rank_models.py`)._"
+    lines = [
+        "| Rank | Model | Task | Setting | Val RMSE (OOF, cycles ≥ 6) | per seed |",
+        "|---:|---|---|---|---:|---|",
+    ]
+    for x in rk["ranking"]:
+        seeds = ", ".join(f"{v:.2f}" for v in x["oof_rmse_ge6_per_seed"])
+        task = "multi-task" if x["task"] == "multi" else "single-task"
+        lines.append(
+            f"| {x['rank']} | {MODEL_LABEL[x['family']]} | {task} "
+            f"| {NCMAPSS_SETTING[x['setting']]} "
+            f"| {x['oof_rmse_ge6_mean']:.2f} ± {x['oof_rmse_ge6_std']:.2f} | {seeds} |"
+        )
+    picks = ", ".join(f"`{p}`" for p in rk["kaggle_picks"])
+    lines += [
+        "",
+        f"Kaggle full-resolution picks (best config of the two best neural families): {picks}.",
+    ]
+    if rk["lgbm_in_overall_top2"]:
+        lines[-1] += (
+            " **LightGBM ranks in the overall top 2**; it stays at downsample 10 and is not "
+            "rerun at full resolution."
+        )
+    else:
+        lines[-1] += " LightGBM is not in the overall top 2."
+    sweeps = [
+        r
+        for r in results
+        if r["dataset"] == "ncmapss-ds02" and r["setting"].startswith("lambda-sweep")
+    ]
+    if sweeps:
+        lines += [
+            "",
+            "Multi-task λ (λ_hs = λ_theta), picked on the folds' validation units, seed 0, "
+            "full flight:",
+            "",
+            "| Model | "
+            + " | ".join(f"λ = {c['lambda']:g}" for c in sweeps[0]["candidates"])
+            + " | Chosen |",
+            "|---|" + "---:|" * (len(sweeps[0]["candidates"]) + 1),
+        ]
+        for r in sorted(sweeps, key=lambda r: NET_FAMILIES.index(r["model"])):
+            cells = " | ".join(f"{c['val_unit_per_cycle_rmse_mean']:.2f}" for c in r["candidates"])
+            lines.append(f"| {MODEL_LABEL[r['model']]} | {cells} | {r['chosen_lambda']:g} |")
+    return "\n".join(lines)
+
+
+def render_ncmapss_budget(results: list[Result]) -> str:
+    """Per net family: share of fits that used the whole epoch budget (undertraining flag)."""
+    nets = [
+        r
+        for r in results
+        if r["model"] in NET_FAMILIES
+        and "summary" in r
+        and "per_seed" in r
+        and r["per_seed"]
+        and "hit_max_epochs" in r["per_seed"][0].get("fit", {})
+    ]
+    if not nets:
+        return "_No neural-net results yet._"
+    lines = [
+        "| Model | Experiments | Fits | Fits that hit the epoch cap | Flag |",
+        "|---|---:|---:|---:|---|",
+    ]
+    for fam in NET_FAMILIES:
+        rs = [r for r in nets if r["model"] == fam]
+        hits = [h for r in rs for s in r["per_seed"] for h in s["fit"]["hit_max_epochs"]]
+        if not hits:
+            continue
+        share = sum(hits) / len(hits)
+        flag = "**possible undertraining**" if share > MAX_EPOCH_FLAG else "–"
+        lines.append(
+            f"| {MODEL_LABEL[fam]} | {len(rs)} | {len(hits)} | {sum(hits)} ({share:.0%}) | {flag} |"
+        )
+    lines += [
+        "",
+        f"Counted over every evaluated net experiment (DS02 grid, cap-34 reruns, DS03 LOFCO). "
+        f"Flag: more than {MAX_EPOCH_FLAG:.0%} of a family's fits ran all epochs without early "
+        "stopping. The budget was fixed before any Phase 3 test evaluation and was not changed "
+        "after.",
+    ]
+    return "\n".join(lines)
+
+
+def render_ncmapss_lofco(results: list[Result]) -> str:
+    """Leave-one-flight-class-out on DS03 dev units vs the in-distribution rotation."""
+    rows = [
+        r for r in results if r["dataset"] == "ncmapss-ds03" and r["setting"].startswith("lofco")
+    ]
+    if not rows:
+        return "_No leave-one-flight-class-out results yet._"
+    order = {m: i for i, m in enumerate(("lgbm", *NET_FAMILIES))}
+    rows.sort(key=lambda r: (order[r["model"]], _parts(r)[1]))
+    lines = [
+        "| Model | Task | Setting | Held-out class (units) | LOFCO RMSE | In-distribution "
+        "RMSE | Gap | Train units LOFCO / in-dist. | Cycles |",
+        "|---|---|---|---|---:|---:|---:|---|---:|",
+    ]
+    for r in rows:
+        p = _parts(r)
+        task = "multi-task" if p[1] == "multi" else "single-task"
+        for k, v in sorted(r["summary"]["per_class"].items()):
+            units = ", ".join(map(str, v["held_out_units"]))
+            lines.append(
+                f"| {MODEL_LABEL[r['model']]} | {task} | {NCMAPSS_SETTING[p[2]]} "
+                f"| {k} ({units}) | {fmt(v['lofco_rmse'], 2)} | {fmt(v['indist_rmse'], 2)} "
+                f"| {fmt(v['gap_rmse'], 2)} | {v['n_lofco_train_units']} / "
+                f"{v['n_indist_train_units']} | {v['n_cycles']} |"
+            )
+    lines += [
+        "",
+        "DS03 dev units only (no official test unit is read); cap 36; per-cycle RMSE on cycles "
+        "≥ 6, capped truth; mean ± sample std over seeds 0, 1, 2. LOFCO: the held-out class's "
+        "units are predicted by the mean of 3 models trained on the other classes (each "
+        "early-stopping on a different training-class unit). In-distribution: the same units' "
+        "out-of-fold predictions from the standard 9-fold unit rotation, whose models saw the "
+        "class. Gap = LOFCO − in-distribution. Confound: LOFCO models train on fewer units.",
+    ]
+    return "\n".join(lines)
+
+
+def render_ncmapss_secondary(results: list[Result]) -> str:
+    """Cap-34 reruns of the ranked neural picks, next to their cap-48 numbers."""
+    rows = [r for r in _grid_runs(results, cap=34) if r["model"] in NET_FAMILIES]
+    if not rows:
+        return "_No cap-34 neural reruns yet._"
+    by48 = {r["experiment"]: r for r in _grid_runs(results, cap=48)}
+    lines = [
+        "| Model | Task | Setting | Cap | Val RMSE (OOF, cycles ≥ 6) | Test RMSE, cycles ≥ 6 "
+        "| Test RMSE per window |",
+        "|---|---|---|---:|---:|---:|---:|",
+    ]
+    for r in rows:
+        for rr in (by48.get(r["experiment"].replace("-cap34-", "-cap48-")), r):
+            if rr is None:
+                continue
+            s = rr["summary"]
+            lines.append(
+                f"| {MODEL_LABEL[rr['model']]} | {_task(rr)} | {NCMAPSS_SETTING[_parts(rr)[1]]} "
+                f"| {rr['config']['data']['cap']} "
+                f"| {fmt(s['oof_val_per_cycle_ge6_capped']['rmse'], 2)} "
+                f"| {fmt(s['test_per_cycle_ge6_capped']['rmse'], 2)} "
+                f"| {fmt(s['test_per_window_capped']['rmse'], 2)} |"
+            )
+    lines += [
+        "",
+        "Compare rows only at the same cap: the capped truth differs (LightGBM at cap 34 is in "
+        "the secondary table above).",
+    ]
+    return "\n".join(lines)
+
+
+def render_ncmapss_fullres(results: list[Result]) -> str:
+    """Full-resolution (downsample 1) reruns of the Kaggle picks, or pending."""
+    rk = _find(results, RANKING)
+    if rk is None:
+        return "_Pending: the ranking is not frozen yet._"
+    lines = [
+        "| Experiment | Test RMSE, cycles ≥ 6 (ds1) | Same config at ds10 |",
+        "|---|---:|---:|",
+    ]
+    for stem in rk["kaggle_picks"]:
+        r1 = _find(results, stem.replace("-ds10", "-ds1"))
+        r10 = _find(results, stem)
+        c10 = fmt(r10["summary"]["test_per_cycle_ge6_capped"]["rmse"], 2) if r10 else "–"
+        c1 = (
+            fmt(r1["summary"]["test_per_cycle_ge6_capped"]["rmse"], 2)
+            if r1
+            else "pending (run `scripts/kaggle_train.sh`)"
+        )
+        lines.append(f"| `{stem.replace('-ds10', '-ds1')}` | {c1} | {c10} |")
+    return "\n".join(lines)
+
+
 TABLES: dict[str, Callable[[list[Result]], str]] = {
     "cmapss": render_cmapss_table,
     "cmapss-targets": render_cmapss_targets,
     "ncmapss": render_ncmapss_table,
     "ncmapss-comparability": render_ncmapss_comparability,
     "ncmapss-data": render_ncmapss_data,
+    "ncmapss-grid": render_ncmapss_grid,
+    "ncmapss-ranking": render_ncmapss_ranking,
+    "ncmapss-budget": render_ncmapss_budget,
+    "ncmapss-secondary": render_ncmapss_secondary,
+    "ncmapss-lofco": render_ncmapss_lofco,
+    "ncmapss-fullres": render_ncmapss_fullres,
 }
 
 

@@ -181,6 +181,11 @@ def evaluate(cfg: DictConfig) -> dict[str, Any]:
 def main(cfg: DictConfig) -> None:
     """Hydra entrypoint; exits with code 3 if the leakage alarm fires (C-MAPSS)."""
     if str(cfg.data.family) == "ncmapss":
+        if str(cfg.get("protocol", "rotation")) == "lofco":
+            from aerosentinel.pipelines.lofco import evaluate_lofco
+
+            evaluate_lofco(cfg)  # dev units only; no test split
+            return
         from aerosentinel.pipelines.ncmapss import evaluate_ncmapss
 
         evaluate_ncmapss(cfg)

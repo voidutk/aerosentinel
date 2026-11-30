@@ -1,0 +1,27 @@
+# Patch Transformer, PatchTST-style patches (16 / 8) with a channel-independent patch
+# embedding and 3 encoder layers (SPEC §5.2). Deviation: channels are mixed into one token per
+# patch before the encoder (PatchTST keeps channels separate); see models/transformer.py.
+name: transformer
+arch:
+  patch: 16
+  patch_stride: 8
+  d_model: 32
+  heads: 4
+  ff: 64
+  layers: 3
+  out_dim: 64
+  dropout: 0.1
+multitask:
+  enabled: false
+  lambda_hs: 1.0
+  lambda_theta: 1.0
+train:
+  lr: 3.0e-4
+  weight_decay: 1.0e-2
+  batch_size: 256
+  steps_per_epoch: 50
+  max_epochs: 40
+  patience: 10
+  warmup_frac: 0.05
+  grad_clip: 1.0
+  eval_batch_size: 2048

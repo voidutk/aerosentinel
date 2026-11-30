@@ -2,7 +2,7 @@
 
 > Uncertainty-aware remaining-useful-life (RUL) prediction and maintenance decision-making for turbofan engines, on NASA's N-CMAPSS dataset (simulated degradation under real recorded flight profiles), benchmarked first on the classic C-MAPSS.
 
-**Status:** Phase 2 — N-CMAPSS data pipeline, EDA and a first LightGBM baseline on DS02 (Phase 1: C-MAPSS baselines). Deep models, conformal intervals, the maintenance policy, and the API/dashboard come in later phases (see [`docs/PHASES.md`](docs/PHASES.md)).
+**Status:** Phase 3 — deep models (TCN, TSMixer, Patch Transformer; single- and multi-task) and generalization on N-CMAPSS (Phase 1: C-MAPSS baselines; Phase 2: N-CMAPSS pipeline and LightGBM baseline). Conformal intervals, the maintenance policy, and the API/dashboard come in later phases (see [`docs/PHASES.md`](docs/PHASES.md)).
 
 ## Results at a glance
 
@@ -88,9 +88,9 @@ These are re-runs of simple baselines under one fixed protocol. Literature numbe
 The first N-CMAPSS number. Details, data audits and figures are in [N-CMAPSS](#n-cmapss) below.
 
 <!-- results:ncmapss:start -->
-| Subset | Model | Setting | Inputs | Val RMSE (OOF) | **Test RMSE** | Test score (mean) | Test RMSE, cycles ≥ 6 | Test RMSE, cruise-scorable cycles (n) | Test RMSE per window | Test RMSE uncapped | Test cycles scored / without window |
+| Subset | Model | Setting | Inputs | Val RMSE (OOF) | Test RMSE | Test score (mean) | **Test RMSE, cycles ≥ 6** | Test RMSE, cruise-scorable cycles (n) | Test RMSE per window | Test RMSE uncapped | Test cycles scored / without window |
 |---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| DS02 | LightGBM | full flight | W + X_s + residuals | 3.46 ± 0.05 | **4.39 ± 0.01** | 0.47 ± 0.00 | 4.39 ± 0.01 | 4.54 ± 0.01 (141) | 4.84 ± 0.01 | 6.89 ± 0.04 | 187 / 0 |
+| DS02 | LightGBM | full flight | W + X_s + residuals | 3.46 ± 0.05 | 4.39 ± 0.01 | 0.47 ± 0.00 | **4.39 ± 0.01** | 4.54 ± 0.01 (141) | 4.84 ± 0.01 | 6.89 ± 0.04 | 187 / 0 |
 | DS02 | LightGBM | full flight | W + X_s | 4.23 ± 0.01 | 5.38 ± 0.04 | 0.58 ± 0.01 | 5.50 ± 0.04 | 5.28 ± 0.05 (151) | 5.62 ± 0.02 | 10.06 ± 0.06 | 202 / 0 |
 | DS02 | LightGBM | cruise only | W + X_s + residuals | 3.71 ± 0.03 | 5.08 ± 0.02 | 0.57 ± 0.00 | 5.08 ± 0.02 | 5.08 ± 0.02 (141) | 5.17 ± 0.01 | 7.18 ± 0.03 | 141 / 46 |
 | DS02 | LightGBM | cruise only | W + X_s | 5.44 ± 0.05 | 8.70 ± 0.05 | 1.03 ± 0.00 | 8.69 ± 0.05 | 8.70 ± 0.05 (151) | 7.18 ± 0.05 | 12.93 ± 0.05 | 151 / 51 |
@@ -104,7 +104,7 @@ Per test unit (per-cycle RMSE, capped truth):
 | cruise only | W + X_s + residuals | 5.36 ± 0.01 | 3.61 ± 0.03 | 5.68 ± 0.03 |
 | cruise only | W + X_s | 5.86 ± 0.06 | 13.70 ± 0.08 | 6.04 ± 0.07 |
 
-Mean ± sample std over seeds 0, 1, 2. Per-cycle metrics (median of a cycle's window predictions) are primary; RMSE in cycles, lower is better; **bold** = best test RMSE. Score = mean Saxena score (d = pred − true). Truth capped at 48 unless marked uncapped. Windows: T = 64 model samples at downsample 10 (one sample every 10 s), stride 10 for every split. Val = out-of-fold per-cycle RMSE on the calibration unit of each of the 6 rotation folds (4 train / 1 early-stopping / 1 calib unit); the test prediction is the mean of the 6 fold models. Residual models are trained and scored from cycle 6 (their baseline uses cycles 1–5), so compare runs on the "cycles ≥ 6" column. "Cruise-scorable cycles" scores every run on exactly the test cycles the cruise-only run with the same inputs can score (no retraining), so full flight and cruise only compare like for like in that column.
+Mean ± sample std over seeds 0, 1, 2. Per-cycle metrics (median of a cycle's window predictions) are primary; RMSE in cycles, lower is better; **bold** = best test RMSE on cycles ≥ 6, the like-for-like column (every run scores those cycles; residual runs cannot score cycles 1–5). Score = mean Saxena score (d = pred − true). Truth capped at 48 unless marked uncapped. Windows: T = 64 model samples at downsample 10 (one sample every 10 s), stride 10 for every split. Val = out-of-fold per-cycle RMSE on the calibration unit of each of the 6 rotation folds (4 train / 1 early-stopping / 1 calib unit); the test prediction is the mean of the 6 fold models. Residual models are trained and scored from cycle 6 (their baseline uses cycles 1–5); "W + X_s (from cycle 6)" is the control trained and scored from cycle 6 too, so it differs from the residual run in inputs only. "Cruise-scorable cycles" scores every run on exactly the test cycles the cruise-only run with the same inputs can score (no retraining), so full flight and cruise only compare like for like in that column.
 <!-- results:ncmapss:end -->
 
 **Findings (Phase 2).** H1–H4 come from the Phase 2 plan, written before training. That plan is not in the repo, and every Phase 2 commit postdates the runs, so git cannot confirm the ordering. Numbers come from the table above and `reports/results/ncmapss-ds02_*.json`. DS02 has 6 dev units and 3 test units, and the ± is seed-to-seed std only: it does not capture how much the numbers would move with other engines.
@@ -157,6 +157,77 @@ Same protocol, windows, seeds and models as the primary table; only the cap chan
 - Full flight beats cruise only on the cruise-scorable cycles: 2.88 vs 3.28 with residuals, 3.16 vs 5.98 without.
 - The residual gain on full flight is smaller at cap 34 (0.48 vs 1.11 at cap 48).
 - Absolute RMSE is lower at cap 34. That says nothing about the models, because the capped truth differs: at cap 34 a larger share of each engine's life sits on the flat capped part. Compare runs only at the same cap.
+
+### N-CMAPSS DS02 — Phase 3: deep models (test units 11, 14, 15, per cycle)
+
+TCN, TSMixer and a Patch Transformer, each single-task and multi-task (auxiliary hs and theta heads, used as targets only), on full flights and cruise-only windows. LightGBM is rerun next to them under the same protocol. Every model sees W + X_s + healthy-baseline residuals, is trained and scored from cycle 6, and uses the Phase 2 windows (T = 64 at downsample 10, stride 10) and the same 6-fold unit rotation.
+
+**Pre-registered hypotheses.** These were written and committed before any Phase 3 model was trained (see the commit that adds this paragraph). Each one is checked in the Findings below, whatever the result.
+- **H5.** The sequence models beat LightGBM on test per-cycle RMSE (cycles ≥ 6). Basis: CruiseBench, where TSMixer and TCN were the strong baselines. Against it: in Phase 1, LightGBM was competitive on C-MAPSS, and each DS02 fold trains on only 4 engines.
+- **H6.** Multi-task training lowers RUL RMSE against single-task, for the same architecture and setting (SPEC §5.4).
+- **H7.** Multi-task helps more on an unseen flight class: on DS03 leave-one-flight-class-out, its gap (LOFCO − in-distribution) is smaller than single-task's.
+- **H8.** Full flight still beats cruise only for the sequence models on the cruise-scorable cycles, as it did for LightGBM in Phase 2. This goes against CruiseBench's motivation for cruise-only windows.
+- **H9.** TSMixer is less stable (larger seed-to-seed std) on full flights than on cruise only, as CruiseBench reports.
+- **H10.** Leave-one-flight-class-out error exceeds the in-distribution error on the same units, for every class (a positive gap).
+- **H11.** The residual gain survives the cycle-6 control: LightGBM on W + X_s trained from cycle 6 stays clearly worse than with residuals. That would mean most of Phase 2's H2 gain comes from the inputs, not from the training cycles.
+- **H12** (Kaggle; pending until it is run). Full resolution (downsample 1, T = 256) lowers RMSE for the two neural picks against downsample 10.
+
+<!-- results:ncmapss-grid:start -->
+_No Phase 3 grid results yet. Run `scripts/run_ncmapss_grid.py`._
+<!-- results:ncmapss-grid:end -->
+
+#### Model ranking (frozen before any Phase 3 test metric)
+
+The ranking uses out-of-fold validation RMSE only: per cycle, cycles ≥ 6, on each fold's calibration unit, as a mean over seeds. It was written by `scripts/rank_models.py` and committed before `scripts/run_ncmapss_grid.py --stage evaluate` first opened the test units; that stage refuses to run unless the ranking file is committed. Each per-cycle prediction uses only that cycle's windows (plus the engine's own baseline from cycles 1–5). Scoring every cycle of a held-out unit is therefore the same as scoring the last window of its trajectory truncated at each cycle, so selection follows the test protocol.
+
+<!-- results:ncmapss-ranking:start -->
+_Ranking not frozen yet (`scripts/rank_models.py`)._
+<!-- results:ncmapss-ranking:end -->
+
+#### Training-budget use
+
+<!-- results:ncmapss-budget:start -->
+_No neural-net results yet._
+<!-- results:ncmapss-budget:end -->
+
+#### Cap 34 (secondary)
+
+<!-- results:ncmapss-secondary:start -->
+_No cap-34 neural reruns yet._
+<!-- results:ncmapss-secondary:end -->
+
+#### Leave-one-flight-class-out (DS03 dev units)
+
+<!-- results:ncmapss-lofco:start -->
+_No leave-one-flight-class-out results yet._
+<!-- results:ncmapss-lofco:end -->
+
+#### Full resolution (Kaggle GPU)
+
+<!-- results:ncmapss-fullres:start -->
+_Pending: the ranking is not frozen yet._
+<!-- results:ncmapss-fullres:end -->
+
+**Models and protocol (Phase 3).**
+- **Architectures:**
+  - TCN: causal dilated residual blocks with dilations 1/2/4/8, a receptive field of 61 samples and 32 channels.
+  - TSMixer: 4 time-mixing and feature-mixing blocks.
+  - Patch Transformer: patches of 16 with stride 8, a channel-independent patch embedding plus a learned channel embedding, and 3 pre-norm encoder layers at d = 32.
+  - Every model has under 1M parameters.
+- **Transformer deviation from PatchTST.** Before the encoder, the Transformer mixes the channels into one token per patch; PatchTST runs the encoder on each channel separately. On this project's CPU (8 cores, no GPU) the channel-independent encoder measured 644 ms per training step against 35 ms (d = 32, 32 channels, batch 256). That is too slow for the full downsample-10 grid within budget, and the user chose the channel-mixing variant.
+- **Budget, the same for every net, fixed before any Phase 3 test evaluation:**
+  - one epoch = 50 batches of 256 windows drawn from the fold's training windows (the window stride is unchanged);
+  - at most 40 epochs;
+  - AdamW at lr 3e-4, linear warmup and cosine decay, gradient clipping 1.0;
+  - early stopping (patience 10) on the per-cycle RMSE of the fold's validation unit, with the best weights restored;
+  - mixed precision only on GPU.
+- **Inputs** are standardized per fold, with statistics from the training units only.
+- **Multi-task targets** are hs and the theta columns that vary on the training units (DS02: HPT efficiency, LPT efficiency and LPT flow), read at the window end and standardized on the training units. Neither is ever an input: `tests/test_models_ncmapss.py` checks that the forward pass sees exactly W + X_s + residuals, and that poisoning Y, hs, theta and Fc leaves every input and prediction unchanged.
+- **λ_hs = λ_theta** was picked from {0.1, 1} per architecture on seed 0 (full flight), using the folds' validation (early-stopping) units. The calibration units' out-of-fold predictions, which the ranking uses, play no part in that choice.
+- **Out-of-fold predictions** on every dev unit (per window and per cycle, plus P(hs) for multi-task nets) are saved in each run directory for Phases 4–5.
+- **Provenance:**
+  - Every run starts from committed code and configs: training refuses a dirty tree. Each results JSON records the training commit(s) under `train_commit`, and evaluation refuses folds trained from code that differs in `src/`, `configs/`, `pyproject.toml` or `uv.lock`.
+  - All Phase 2 LightGBM runs were retrained this way.
 
 ## Protocol (C-MAPSS)
 

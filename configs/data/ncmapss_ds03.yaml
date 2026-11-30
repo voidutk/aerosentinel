@@ -1,0 +1,23 @@
+# N-CMAPSS DS03 (SPEC §5.5 item 1): leave-one-flight-class-out on dev units only.
+# Same windows, stride, downsample and mask as DS02 (T fixed by the Phase 2 rule on DS02).
+dataset: ncmapss-ds03
+family: ncmapss
+subset: DS03
+# Cap: hs-derived dev-unit minimum abnormal-degradation length (36 cycles), the Phase 2
+# rule (reports/results/ncmapss-pooled_data_cap-check.json).
+cap: 36
+setting: full_flight        # full_flight | cruise_only
+residuals: true             # add (X_s - f_u(W)) / sigma_u channels; score from cycle 6
+min_cycle: null             # first trained/scored cycle; null -> 6 with residuals, else 1
+# T fixed by scripts/window_coverage.py before any model: largest T in {64, 128, 256} with
+# >= 95% of DS02 dev cycles having a cruise_only window at downsample 10.
+window: 64                  # model samples (64 x 10 s = 10.7 min)
+stride: 10                  # model samples; ONE value for every split (train = val = calib = test)
+downsample_factor: 10       # keep every 10th native (1 Hz) sample; CPU setting (SPEC §12)
+mask:                       # cruise-run mask (aerosentinel.data.masks.CruiseMaskParams)
+  min_len: 512
+  std_max: 50.0
+  med_win: 31
+  stab_win: 61
+  high_frac: 0.5
+  min_span_ft: 500.0

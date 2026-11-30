@@ -58,9 +58,18 @@ def flight_altitude(n: int, cruise_alt: float, rng: np.random.Generator) -> np.n
 
 
 def synthetic_split(
-    units: list[int], n_cycles: int, rows: int, seed: int, onset: int = 6
+    units: list[int],
+    n_cycles: int,
+    rows: int,
+    seed: int,
+    onset: int = 6,
+    short_cycles: tuple[int, ...] = (2,),
 ) -> dict[str, np.ndarray]:
-    """Arrays W, X_s, X_v, T, Y, A for some units; sensors drift after the hs onset."""
+    """Arrays W, X_s, X_v, T, Y, A for some units; sensors drift after the hs onset.
+
+    Flights at ``short_cycles`` are a third of the usual length: long enough for a full-flight
+    window, too short for a cruise run (with the tests' small mask).
+    """
     rng = np.random.default_rng(seed)
     mix = rng.normal(size=(4, 14))
     parts: dict[str, list[np.ndarray]] = {k: [] for k in ("W", "X_s", "X_v", "T", "Y", "A")}
@@ -69,7 +78,7 @@ def synthetic_split(
         fc = 1 + (i % 3)
         for cyc in range(1, life + 1):
             n = rows + int(rng.integers(-rows // 4, rows // 4))
-            if cyc == 2:
+            if cyc in short_cycles:
                 n = rows // 3  # one short flight per unit
             alt = flight_altitude(n, 30000.0 + 1000 * fc, rng)
             mach = 0.2 + 0.6 * alt / 35000 + rng.normal(0, 0.005, n)
@@ -96,12 +105,15 @@ def write_synthetic_ncmapss(
     n_cycles: int = 12,
     rows: int = 600,
     seed: int = 0,
+    short_cycles: tuple[int, ...] = (2,),
 ) -> Path:
     """Write a synthetic ``N-CMAPSS_*.h5`` with ``*_dev``, ``*_test`` and ``*_var`` keys."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with h5py.File(path, "w") as f:
         for split, units, s in (("dev", dev_units, seed), ("test", test_units, seed + 1)):
-            for k, v in synthetic_split(units, n_cycles, rows, s).items():
+            for k, v in synthetic_split(
+                units, n_cycles, rows, s, short_cycles=short_cycles
+            ).items():
                 f.create_dataset(f"{k}_{split}", data=v)
         for k, names in (
             ("W", W_VAR),
