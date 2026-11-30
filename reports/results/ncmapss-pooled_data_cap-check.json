@@ -685,7 +685,7 @@
     }
   },
   "git": {
-    "sha": "49a9cf074002e7760e08a3d11dd3be75d69516fc",
+    "sha": "c48d00b1859ed7e74259c40db7c698b003dda102",
     "dirty": true
   },
   "cruisebench": {
@@ -804,7 +804,7 @@
     }
   },
   "cap_source": "hs-derived",
-  "cap_source_reason": "CruiseBench's \u03b7=5% caps match SPEC. Its paper derives them (Eq. 14) from a minimum abnormal length L_i (its \u03b7=0% cap) without saying which units L_i is taken over. L_i equals the dev units' minimum hs=0 cycle count on 0 of 7 subsets and exceeds it on DS03, DS05, DS06, DS07, so it is not a minimum over any unit set containing the dev units and cannot be derived from our dev data. Per the agreed rule the hs-derived dev-unit caps are primary; the \u03b7=5% caps run as a secondary comparison",
+  "cap_source_reason": "CruiseBench's \u03b7=5% caps match SPEC. Its paper derives them (Eq. 14) from a minimum abnormal length L_i (its \u03b7=0% cap) without saying which units L_i is taken over. L_i equals the dev units' minimum hs=0 cycle count on 0 of 7 subsets and exceeds it on DS03, DS05, DS06, DS07, so it is not the minimum hs=0 count over any unit set containing the dev units and cannot be recomputed from our dev data. Per the agreed rule the hs-derived dev-unit caps are primary (confirmed by the user on 2026-11-30); the \u03b7=5% caps run as a secondary comparison",
   "mask_comparison": {
     "ours": {
       "params": {

@@ -19,8 +19,12 @@ Decision rules (agreed 2026-11-27):
 
 The repo hardcodes the caps without a formula. The paper (arXiv 2607.19380, §4.2, Eq. 14)
 defines them from an assumed damage law applied to a "minimum abnormal length" L_i, which is
-its η = 0 % cap, without saying which units L_i is taken over. Rule 2 applies when L_i does
-not reproduce from the dev units' hs: then the caps cannot be derived from our dev data.
+its η = 0 % cap, without saying which units L_i is taken over. Rule 2 is implemented as "L_i
+differs from the dev units' minimum hs = 0 cycle count on some subset", i.e. the caps cannot be
+recomputed from our dev data. History: the first version (2026-11-27) tested only whether the
+repo states a definition; this trigger replaced it on 2026-11-30, after the cap-48 test results
+had been seen. The resulting caps are unchanged, and the user confirmed cap 48 as primary for
+DS02 on 2026-11-30 (SPEC's η = 5 % caps run as a secondary comparison).
 
 The mask comparison is informational and never stops the pipeline.
 """
@@ -310,9 +314,10 @@ def main(argv: list[str] | None = None) -> int:
                 "minimum abnormal length L_i (its η=0% cap) without saying which units L_i is "
                 f"taken over. L_i equals the dev units' minimum hs=0 cycle count on {n_equal} of "
                 f"{len(EXTRACTED)} subsets and exceeds it on {', '.join(above) or 'none'}, so it "
-                "is not a minimum over any unit set containing the dev units and cannot be "
-                "derived from our dev data. Per the agreed rule the hs-derived dev-unit caps are "
-                "primary; the η=5% caps run as a secondary comparison"
+                "is not the minimum hs=0 count over any unit set containing the dev units and "
+                "cannot be recomputed from our dev data. Per the agreed rule the hs-derived "
+                "dev-unit caps are primary (confirmed by the user on 2026-11-30); the η=5% caps "
+                "run as a secondary comparison"
             )
         else:
             doc["cap_source"] = "spec"
