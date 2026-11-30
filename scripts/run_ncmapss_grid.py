@@ -134,24 +134,31 @@ def status(jobs: int) -> int:
             print(f"[{stage}] no configs yet")
             continue
         per_fam: dict[str, list[int]] = {}
-        all_secs: list[float] = []
-        remaining_fits = 0
+        secs: dict[str, list[float]] = {}
+        left: dict[str, int] = {}
         for st, s, cfg in tasks:
             stt = seed_state(st, s, cfg)
-            f = per_fam.setdefault(family(st), [0, 0])
+            fam = family(st)
+            f = per_fam.setdefault(fam, [0, 0])
             done_folds = stt["folds"] if stt["done"] else stt["folds_done"]
             f[0] += done_folds
             f[1] += stt["folds"]
-            remaining_fits += stt["folds"] - done_folds
-            all_secs += stt["fit_seconds"]
-        mean = sum(all_secs) / len(all_secs) if all_secs else float("nan")
-        eta_h = remaining_fits * mean / jobs / 3600
+            left[fam] = left.get(fam, 0) + stt["folds"] - done_folds
+            secs.setdefault(fam, []).extend(stt["fit_seconds"])
+        # ETA per family from that family's own measured fit time; a family with no finished
+        # fit yet borrows the slowest measured neural family (LightGBM is far faster).
+        means = {k: sum(v) / len(v) for k, v in secs.items() if v}
+        net_means = [m for k, m in means.items() if k != "lgbm"]
+        fallback = max(net_means) if net_means else float("nan")
+        core_s = sum(n * means.get(k, fallback) for k, n in left.items() if n)
+        eta_h = core_s / jobs / 3600
         alive = "RUNNING" if _alive(stage) else "not running"
         fams = ", ".join(f"{k} {v[0]}/{v[1]}" for k, v in sorted(per_fam.items()))
+        per_fit = ", ".join(f"{k} {m:.0f}" for k, m in sorted(means.items()))
         print(f"[{stage}] runner {alive}; fits done: {fams}")
         print(
-            f"[{stage}] {remaining_fits} fits left, mean {mean:.0f} s/fit (as measured, "
-            f"{jobs} parallel jobs) -> ETA {eta_h:.1f} h"
+            f"[{stage}] {sum(left.values())} fits left; measured s/fit: {per_fit or 'none yet'} "
+            f"({jobs} parallel jobs) -> ETA {eta_h:.1f} h"
         )
     for stage in ("rank", "evaluate"):
         print(f"[{stage}] runner {'RUNNING' if _alive(stage) else 'not running'}")
