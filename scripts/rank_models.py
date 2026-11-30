@@ -9,8 +9,9 @@ truth, mean over seeds 0, 1, 2. It reads only ``outputs/runs/<stem>/seed_<s>/tra
 (written by training, which never opens the test split).
 
 Each per-cycle prediction uses only that cycle's windows (plus the engine's own baseline from
-cycles 1-5), so scoring every cycle of a calib unit equals scoring the last window(s) of the
-unit's trajectory truncated at each cycle: the selection metric matches the test protocol.
+cycles 1-5), so scoring every cycle of a calib unit equals scoring the last cycle (median of
+its windows) of the unit's trajectory truncated at each cycle: the selection metric matches the
+test protocol.
 
 Kaggle picks (full resolution): the best config of each of the two best-ranked **neural**
 families. LightGBM stays at ds10; the JSON records whether it ranks in the overall top 2.

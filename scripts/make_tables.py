@@ -557,7 +557,15 @@ def render_ncmapss_ranking(results: list[Result]) -> str:
     picks = ", ".join(f"`{p}`" for p in rk["kaggle_picks"])
     lines += [
         "",
-        f"Kaggle full-resolution picks (best config of the two best neural families): {picks}.",
+        "Cruise-only configs are ranked on the cycles they can score (400 of 416 dev cycles; "
+        "141 of 187 test cycles); full-flight configs on all of them. Re-scoring full-flight "
+        "out-of-fold predictions on the cruise-scorable cycles changes no rank among the picks "
+        "(review check, not a script output).",
+        "",
+        f"Kaggle full-resolution picks (best config of the two best neural families): {picks}. "
+        'This deviates from SPEC §12\'s "top 2 models": LightGBM is not a GPU candidate, and two '
+        "configs of one family would not test H12 across architectures. The rule was committed "
+        "in `e3b631d`, before training.",
     ]
     if rk["lgbm_in_overall_top2"]:
         lines[-1] += (
@@ -575,7 +583,12 @@ def render_ncmapss_ranking(results: list[Result]) -> str:
         lines += [
             "",
             "Multi-task λ (λ_hs = λ_theta), picked on the folds' validation units, seed 0, "
-            "full flight:",
+            "full flight. Values are each fold's best-epoch per-cycle RMSE on its early-stopping "
+            "unit, averaged over folds: optimistic by construction and not comparable with the "
+            "out-of-fold RMSE above. Every dev unit is a validation unit in one fold, so λ was "
+            "chosen on the same 6 engines whose calibration-unit predictions form the ranking "
+            "(different predictions, same engines): multi-task out-of-fold numbers are not "
+            "nested with respect to λ. The grid was {0.1, 1}, and 0.1 is at its edge.",
             "",
             "| Model | "
             + " | ".join(f"λ = {c['lambda']:g}" for c in sweeps[0]["candidates"])
@@ -657,7 +670,10 @@ def render_ncmapss_lofco(results: list[Result]) -> str:
         "units are predicted by the mean of 3 models trained on the other classes (each "
         "early-stopping on a different training-class unit). In-distribution: the same units' "
         "out-of-fold predictions from the standard 9-fold unit rotation, whose models saw the "
-        "class. Gap = LOFCO − in-distribution. Confound: LOFCO models train on fewer units.",
+        "class. Gap = LOFCO − in-distribution. Not like for like: LOFCO models train on fewer "
+        "units, but LOFCO predictions average 3 models while the in-distribution reference uses "
+        "one. The cap (36) comes from all DS03 dev units' hs, including held-out class 1 (it "
+        "would be 37 from the training classes alone, for both LOFCO and the reference).",
     ]
     return "\n".join(lines)
 
