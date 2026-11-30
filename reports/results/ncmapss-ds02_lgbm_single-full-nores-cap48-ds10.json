@@ -17,7 +17,8 @@
     "windows": "T=64 model samples, stride=10 model samples (same for every split), downsample=10; never crossing a (unit, cycle) boundary or a cruise-run edge",
     "truth": "capped at 48 (primary) and uncapped (secondary)",
     "score": "Saxena score with d = pred - true; score_mean is the N-CMAPSS convention",
-    "std": "sample std over seeds (ddof=1)"
+    "std": "sample std over seeds (ddof=1)",
+    "cruise_cycles": "test_per_cycle_cruise_cycles scores this run only on the test cycles a cruise_only run can score (like-for-like flight-stage comparison)"
   },
   "config_hash": "8b965a9cbea6d00f",
   "config": {
@@ -68,7 +69,7 @@
     }
   },
   "git": {
-    "sha": "a075c8f10f59c59e6dd6f69e58b6d80f8292cdf9",
+    "sha": "49a9cf074002e7760e08a3d11dd3be75d69516fc",
     "dirty": true
   },
   "seeds": [
@@ -244,6 +245,10 @@
       }
     }
   },
+  "cruise_scorable_test_cycles": {
+    "n": 151,
+    "rule": "cycles a cruise_only run with the same T, stride, downsample, mask and first scored cycle has >= 1 window in; every run is also scored on exactly these"
+  },
   "summary": {
     "oof_val_per_cycle_capped": {
       "rmse": {
@@ -331,6 +336,28 @@
       "phm21": {
         "mean": 3.050839673397506,
         "std": 0.02407638199051774
+      }
+    },
+    "test_per_cycle_cruise_cycles_capped": {
+      "rmse": {
+        "mean": 5.282873741502475,
+        "std": 0.04784435055813004
+      },
+      "mae": {
+        "mean": 4.381346370412423,
+        "std": 0.04918123117420877
+      },
+      "score_sum": {
+        "mean": 85.17338794350336,
+        "std": 1.0169989377577293
+      },
+      "score_mean": {
+        "mean": 0.5640621718112805,
+        "std": 0.006735092303031332
+      },
+      "phm21": {
+        "mean": 2.923467956656878,
+        "std": 0.02728800030456332
       }
     },
     "test_per_window_capped": {
@@ -499,6 +526,23 @@
           "phm21": 4.754798219455572
         }
       },
+      "test_per_cycle_cruise_cycles": {
+        "n_cycles": 151,
+        "capped": {
+          "rmse": 5.2421284028007165,
+          "mae": 4.333345885366327,
+          "score_sum": 84.28071699451095,
+          "score_mean": 0.558150443672258,
+          "phm21": 2.900139423236487
+        },
+        "uncapped": {
+          "rmse": 9.144558867087172,
+          "mae": 6.792863552764108,
+          "score_sum": 162.63881693980716,
+          "score_mean": 1.0770782578795175,
+          "phm21": 5.110818562483344
+        }
+      },
       "test_per_window": {
         "capped": {
           "rmse": 5.6002046098397065,
@@ -635,6 +679,23 @@
           "phm21": 4.7687420449107485
         }
       },
+      "test_per_cycle_cruise_cycles": {
+        "n_cycles": 151,
+        "capped": {
+          "rmse": 5.270936274504394,
+          "mae": 4.379064326575346,
+          "score_sum": 84.9589354247528,
+          "score_mean": 0.5626419564553166,
+          "phm21": 2.9167891154798555
+        },
+        "uncapped": {
+          "rmse": 9.159715200757827,
+          "mae": 6.8391729089117845,
+          "score_sum": 162.67944216749464,
+          "score_mean": 1.077347299122481,
+          "phm21": 5.118531249940154
+        }
+      },
       "test_per_window": {
         "capped": {
           "rmse": 5.6115281495088825,
@@ -769,6 +830,23 @@
           "score_sum": 187.5480823515783,
           "score_mean": 1.0029309216661941,
           "phm21": 4.821447431786861
+        }
+      },
+      "test_per_cycle_cruise_cycles": {
+        "n_cycles": 151,
+        "capped": {
+          "rmse": 5.335556547202316,
+          "mae": 4.431628899295596,
+          "score_sum": 86.28051141124634,
+          "score_mean": 0.5713941153062672,
+          "phm21": 2.9534753312542916
+        },
+        "uncapped": {
+          "rmse": 9.280146720414061,
+          "mae": 6.889851401377828,
+          "score_sum": 167.07309200039987,
+          "score_mean": 1.1064443178834429,
+          "phm21": 5.1932955191487515
         }
       },
       "test_per_window": {

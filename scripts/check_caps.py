@@ -13,9 +13,14 @@ Decision rules (agreed 2026-11-27):
 
 1. CruiseBench's η=5% caps differ from SPEC, or exceed the hs-derived minimum
    abnormal-degradation length of the dev units  ->  STOP (exit code 4).
-2. CruiseBench unreachable, or its cap definition not stated  ->  use the hs-derived caps
+2. CruiseBench unreachable, or its cap definition ambiguous  ->  use the hs-derived caps
    (``cap_source: "hs-derived"``) and continue.
 3. Otherwise use the SPEC caps (``cap_source: "spec"``).
+
+The repo hardcodes the caps without a formula. The paper (arXiv 2607.19380, §4.2, Eq. 14)
+defines them from an assumed damage law applied to a "minimum abnormal length" L_i, which is
+its η = 0 % cap, without saying which units L_i is taken over. Rule 2 applies when L_i does
+not reproduce from the dev units' hs: then the caps cannot be derived from our dev data.
 
 The mask comparison is informational and never stops the pipeline.
 """
@@ -39,6 +44,19 @@ from aerosentinel.data.ncmapss_derive import load_cruise_runs
 from aerosentinel.runs import git_info
 from aerosentinel.utils import get_paths
 from aerosentinel.viz import SERIES, TEXT_2, apply_style, save
+
+#: What the CruiseBench paper states about its caps (checked 2026-11-30, arXiv HTML v1).
+CRUISEBENCH_PAPER: dict[str, Any] = {
+    "citation": "CruiseBench: A Real-Flight-Aligned N-CMAPSS Benchmark for Engine RUL "
+    "Prediction, arXiv 2607.19380 (v1)",
+    "cap_definition": "§4.2, Eq. 14: given a detectable-damage threshold η, solve "
+    "D̄_i(u_η) = η and set MAX_RUL_i = round(L_i (1 − u_η)); main setting a = 0.002, b = 1.5, "
+    "η = 5 %; the η = 0 % setting uses L_i itself as the cap",
+    "L_i_unit_set": "not stated (Table 4.1: 'Minimum abnormal length L_i')",
+    "epoch_selection": "§6.1: 'For each run, the best test RMSE is recorded'; Table 6.1: the "
+    "Saxena score 'is measured at the epoch with the best test RMSE'; no validation set is "
+    "mentioned",
+}
 
 DATASETS = ("DS01", "DS02", "DS03", "DS04", "DS05", "DS06", "DS07", "DS08a", "DS08c")
 SPEC_CAPS = dict(zip(DATASETS, (38, 34, 34, 43, 38, 41, 39, 34, 28), strict=True))
@@ -271,20 +289,30 @@ def main(argv: list[str] | None = None) -> int:
             "eta_definition_found": bool(definition_hits),
             "eta_definition_searched": searched,
             "eta_definition_search_hits": definition_hits,
-            "note": "The repo lists cap values per η (0, 5, 10 %) but does not state how η "
-            "maps to a cap, so the η=5% caps cannot be recomputed from hs.",
+            "note": "The repo lists cap values per η (0, 5, 10 %) without the formula; the "
+            "paper's definition is under 'paper'.",
+            "paper": CRUISEBENCH_PAPER,
+            "L_i_equals_hs_dev_min": {ds: eta0.get(ds) == hs_cap[ds] for ds in EXTRACTED},
+            "L_i_le_hs_dev_min": {ds: eta0.get(ds, 10**9) <= hs_cap[ds] for ds in EXTRACTED},
         }
+        n_equal = sum(eta0.get(ds) == hs_cap[ds] for ds in EXTRACTED)
+        above = [ds for ds in EXTRACTED if eta0.get(ds, -1) > hs_cap[ds]]
         if not all(match_spec.values()):
             stop_reasons.append(f"CruiseBench η=5% caps differ from SPEC: {match_spec}")
         if not all(within_hs.values()):
             stop_reasons.append(f"η=5% cap exceeds the hs-derived dev minimum: {within_hs}")
         if stop_reasons:
             doc["cap_source"] = None
-        elif not definition_hits:
+        elif n_equal < len(EXTRACTED):
             doc["cap_source"] = "hs-derived"
             doc["cap_source_reason"] = (
-                "CruiseBench's η=5% caps match SPEC but its cap definition is not stated "
-                "(ambiguous), so per the agreed rule the hs-derived dev-unit caps are used"
+                "CruiseBench's η=5% caps match SPEC. Its paper derives them (Eq. 14) from a "
+                "minimum abnormal length L_i (its η=0% cap) without saying which units L_i is "
+                f"taken over. L_i equals the dev units' minimum hs=0 cycle count on {n_equal} of "
+                f"{len(EXTRACTED)} subsets and exceeds it on {', '.join(above) or 'none'}, so it "
+                "is not a minimum over any unit set containing the dev units and cannot be "
+                "derived from our dev data. Per the agreed rule the hs-derived dev-unit caps are "
+                "primary; the η=5% caps run as a secondary comparison"
             )
         else:
             doc["cap_source"] = "spec"

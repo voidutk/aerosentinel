@@ -685,7 +685,7 @@
     }
   },
   "git": {
-    "sha": "a075c8f10f59c59e6dd6f69e58b6d80f8292cdf9",
+    "sha": "49a9cf074002e7760e08a3d11dd3be75d69516fc",
     "dirty": true
   },
   "cruisebench": {
@@ -777,10 +777,34 @@
       }
     ],
     "eta_definition_search_hits": [],
-    "note": "The repo lists cap values per \u03b7 (0, 5, 10 %) but does not state how \u03b7 maps to a cap, so the \u03b7=5% caps cannot be recomputed from hs."
+    "note": "The repo lists cap values per \u03b7 (0, 5, 10 %) without the formula; the paper's definition is under 'paper'.",
+    "paper": {
+      "citation": "CruiseBench: A Real-Flight-Aligned N-CMAPSS Benchmark for Engine RUL Prediction, arXiv 2607.19380 (v1)",
+      "cap_definition": "\u00a74.2, Eq. 14: given a detectable-damage threshold \u03b7, solve D\u0304_i(u_\u03b7) = \u03b7 and set MAX_RUL_i = round(L_i (1 \u2212 u_\u03b7)); main setting a = 0.002, b = 1.5, \u03b7 = 5 %; the \u03b7 = 0 % setting uses L_i itself as the cap",
+      "L_i_unit_set": "not stated (Table 4.1: 'Minimum abnormal length L_i')",
+      "epoch_selection": "\u00a76.1: 'For each run, the best test RMSE is recorded'; Table 6.1: the Saxena score 'is measured at the epoch with the best test RMSE'; no validation set is mentioned"
+    },
+    "L_i_equals_hs_dev_min": {
+      "DS01": false,
+      "DS02": false,
+      "DS03": false,
+      "DS04": false,
+      "DS05": false,
+      "DS06": false,
+      "DS07": false
+    },
+    "L_i_le_hs_dev_min": {
+      "DS01": true,
+      "DS02": true,
+      "DS03": false,
+      "DS04": true,
+      "DS05": false,
+      "DS06": false,
+      "DS07": false
+    }
   },
   "cap_source": "hs-derived",
-  "cap_source_reason": "CruiseBench's \u03b7=5% caps match SPEC but its cap definition is not stated (ambiguous), so per the agreed rule the hs-derived dev-unit caps are used",
+  "cap_source_reason": "CruiseBench's \u03b7=5% caps match SPEC. Its paper derives them (Eq. 14) from a minimum abnormal length L_i (its \u03b7=0% cap) without saying which units L_i is taken over. L_i equals the dev units' minimum hs=0 cycle count on 0 of 7 subsets and exceeds it on DS03, DS05, DS06, DS07, so it is not a minimum over any unit set containing the dev units and cannot be derived from our dev data. Per the agreed rule the hs-derived dev-unit caps are primary; the \u03b7=5% caps run as a secondary comparison",
   "mask_comparison": {
     "ours": {
       "params": {

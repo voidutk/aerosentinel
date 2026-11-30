@@ -3,8 +3,10 @@ dataset: ncmapss-ds02
 family: ncmapss
 subset: DS02
 # Cap: hs-derived dev-unit minimum abnormal-degradation length (48 cycles, dev unit 16).
-# CruiseBench's η=5% caps match SPEC (DS02: 34) but CruiseBench does not state how η maps to a
-# cap, so per the rule agreed on 2026-11-27 the hs-derived cap is used. See
+# Primary cap: the minimum number of abnormal (hs = 0) cycles over DS02 dev units (unit 16).
+# CruiseBench's η = 5 % cap (34, = SPEC) comes from its paper's Eq. 14 on a "minimum abnormal
+# length" L_i that does not reproduce from the dev units' hs and whose unit set is not stated,
+# so it runs only as a secondary comparison (configs/experiment/*-cap34-*). See
 # reports/results/ncmapss-pooled_data_cap-check.json.
 cap: 48
 setting: full_flight        # full_flight | cruise_only

@@ -107,6 +107,12 @@ def test_train_then_evaluate(
     )
     if setting == "cruise_only":
         assert ex["n_without_window"] > 0  # short cycle-2 flights have no cruise run
+        # a cruise-only run's like-for-like block is its own full per-cycle block
+        assert s["test_per_cycle_cruise_cycles_capped"] == s["test_per_cycle_capped"]
+    else:
+        n = doc["cruise_scorable_test_cycles"]["n"]
+        assert 0 < n <= ex["n_scored"]  # synthetic: only cycle 2 (< 6) lacks a cruise run
+        assert doc["per_seed"][0]["test_per_cycle_cruise_cycles"]["n_cycles"] == n
 
 
 def test_stale_run_is_refused(ncmapss_root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -123,3 +129,18 @@ def test_stale_run_is_refused(ncmapss_root: Path, monkeypatch: pytest.MonkeyPatc
 def test_cap_labels() -> None:
     np.testing.assert_array_equal(pipe.cap_labels(np.array([60, 48, 3]), 48), [48, 48, 3])
     np.testing.assert_array_equal(pipe.cap_labels(np.array([60]), None), [60])
+
+
+def test_cruise_scorable_cycles_match_what_cruise_only_scores(
+    ncmapss_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The like-for-like cycle set equals the cycles a cruise-only run actually scores."""
+    monkeypatch.setenv("AEROSENTINEL_ROOT", str(ncmapss_root))
+    store = nc.UnitStore(
+        ncmapss_root / "data" / "processed" / "ncmapss", "DS02", "test", allow_test=True
+    )
+    for residuals in (True, False):
+        full = pipe.cruise_scorable_cycles(_cfg("full_flight", residuals), store)
+        f = pipe.build_features(_cfg("cruise_only", residuals), store, store.units)
+        scored = set(zip(f.unit.tolist(), f.cycle.tolist(), strict=True))
+        assert set(zip(full["unit"], full["cycle"], strict=True)) == scored

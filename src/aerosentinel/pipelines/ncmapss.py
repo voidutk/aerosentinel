@@ -111,6 +111,32 @@ def cap_labels(y: NDArray[Any], cap: int | None) -> F32:
     return yy if cap is None else np.minimum(yy, np.float32(cap))
 
 
+def cruise_scorable_cycles(cfg: DictConfig, store: UnitStore) -> pd.DataFrame:
+    """``(unit, cycle)`` pairs a ``cruise_only`` run with this config would score.
+
+    Same window length, stride, downsample, mask and first scored cycle as ``cfg``; only
+    the setting is forced to ``cruise_only``. Built from the window index alone (altitude
+    and flight boundaries), so no labels are read. Used to score full-flight models on
+    exactly the cycles cruise-only models can score (like-for-like flight-stage comparison).
+    """
+    d = cfg.data
+    idx = window_index(
+        store,
+        store.units,
+        "cruise_only",
+        mask_params(cfg),
+        window=int(d.window),
+        stride=int(d.stride),
+        downsample=int(d.downsample_factor),
+        min_cycle=min_cycle(cfg),
+        cache_dir=store_root() / str(d.subset) / "index",
+    )
+    if len(idx.unit) == 0:
+        return pd.DataFrame({"unit": [], "cycle": []}, dtype=np.int64)
+    uc = np.unique(np.stack([idx.unit, idx.cycle], axis=1), axis=0)
+    return pd.DataFrame({"unit": uc[:, 0], "cycle": uc[:, 1]})
+
+
 def per_cycle_frame(f: Features, pred: NDArray[Any], cap: int | None) -> pd.DataFrame:
     """Per-cycle prediction (median over the cycle's windows) and truth."""
     u, c, p = aggregate_per_cycle(np.asarray(pred, np.float64), f.unit, f.cycle)
@@ -266,6 +292,7 @@ def evaluate_ncmapss(cfg: DictConfig) -> dict[str, Any]:
     test = UnitStore(store_root(), str(cfg.data.subset), "test", allow_test=True)
     feats = build_features(cfg, test, test.units)
     first = min_cycle(cfg)
+    cruise_cycles = cruise_scorable_cycles(cfg, test)
     per_seed: list[dict[str, Any]] = []
     meta: dict[str, Any] = {}
     excluded: dict[str, Any] = {}
@@ -280,6 +307,12 @@ def evaluate_ncmapss(cfg: DictConfig) -> dict[str, Any]:
         cyc.to_csv(rd / "test_per_cycle.csv", index=False)
         excluded = _excluded_cycles(test, cyc, first)
         late = cyc[cyc["cycle"] >= FIRST_SCORED_CYCLE]
+        on_cruise = cyc.merge(cruise_cycles, on=["unit", "cycle"], how="inner")
+        if len(on_cruise) != len(cruise_cycles):
+            raise RuntimeError(
+                f"{name}: {len(cruise_cycles) - len(on_cruise)} cruise-scorable test cycles "
+                "have no prediction in this run"
+            )
         per_seed.append(
             {
                 "seed": seed,
@@ -289,6 +322,7 @@ def evaluate_ncmapss(cfg: DictConfig) -> dict[str, Any]:
                 },
                 "test_per_cycle": _metric_block(cyc),
                 "test_per_cycle_cycles_ge6": _metric_block(late),
+                "test_per_cycle_cruise_cycles": _metric_block(on_cruise),
                 "test_per_window": {
                     "capped": point_metrics(cap_labels(feats.y, cap), pred),
                     "uncapped": point_metrics(feats.y, pred),
@@ -308,6 +342,9 @@ def evaluate_ncmapss(cfg: DictConfig) -> dict[str, Any]:
         "test_per_cycle_capped": _summary(per_seed, ["test_per_cycle", "capped"]),
         "test_per_cycle_uncapped": _summary(per_seed, ["test_per_cycle", "uncapped"]),
         "test_per_cycle_ge6_capped": _summary(per_seed, ["test_per_cycle_cycles_ge6", "capped"]),
+        "test_per_cycle_cruise_cycles_capped": _summary(
+            per_seed, ["test_per_cycle_cruise_cycles", "capped"]
+        ),
         "test_per_window_capped": _summary(per_seed, ["test_per_window", "capped"]),
         "test_per_window_uncapped": _summary(per_seed, ["test_per_window", "uncapped"]),
         "test_per_unit_per_cycle_capped": {
@@ -336,6 +373,8 @@ def evaluate_ncmapss(cfg: DictConfig) -> dict[str, Any]:
             "truth": f"capped at {cap} (primary) and uncapped (secondary)",
             "score": "Saxena score with d = pred - true; score_mean is the N-CMAPSS convention",
             "std": "sample std over seeds (ddof=1)",
+            "cruise_cycles": "test_per_cycle_cruise_cycles scores this run only on the test "
+            "cycles a cruise_only run can score (like-for-like flight-stage comparison)",
         },
         "config_hash": expected,
         "config": cfg_dict(cfg),
@@ -349,6 +388,11 @@ def evaluate_ncmapss(cfg: DictConfig) -> dict[str, Any]:
         "n_dev_windows": meta.get("n_dev_windows"),
         "n_test_windows": len(feats.y),
         "excluded_test_cycles": excluded,
+        "cruise_scorable_test_cycles": {
+            "n": len(cruise_cycles),
+            "rule": "cycles a cruise_only run with the same T, stride, downsample, mask and "
+            "first scored cycle has >= 1 window in; every run is also scored on exactly these",
+        },
         "summary": summary,
         "per_seed": per_seed,
     }

@@ -88,12 +88,12 @@ These are re-runs of simple baselines under one fixed protocol. Literature numbe
 The first N-CMAPSS number. Details, data audits and figures are in [N-CMAPSS](#n-cmapss) below.
 
 <!-- results:ncmapss:start -->
-| Subset | Model | Setting | Inputs | Val RMSE (OOF) | **Test RMSE** | Test score (mean) | Test RMSE, cycles ≥ 6 | Test RMSE per window | Test RMSE uncapped | Test cycles scored / without window |
-|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
-| DS02 | LightGBM | full flight | W + X_s + residuals | 3.46 ± 0.05 | **4.39 ± 0.01** | 0.47 ± 0.00 | 4.39 ± 0.01 | 4.84 ± 0.01 | 6.89 ± 0.04 | 187 / 0 |
-| DS02 | LightGBM | full flight | W + X_s | 4.23 ± 0.01 | 5.38 ± 0.04 | 0.58 ± 0.01 | 5.50 ± 0.04 | 5.62 ± 0.02 | 10.06 ± 0.06 | 202 / 0 |
-| DS02 | LightGBM | cruise only | W + X_s + residuals | 3.71 ± 0.03 | 5.08 ± 0.02 | 0.57 ± 0.00 | 5.08 ± 0.02 | 5.17 ± 0.01 | 7.18 ± 0.03 | 141 / 46 |
-| DS02 | LightGBM | cruise only | W + X_s | 5.44 ± 0.05 | 8.70 ± 0.05 | 1.03 ± 0.00 | 8.69 ± 0.05 | 7.18 ± 0.05 | 12.93 ± 0.05 | 151 / 51 |
+| Subset | Model | Setting | Inputs | Val RMSE (OOF) | **Test RMSE** | Test score (mean) | Test RMSE, cycles ≥ 6 | Test RMSE, cruise-scorable cycles (n) | Test RMSE per window | Test RMSE uncapped | Test cycles scored / without window |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| DS02 | LightGBM | full flight | W + X_s + residuals | 3.46 ± 0.05 | **4.39 ± 0.01** | 0.47 ± 0.00 | 4.39 ± 0.01 | 4.54 ± 0.01 (141) | 4.84 ± 0.01 | 6.89 ± 0.04 | 187 / 0 |
+| DS02 | LightGBM | full flight | W + X_s | 4.23 ± 0.01 | 5.38 ± 0.04 | 0.58 ± 0.01 | 5.50 ± 0.04 | 5.28 ± 0.05 (151) | 5.62 ± 0.02 | 10.06 ± 0.06 | 202 / 0 |
+| DS02 | LightGBM | cruise only | W + X_s + residuals | 3.71 ± 0.03 | 5.08 ± 0.02 | 0.57 ± 0.00 | 5.08 ± 0.02 | 5.08 ± 0.02 (141) | 5.17 ± 0.01 | 7.18 ± 0.03 | 141 / 46 |
+| DS02 | LightGBM | cruise only | W + X_s | 5.44 ± 0.05 | 8.70 ± 0.05 | 1.03 ± 0.00 | 8.69 ± 0.05 | 8.70 ± 0.05 (151) | 7.18 ± 0.05 | 12.93 ± 0.05 | 151 / 51 |
 
 Per test unit (per-cycle RMSE, capped truth):
 
@@ -104,7 +104,7 @@ Per test unit (per-cycle RMSE, capped truth):
 | cruise only | W + X_s + residuals | 5.36 ± 0.01 | 3.61 ± 0.03 | 5.68 ± 0.03 |
 | cruise only | W + X_s | 5.86 ± 0.06 | 13.70 ± 0.08 | 6.04 ± 0.07 |
 
-Mean ± sample std over seeds 0, 1, 2. Per-cycle metrics (median of a cycle's window predictions) are primary; RMSE in cycles, lower is better; **bold** = best test RMSE. Score = mean Saxena score (d = pred − true). Truth capped at 48 unless marked uncapped. Windows: T = 64 model samples at downsample 10 (one sample every 10 s), stride 10 for every split. Val = out-of-fold per-cycle RMSE on the calibration unit of each of the 6 rotation folds (4 train / 1 early-stopping / 1 calib unit); the test prediction is the mean of the 6 fold models. Residual models are trained and scored from cycle 6 (their baseline uses cycles 1–5), so compare runs on the "cycles ≥ 6" column.
+Mean ± sample std over seeds 0, 1, 2. Per-cycle metrics (median of a cycle's window predictions) are primary; RMSE in cycles, lower is better; **bold** = best test RMSE. Score = mean Saxena score (d = pred − true). Truth capped at 48 unless marked uncapped. Windows: T = 64 model samples at downsample 10 (one sample every 10 s), stride 10 for every split. Val = out-of-fold per-cycle RMSE on the calibration unit of each of the 6 rotation folds (4 train / 1 early-stopping / 1 calib unit); the test prediction is the mean of the 6 fold models. Residual models are trained and scored from cycle 6 (their baseline uses cycles 1–5), so compare runs on the "cycles ≥ 6" column. "Cruise-scorable cycles" scores every run on exactly the test cycles the cruise-only run with the same inputs can score (no retraining), so full flight and cruise only compare like for like in that column.
 <!-- results:ncmapss:end -->
 
 **Findings (Phase 2).** Each hypothesis was stated before the runs. Numbers come from the table above and `reports/results/ncmapss-ds02_*.json`. DS02 has 6 dev units and 3 test units, and the ± is seed-to-seed std only: it does not capture how much the numbers would move with other engines.
@@ -116,17 +116,41 @@ Mean ± sample std over seeds 0, 1, 2. Per-cycle metrics (median of a cycle's wi
   - Raw sensors show no visible trend, because flight conditions swamp them (see the raw-sensor figure).
   - In the figure, the drift becomes visible well after the hs onset, not at it. This is read off the figure; no script measures the delay.
 - **H2: residual channels improve RUL. Supported on this split.** On cycles ≥ 6, where both inputs are scored on the same cycles, test per-cycle RMSE falls from 5.50 to 4.39 (full flight) and from 8.69 to 5.08 (cruise only). The out-of-fold validation RMSE falls too (4.23 → 3.46 and 5.44 → 3.71). Residual models early-stop after 50–400 rounds, while W + X_s models need thousands (best iterations in each run's `train_meta.json`).
-- **H3: cruise-only windows beat full flights (CruiseBench's motivation). Not supported here.** Full flight is better for both input sets.
-  - The comparison is not like for like. Cruise-only cannot score cycles whose cruise run is shorter than one window (46 of 187 residual-eligible test cycles, 33 of them on unit 14), and it sees only the plateau, not climb or descent.
-  - It is also only LightGBM on 64-sample summaries. Phase 3 revisits it with sequence models.
+- **H3: cruise-only windows beat full flights (CruiseBench's motivation). Not supported here, including like for like.** Cruise only cannot score cycles whose cruise run is shorter than one window, so the "cruise-scorable cycles" column re-scores every run (same trained models, no retraining) on exactly the test cycles the cruise-only run with the same inputs can score: 141 cycles with residuals, 151 without.
+  - With residuals: full flight 4.54 vs cruise only 5.08. Without: 5.28 vs 8.70. Full flight is better on identical cycles for both input sets.
+  - Restricting to those cycles changes the gap little: 0.69 → 0.54 with residuals, 3.32 → 3.42 without. The cycles cruise only skips (33 of the 46 residual-eligible ones are on unit 14) are not what drives the difference.
+  - What remains differs by design: the cruise-only model trains and predicts on plateau windows only (fewer windows per cycle, no climb or descent). It is also only LightGBM on 64-sample summaries. Phase 3 revisits it with sequence models.
 - **H4: test units 14 and 15 (shorter, lower flights) are harder. Mixed.** The shift is real: median altitude is 23.0 kft on dev units, 11.4 kft on unit 14 and 18.9 kft on unit 15. Unit 14 also has the largest test W-extrapolation share (15.6 %).
   - Without residuals, unit 14 is the worst case (13.70 cruise only, 6.09 full flight).
   - With residuals, unit 14 is the *easiest* test unit (3.14 full flight). The per-engine baseline absorbs the flight-condition shift.
 - **Other observations:**
   - Test error sits above out-of-fold validation error in every run (e.g. 4.39 vs 3.46).
   - Per-cycle aggregation (median over a cycle's windows) beats per-window error except for cruise only with W + X_s. There, per-cycle RMSE (8.70) is worse than per-window (7.18). One untested explanation: unit 14's short cruise runs give many cycles that each have only a few windows.
-- **Budget change, made before any test evaluation:** the Phase 1 LightGBM setting (learning rate 0.02, cap 5000 rounds) stopped every W + X_s fold at the round cap with validation still improving. The four N-CMAPSS experiments use learning rate 0.05 and a 20 000-round cap; all folds now stop by early stopping. C-MAPSS is unchanged.
-- **Not comparable with CruiseBench or other papers:** the cap is 48 rather than 34, windows are 64 samples at downsample 10 rather than 256 native samples, the model is LightGBM, and the split protocol is our own.
+- **Budget change, made before any test evaluation:** the Phase 1 LightGBM setting (learning rate 0.02, cap 5000 rounds) stopped every W + X_s fold at the round cap with validation still improving. All N-CMAPSS experiments (both caps) use learning rate 0.05 and a 20 000-round cap; all folds now stop by early stopping. C-MAPSS is unchanged.
+- **Not comparable with CruiseBench or other papers,** even at cap 34 (table below): windows are 64 samples at downsample 10 rather than 256 native samples, the model is LightGBM, the split protocol is our own, and CruiseBench's numbers are selected on the test set (next section).
+
+### N-CMAPSS DS02 at cap 34 (secondary, for comparability)
+
+The same four runs retrained with CruiseBench's η = 5 % cap for DS02 (34, which is also SPEC's), so the cap is not one of the differences. Everything else is identical to the primary table.
+
+<!-- results:ncmapss-comparability:start -->
+| Subset | Cap | Setting | Inputs | Val RMSE (OOF) | **Test RMSE** | Test RMSE, cycles ≥ 6 | Test RMSE, cruise-scorable cycles (n) | Test RMSE per window | Test score (mean) |
+|---|---:|---|---|---:|---:|---:|---:|---:|---:|
+| DS02 | 34 | full flight | W + X_s + residuals | 2.31 ± 0.03 | 2.78 ± 0.02 | 2.78 ± 0.02 | 2.88 ± 0.01 (141) | 2.96 ± 0.00 | 0.24 ± 0.00 |
+| DS02 | 34 | full flight | W + X_s | 2.40 ± 0.01 | 3.14 ± 0.04 | 3.26 ± 0.04 | 3.16 ± 0.01 (151) | 3.48 ± 0.02 | 0.28 ± 0.00 |
+| DS02 | 34 | cruise only | W + X_s + residuals | 2.77 ± 0.01 | 3.28 ± 0.02 | 3.28 ± 0.02 | 3.28 ± 0.02 (141) | 3.28 ± 0.01 | 0.29 ± 0.00 |
+| DS02 | 34 | cruise only | W + X_s | 3.33 ± 0.04 | 5.98 ± 0.04 | 6.05 ± 0.04 | 5.98 ± 0.04 (151) | 5.11 ± 0.01 | 0.58 ± 0.01 |
+
+Same protocol, windows, seeds and models as the primary table; only the cap changes (training targets and capped truth). Test RMSE is per cycle unless marked per window.
+<!-- results:ncmapss-comparability:end -->
+
+**These numbers are still not comparable with CruiseBench's.** CruiseBench has no validation split: it scores the test units after every epoch (`main.py` at `ef26d40`), and its paper reports the best test RMSE over 50 epochs (§6.1: "For each run, the best test RMSE is recorded"; Table 6.1: the Saxena score "is measured at the epoch with the best test RMSE"). Its numbers are therefore selected on the test set and optimistic by construction. Ours select on dev units only (early stopping on a validation unit) and touch the test units once. Windows (256 native samples), models and metric granularity (per window there, per cycle primary here) also differ.
+
+**What changes at cap 34.** The conclusions are the same as at cap 48:
+- Residuals help on cycles ≥ 6: full flight 3.26 → 2.78, cruise only 6.05 → 3.28.
+- Full flight beats cruise only on the cruise-scorable cycles: 2.88 vs 3.28 with residuals, 3.16 vs 5.98 without.
+- The residual gain on full flight is smaller at cap 34 (0.48 vs 1.11 at cap 48).
+- Absolute RMSE is lower at cap 34. That says nothing about the models, because the capped truth differs: at cap 34 a larger share of each engine's life sits on the flat capped part. Compare runs only at the same cap.
 
 ## Protocol (C-MAPSS)
 
@@ -166,7 +190,7 @@ NASA N-CMAPSS: the CMAPSS engine model driven by real recorded flights (climb, c
 - **Cruise mask** (`aerosentinel.data.masks`, our own design): rolling-median altitude, then the longest run that is high (above the flight's mid-altitude) and stable (smoothed altitude within ±50 ft over 61 s), at least 512 samples long, with raw altitude std < 50 ft. Windows lie inside that one run; separate cruise runs are never spliced. The comparison with CruiseBench's released mask is below and in [this figure](reports/figures/ncmapss_mask_vs_cruisebench.png) (the 3 flights where the masks differ most).
 - **Healthy-baseline residuals** (`aerosentinel.data.baseline_residuals`): per engine, a small MLP W → X_s fit on **that engine's own first 5 cycles** (no hs, no labels, no other engine), giving 14 residual channels `(X_s − f_u(W)) / σ_u`. Models that use them are trained and scored from cycle 6.
 - **Windows:** T = 64 model samples at downsample 10 (10.7 min of flight), stride 10, one stride for every split, never crossing a (unit, cycle) boundary or a cruise-run edge. T was fixed by a rule set before any model was trained (table below).
-- **RUL cap: 48 for DS02, hs-derived, not SPEC's 34.** CruiseBench's η = 5 % caps match SPEC for all nine subsets, and each is below our hs-derived minimum, so nothing contradicts them. But neither CruiseBench branch says how η turns into a cap, and its η = 0 caps do not reproduce from the dev units' health state (table below). Under the rule agreed for this phase (an ambiguous definition means using caps we can derive ourselves), every N-CMAPSS cap is the minimum number of abnormal (hs = 0) cycles over a subset's dev units. For DS02 that is 48, from dev unit 16. Results are therefore not comparable with CruiseBench's capped numbers.
+- **RUL cap: 48 for DS02 (primary), hs-derived; SPEC's 34 runs as a secondary comparison.** CruiseBench's η = 5 % caps match SPEC for all nine subsets, and each is below our hs-derived minimum, so nothing contradicts them. Its code hardcodes them. Its paper (arXiv 2607.19380, §4.2, Eq. 14) derives them from an assumed damage law applied to a "minimum abnormal length" L_i, which is its η = 0 % cap, without saying which units L_i is taken over. L_i does not equal the dev units' minimum hs = 0 count on any subset, and it exceeds it on DS03, DS05, DS06 and DS07 (table below). So it is not a minimum over any unit set that contains the dev units, and it cannot be derived from our dev data. Under the rule agreed for this phase, every primary N-CMAPSS cap is the minimum number of abnormal (hs = 0) cycles over a subset's dev units. For DS02 that is 48, from dev unit 16. (In Phase 2 I first wrote that η was undefined, because I had checked only the code; the paper does define it. The decision is unchanged.)
 - **Flight classes:** every DS02 dev unit is class 3 (> 5 h flights), so leave-one-flight-class-out (Phase 3) will run on DS03. SPEC §5.5 expected equal units per class in DS03; the dev split actually has 3 / 4 / 2.
 
 ### Figures
@@ -184,7 +208,7 @@ Generated from `reports/results/ncmapss-*_data_*.json`:
 <!-- results:ncmapss-data:start -->
 **Flight classes (dev units).** DS02: class 1: 0, class 2: 0, class 3: 6; DS03: class 1: 3, class 2: 4, class 3: 2. Leave-one-flight-class-out will run on **DS03** (rule: every class needs ≥ 2 dev units).
 
-**RUL caps.** CruiseBench commit `ef26d40fe0`. Caps used: **hs-derived** — CruiseBench's η=5% caps match SPEC but its cap definition is not stated (ambiguous), so per the agreed rule the hs-derived dev-unit caps are used.
+**RUL caps.** CruiseBench commit `ef26d40fe0`. Caps used: **hs-derived** — CruiseBench's η=5% caps match SPEC. Its paper derives them (Eq. 14) from a minimum abnormal length L_i (its η=0% cap) without saying which units L_i is taken over. L_i equals the dev units' minimum hs=0 cycle count on 0 of 7 subsets and exceeds it on DS03, DS05, DS06, DS07, so it is not a minimum over any unit set containing the dev units and cannot be derived from our dev data. Per the agreed rule the hs-derived dev-unit caps are primary; the η=5% caps run as a secondary comparison.
 
 | Subset | SPEC (η = 5 %) | CruiseBench η = 5 % | CruiseBench η = 0 % | hs-derived (dev min abnormal cycles) | Used |
 |---|---:|---:|---:|---:|---:|
@@ -229,7 +253,7 @@ git clone --depth 1 https://github.com/NostalgiaJohn/CruiseBench /tmp/cruisebenc
 uv run python scripts/check_caps.py --cruisebench /tmp/cruisebench   # caps + mask comparison
 uv run python scripts/window_coverage.py                 # cycles with >= 1 window, fixes T
 uv run python scripts/make_eda_figures.py                # reports/figures/ncmapss_*.png
-uv run python scripts/run_ncmapss_baselines.py           # 4 LightGBM experiments x 3 seeds
+uv run python scripts/run_ncmapss_baselines.py           # 8 LightGBM experiments (cap 48 + cap 34) x 3 seeds
 ```
 
 Run a single experiment with `make train EXP=cmapss-fd001_lgbm_cap125`, then `uv run python -m aerosentinel.evaluate experiment=cmapss-fd001_lgbm_cap125`.

@@ -163,15 +163,45 @@ def render_cmapss_targets(results: list[Result]) -> str:
 NCMAPSS_SETTING = {"full": "full flight", "cruise": "cruise only"}
 
 
-def _ncmapss_runs(results: list[Result]) -> list[Result]:
-    rows = [r for r in results if r["dataset"].startswith("ncmapss-") and r["model"] != "data"]
+def primary_caps(results: list[Result]) -> dict[str, int]:
+    """Primary RUL cap per N-CMAPSS dataset id (``ncmapss-ds02`` -> 48), from the cap check."""
+    cap = next((r for r in results if r["experiment"] == "ncmapss-pooled_data_cap-check"), None)
+    if cap is None:
+        return {}
+    return {f"ncmapss-{ds.lower()}": int(c) for ds, c in cap["caps_used"].items()}
+
+
+def _ncmapss_runs(results: list[Result], primary: bool = True) -> list[Result]:
+    """N-CMAPSS model runs at the primary cap (``primary=True``) or at any other cap.
+
+    Without a cap-check result every run counts as primary.
+    """
+    caps = primary_caps(results)
+    rows = []
+    for r in results:
+        if not r["dataset"].startswith("ncmapss-") or r["model"] == "data":
+            continue
+        is_primary = (
+            caps.get(r["dataset"], r["config"]["data"]["cap"]) == r["config"]["data"]["cap"]
+        )
+        if is_primary == primary:
+            rows.append(r)
     order = {"full": 0, "cruise": 1}
 
-    def key(r: Result) -> tuple[str, str, int, int]:
+    def key(r: Result) -> tuple[str, str, int, int, int]:
         parts = r["setting"].split("-")
-        return (r["dataset"], r["model"], order.get(parts[1], 9), 0 if "res" in parts else 1)
+        cap = int(r["config"]["data"]["cap"])
+        return (r["dataset"], r["model"], cap, order.get(parts[1], 9), 0 if "res" in parts else 1)
 
     return sorted(rows, key=key)
+
+
+def _cruise_cell(r: Result) -> str:
+    """RMSE on the cycles a cruise-only run can score, with their count."""
+    st = r["summary"].get("test_per_cycle_cruise_cycles_capped")
+    if not st:
+        return "–"
+    return f"{fmt(st['rmse'], 2)} ({r['cruise_scorable_test_cycles']['n']})"
 
 
 def _inputs(r: Result) -> str:
@@ -189,9 +219,9 @@ def render_ncmapss_table(results: list[Result]) -> str:
         best[r["dataset"]] = min(best.get(r["dataset"], float("inf")), m)
     lines = [
         "| Subset | Model | Setting | Inputs | Val RMSE (OOF) | **Test RMSE** | Test score "
-        "(mean) | Test RMSE, cycles ≥ 6 | Test RMSE per window | Test RMSE uncapped "
-        "| Test cycles scored / without window |",
-        "|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|",
+        "(mean) | Test RMSE, cycles ≥ 6 | Test RMSE, cruise-scorable cycles (n) "
+        "| Test RMSE per window | Test RMSE uncapped | Test cycles scored / without window |",
+        "|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for r in rows:
         s = r["summary"]
@@ -205,6 +235,7 @@ def render_ncmapss_table(results: list[Result]) -> str:
             f"| {fmt(s['oof_val_per_cycle_capped']['rmse'], 2)} | {rm} "
             f"| {fmt(s['test_per_cycle_capped']['score_mean'], 2)} "
             f"| {fmt(s['test_per_cycle_ge6_capped']['rmse'], 2)} "
+            f"| {_cruise_cell(r)} "
             f"| {fmt(s['test_per_window_capped']['rmse'], 2)} "
             f"| {fmt(s['test_per_cycle_uncapped']['rmse'], 2)} "
             f"| {ex['n_scored']} / {ex['n_without_window']} |"
@@ -234,7 +265,40 @@ def render_ncmapss_table(results: list[Result]) -> str:
         "Val = out-of-fold per-cycle RMSE on the calibration unit of each of the 6 rotation "
         "folds (4 train / 1 early-stopping / 1 calib unit); the test prediction is the mean of "
         "the 6 fold models. Residual models are trained and scored from cycle 6 (their "
-        'baseline uses cycles 1–5), so compare runs on the "cycles ≥ 6" column.',
+        'baseline uses cycles 1–5), so compare runs on the "cycles ≥ 6" column. '
+        '"Cruise-scorable cycles" scores every run on exactly the test cycles the cruise-only '
+        "run with the same inputs can score (no retraining), so full flight and cruise only "
+        "compare like for like in that column.",
+    ]
+    return "\n".join(lines)
+
+
+def render_ncmapss_comparability(results: list[Result]) -> str:
+    """Secondary table: the same N-CMAPSS runs at caps other than the primary one."""
+    rows = _ncmapss_runs(results, primary=False)
+    if not rows:
+        return "_No secondary-cap N-CMAPSS runs yet._"
+    lines = [
+        "| Subset | Cap | Setting | Inputs | Val RMSE (OOF) | **Test RMSE** "
+        "| Test RMSE, cycles ≥ 6 | Test RMSE, cruise-scorable cycles (n) "
+        "| Test RMSE per window | Test score (mean) |",
+        "|---|---:|---|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    for r in rows:
+        s = r["summary"]
+        lines.append(
+            f"| {r['dataset'].removeprefix('ncmapss-').upper()} | {r['config']['data']['cap']} "
+            f"| {NCMAPSS_SETTING[r['setting'].split('-')[1]]} | {_inputs(r)} "
+            f"| {fmt(s['oof_val_per_cycle_capped']['rmse'], 2)} "
+            f"| {fmt(s['test_per_cycle_capped']['rmse'], 2)} "
+            f"| {fmt(s['test_per_cycle_ge6_capped']['rmse'], 2)} | {_cruise_cell(r)} "
+            f"| {fmt(s['test_per_window_capped']['rmse'], 2)} "
+            f"| {fmt(s['test_per_cycle_capped']['score_mean'], 2)} |"
+        )
+    lines += [
+        "",
+        "Same protocol, windows, seeds and models as the primary table; only the cap changes "
+        "(training targets and capped truth). Test RMSE is per cycle unless marked per window.",
     ]
     return "\n".join(lines)
 
@@ -344,6 +408,7 @@ TABLES: dict[str, Callable[[list[Result]], str]] = {
     "cmapss": render_cmapss_table,
     "cmapss-targets": render_cmapss_targets,
     "ncmapss": render_ncmapss_table,
+    "ncmapss-comparability": render_ncmapss_comparability,
     "ncmapss-data": render_ncmapss_data,
 }
 

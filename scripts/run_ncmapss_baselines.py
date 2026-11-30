@@ -4,9 +4,9 @@ Usage::
 
     uv run python scripts/run_ncmapss_baselines.py [--jobs 2] [--threads 8] [--skip-train]
 
-Runs every ``configs/experiment/ncmapss-ds02_lgbm_*.yaml`` (LightGBM on DS02 at downsample 10:
-{full_flight, cruise_only} x {W + X_s + residuals, W + X_s}). Each (experiment, seed) trains in
-its own process; ``python -m aerosentinel.evaluate`` then writes
+Runs every ``configs/experiment/ncmapss-ds02_lgbm_*.yaml`` (LightGBM on DS02 at downsample 10,
+cap 48 and cap 34: {full_flight, cruise_only} x {W + X_s + residuals, W + X_s}). Each
+(experiment, seed) trains in its own process; ``python -m aerosentinel.evaluate`` then writes
 ``reports/results/<stem>.json`` and ``scripts/make_tables.py`` updates the README.
 Requires ``scripts/prepare_ncmapss.py --datasets DS02`` first.
 """
