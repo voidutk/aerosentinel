@@ -47,7 +47,7 @@ def load(results: Path, stem: str) -> dict[str, Any] | None:
 def short(stem: str) -> str:
     """``ncmapss-ds02_tcn_multi-full-res-cap48-ds10`` -> ``TCN multi-task, full flight``."""
     _, model, setting = stem.split("_", 2)
-    task, where = setting.split("-")[:2]
+    task, where = setting.removeprefix("lofco-").split("-")[:2]
     t = "multi-task" if task == "multi" else "single-task"
     w = "full flight" if where == "full" else "cruise only"
     return f"{LABEL[model]} {t}, {w}"

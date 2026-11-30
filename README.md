@@ -120,8 +120,8 @@ Mean ± sample std over seeds 0, 1, 2. Per-cycle metrics (median of a cycle's wi
   - Raw sensors show no visible trend, because flight conditions swamp them (see the raw-sensor figure).
   - In the figure, the drift becomes visible well after the hs onset, not at it. This is read off the figure; no script measures the delay.
 - **H2: residual channels improve RUL. Supported on this split, with one confound.** On cycles ≥ 6, where both inputs are scored on the same test cycles, test per-cycle RMSE falls from 5.50 to 4.39 (full flight) and from 8.69 to 5.08 (cruise only). The out-of-fold validation RMSE falls too (4.23 → 3.46 and 5.44 → 3.71), but those two are on different cycle sets.
-  - Confound: the ablation is not input-only. W + X_s models also *train* on cycles 1–5, while residual models start at cycle 6 (their baseline uses cycles 1–5). A W + X_s run trained from cycle 6 would isolate the inputs; it has not been run.
-  - Residual models early-stop sooner: median best iteration 88 (range 44–2141; 4 of 72 folds above 1000), against a median of 3417 for W + X_s models (range 1098–16 807). The values are in each results JSON's `best_iterations`.
+  - Confound: the ablation is not input-only. W + X_s models also *train* on cycles 1–5, while residual models start at cycle 6 (their baseline uses cycles 1–5). *Update (Phase 3):* the control is now run ("W + X_s (from cycle 6)" rows above) and the gain survives it (H11 below).
+  - Residual models early-stop sooner: median best iteration 88 (range 44–2141; 4 of 72 folds above 1000), against a median of 3417 for W + X_s models (range 1098–16 807). The values are in each results JSON under `per_seed[].fit.best_iterations`.
 - **H3: cruise-only windows beat full flights (CruiseBench's motivation). Not supported here, including like for like.** Cruise only cannot score cycles whose cruise run is shorter than one window, so the "cruise-scorable cycles" column re-scores every run (same trained models, no retraining) on exactly the test cycles the cruise-only run with the same inputs can score: 141 cycles with residuals, 151 without.
   - With residuals: full flight 4.54 vs cruise only 5.08. Without: 5.28 vs 8.70. Full flight is better on identical cycles for both input sets.
   - Restricting to those cycles changes the gap little: 0.69 → 0.54 with residuals, 3.32 → 3.42 without. The cycles cruise only skips (33 of the 46 residual-eligible ones are on unit 14) are not what drives the difference.
@@ -133,7 +133,7 @@ Mean ± sample std over seeds 0, 1, 2. Per-cycle metrics (median of a cycle's wi
   - Test error sits above out-of-fold validation error in every run (e.g. 4.39 vs 3.46). The two are not like for like: out-of-fold predictions come from one fold model, while test predictions average all 6, on different units.
   - Per-cycle aggregation (median over a cycle's windows) beats per-window error except for cruise only with W + X_s. There, per-cycle RMSE (8.70) is worse than per-window (7.18). One untested explanation: unit 14's short cruise runs give many cycles that each have only a few windows.
 - **Budget change, made before any test evaluation:** the Phase 1 LightGBM setting (learning rate 0.02, cap 5000 rounds) stopped every W + X_s fold at the round cap with validation still improving. All N-CMAPSS experiments (both caps) use learning rate 0.05 and a 20 000-round cap; all folds now stop by early stopping. C-MAPSS is unchanged.
-- **Provenance:** the cap-48 models were trained from uncommitted Phase 2 code (`train_git` = `a075c8f`, dirty), and the cap-34 models from `49a9cf0` plus uncommitted changes. Configs are recorded per run, but no commit exactly reproduces the trained models. Retraining all 8 runs from the merge commit is a follow-up.
+- **Provenance:** the cap-48 models were trained from uncommitted Phase 2 code (`train_git` = `a075c8f`, dirty), and the cap-34 models from `49a9cf0` plus uncommitted changes. Configs are recorded per run, but no commit exactly reproduces the trained models. *Update (Phase 3):* all 8 runs were retrained from the committed `27fcf69`. Every test RMSE above is unchanged to 4 decimals (largest change in any summary field: 4.9e-4, from threading nondeterminism), and each JSON now records `train_commit`.
 - **Not comparable with CruiseBench or other papers,** even at cap 34 (table below): windows are 64 samples at downsample 10 rather than 256 native samples, the model is LightGBM, the split protocol is our own, and CruiseBench's numbers are selected on the test set (next section).
 
 ### N-CMAPSS DS02 at cap 34 (secondary, for comparability)
@@ -256,8 +256,8 @@ Multi-task λ (λ_hs = λ_theta), picked on the folds' validation units, seed 0,
 <!-- results:ncmapss-budget:start -->
 | Model | Experiments | Fits | Fits that hit the epoch cap | Flag |
 |---|---:|---:|---:|---|
-| TCN | 4 | 72 | 3 (4%) | – |
-| TSMixer | 4 | 72 | 2 (3%) | – |
+| TCN | 7 | 198 | 5 (3%) | – |
+| TSMixer | 5 | 90 | 3 (3%) | – |
 | Transformer | 4 | 72 | 0 (0%) | – |
 
 Counted over every evaluated net experiment (DS02 grid, cap-34 reruns, DS03 LOFCO). Flag: more than 25% of a family's fits ran all epochs without early stopping. The budget was fixed before any Phase 3 test evaluation and was not changed after.
@@ -266,13 +266,32 @@ Counted over every evaluated net experiment (DS02 grid, cap-34 reruns, DS03 LOFC
 #### Cap 34 (secondary)
 
 <!-- results:ncmapss-secondary:start -->
-_No cap-34 neural reruns yet._
+| Model | Task | Setting | Cap | Val RMSE (OOF, cycles ≥ 6) | Test RMSE, cycles ≥ 6 | Test RMSE per window |
+|---|---|---|---:|---:|---:|---:|
+| TCN | multi-task | full flight | 48 | 3.51 ± 0.11 | 4.32 ± 0.17 | 4.90 ± 0.17 |
+| TCN | multi-task | full flight | 34 | 2.60 ± 0.06 | 2.47 ± 0.12 | 2.70 ± 0.09 |
+| TSMixer | single-task | full flight | 48 | 3.85 ± 0.32 | 4.57 ± 0.23 | 5.11 ± 0.22 |
+| TSMixer | single-task | full flight | 34 | 2.76 ± 0.08 | 2.63 ± 0.05 | 3.11 ± 0.13 |
+
+Compare rows only at the same cap: the capped truth differs (LightGBM at cap 34 is in the secondary table above).
 <!-- results:ncmapss-secondary:end -->
 
 #### Leave-one-flight-class-out (DS03 dev units)
 
 <!-- results:ncmapss-lofco:start -->
-_No leave-one-flight-class-out results yet._
+| Model | Task | Setting | Held-out class (units) | LOFCO RMSE | In-distribution RMSE | Gap | Train units LOFCO / in-dist. | Cycles |
+|---|---|---|---|---:|---:|---:|---|---:|
+| LightGBM | single-task | full flight | 1 (1, 5, 9) | 3.17 ± 0.01 | 3.16 ± 0.03 | 0.01 ± 0.04 | 5 / 7 | 234 |
+| LightGBM | single-task | full flight | 2 (2, 3, 4, 7) | 2.21 ± 0.01 | 2.27 ± 0.08 | -0.05 ± 0.10 | 4 / 7 | 260 |
+| LightGBM | single-task | full flight | 3 (6, 8) | 1.85 ± 0.05 | 2.53 ± 0.04 | -0.68 ± 0.02 | 6 / 7 | 124 |
+| TCN | multi-task | full flight | 1 (1, 5, 9) | 3.19 ± 0.21 | 3.17 ± 0.07 | 0.02 ± 0.18 | 5 / 7 | 234 |
+| TCN | multi-task | full flight | 2 (2, 3, 4, 7) | 2.25 ± 0.02 | 2.82 ± 0.38 | -0.56 ± 0.36 | 4 / 7 | 260 |
+| TCN | multi-task | full flight | 3 (6, 8) | 2.82 ± 0.86 | 1.92 ± 0.09 | 0.90 ± 0.89 | 6 / 7 | 124 |
+| TCN | single-task | full flight | 1 (1, 5, 9) | 3.38 ± 0.09 | 3.63 ± 0.41 | -0.25 ± 0.33 | 5 / 7 | 234 |
+| TCN | single-task | full flight | 2 (2, 3, 4, 7) | 2.46 ± 0.03 | 2.78 ± 0.25 | -0.32 ± 0.24 | 4 / 7 | 260 |
+| TCN | single-task | full flight | 3 (6, 8) | 2.89 ± 0.86 | 2.25 ± 0.07 | 0.64 ± 0.81 | 6 / 7 | 124 |
+
+DS03 dev units only (no official test unit is read); cap 36; per-cycle RMSE on cycles ≥ 6, capped truth; mean ± sample std over seeds 0, 1, 2. LOFCO: the held-out class's units are predicted by the mean of 3 models trained on the other classes (each early-stopping on a different training-class unit). In-distribution: the same units' out-of-fold predictions from the standard 9-fold unit rotation, whose models saw the class. Gap = LOFCO − in-distribution. Confound: LOFCO models train on fewer units.
 <!-- results:ncmapss-lofco:end -->
 
 #### Full resolution (Kaggle GPU)
@@ -315,6 +334,78 @@ _No leave-one-flight-class-out results yet._
 - **Provenance:**
   - Every run starts from committed code and configs: training refuses a dirty tree. Each results JSON records the training commit(s) under `train_commit`, and evaluation refuses folds trained from code that differs in `src/`, `configs/`, `pyproject.toml` or `uv.lock`.
   - All Phase 2 LightGBM runs were retrained this way.
+
+![DS02 test units: per-cycle RUL of the best LightGBM and the two neural picks](reports/figures/ncmapss_phase3_trajectories.png)
+
+![DS02 grid in ranking order: validation vs test](reports/figures/ncmapss_phase3_model_comparison.png)
+
+![DS03 dev units: per-flight-class RMSE, class held out vs in-distribution](reports/figures/ncmapss_phase3_lofco.png)
+
+Figures are drawn by `scripts/make_phase3_figures.py`. It also writes the post-hoc selection check, `reports/results/ncmapss-ds02_data_selection-check-cap48-ds10.json`.
+
+**Findings (Phase 3).** H5–H12 were committed in `e3b631d`, before any Phase 3 model was trained. The ranking was committed in `00ad1b3`, before any Phase 3 test evaluation. Numbers come from the tables above and `reports/results/`. DS02 has 3 test units, and the ± is seed-to-seed std only.
+- **H5: sequence models beat LightGBM. Mostly not supported.** Only the TCN matches LightGBM; nothing clearly beats it.
+  - On test cycles ≥ 6, TCN multi-task full flight scores 4.32 ± 0.17 against LightGBM's 4.39 ± 0.01. The 0.07 difference is smaller than the TCN's seed std.
+  - Per unit, the TCN is better on unit 11 (4.48 vs 5.05) and worse on units 14 (3.45 vs 3.14) and 15 (5.03 vs 4.96).
+  - TSMixer (best 4.57) and the Transformer (best 4.94) are worse than LightGBM's full-flight run in every setting.
+  - On out-of-fold validation, LightGBM ranks first (3.46 vs 3.51 for the TCN). **LightGBM is in the overall top 2.**
+- **H6: multi-task training lowers RUL error. Not supported as a general effect.** On test cycles ≥ 6, multi- vs single-task:
+
+  | Model | Full flight | Cruise only |
+  |---|---|---|
+  | TCN | 4.32 vs 4.45 | 4.96 vs 5.09 |
+  | Transformer | 4.94 vs 5.05 | 5.87 vs 5.65 |
+  | TSMixer | 4.68 vs 4.57 | 6.64 vs 6.44 |
+
+  - Multi-task is lower in 3 of 6 cases, and every difference is within about one seed std.
+  - Out-of-fold validation agrees in direction only for the TCN (3.51 vs 3.61, 4.93 vs 5.06). The TCN is the only family with a consistent, small multi-task benefit.
+  - The λ sweep preferred the smaller auxiliary weight (0.1) for all three nets; for the Transformer, 0.1 and 1 were nearly tied (2.48 vs 2.49).
+- **H7: multi-task helps more on an unseen flight class. Not supported.** DS03, TCN full flight, gap (LOFCO − in-distribution) for multi- vs single-task:
+
+  | Held-out class | Multi-task gap | Single-task gap |
+  |---|---:|---:|
+  | 1 | 0.02 ± 0.18 | −0.25 ± 0.33 |
+  | 2 | −0.56 ± 0.36 | −0.32 ± 0.24 |
+  | 3 | 0.90 ± 0.89 | 0.64 ± 0.81 |
+
+  - The multi-task gap is smaller only for class 2, and every difference is well inside the seed std.
+  - Multi-task does have lower held-out-class RMSE in absolute terms: 2.77 vs 2.94 over all 618 DS03 dev cycles. It is lower in-distribution too (2.81 vs 3.04), so this is the same small TCN multi-task benefit as on DS02 (H6), not extra robustness to an unseen class.
+- **H8: full flight beats cruise only for the sequence models, like for like. Supported, 6 of 6.** On the 141 cruise-scorable test cycles (multi / single-task):
+
+  | Model | Full flight | Cruise only |
+  |---|---|---|
+  | TCN | 4.41 / 4.53 | 4.96 / 5.09 |
+  | TSMixer | 4.73 / 4.59 | 6.64 / 6.44 |
+  | Transformer | 5.03 / 5.12 | 5.87 / 5.65 |
+
+  - This matches LightGBM in Phase 2.
+  - Caveat: windows are 64 samples at downsample 10, while CruiseBench uses native resolution (see H12).
+- **H9: TSMixer is less stable on full flights than on cruise only. Not supported; the opposite holds here.**
+  - TSMixer's seed std of test RMSE is 0.15 (multi-task) and 0.23 (single-task) on full flight, against 0.38 and 0.80 on cruise only. Out-of-fold std shows the same: 0.32 / 0.32 against 0.68 / 0.75.
+  - The TCN behaves like TSMixer. The Transformer is the exception: its seed std is similar in both settings (0.24–0.29 full flight, 0.20 cruise only).
+- **H10: leave-one-flight-class-out error exceeds in-distribution error for every class. Not supported.** The gap is positive in 4 of 9 (model, class) cells, and none of those is clearly larger than its seed std (largest: 0.90 ± 0.89).
+  - LightGBM is unaffected or better on the held-out class: gaps 0.01 ± 0.04 (class 1), −0.05 ± 0.10 (class 2) and −0.68 ± 0.02 (class 3).
+  - The TCN is worse on held-out class 3 (gap 0.90 multi-task, 0.64 single-task), but that comes from one seed: seed 1 scores 3.69 / 3.86 against 1.98–2.80 for seeds 0 and 2. Classes 1 and 2 show zero or negative gaps.
+  - **The protocol is not like for like, so this is not evidence that flight class doesn't matter.** LOFCO predictions are the mean of 3 models, while the in-distribution reference is one out-of-fold model per unit, and averaging models alone lowers error. That favours LOFCO. In the other direction, LOFCO trains on fewer units (4–6 vs 7). This 3-vs-1 model asymmetry was not in the pre-registered confound list; I noticed it when reading these results.
+  - DS03 has 9 dev units, 2–4 per class, so each class's number rests on a few engines.
+- **H11: the residual gain survives the cycle-6 control. Supported.** LightGBM on W + X_s trained and scored from cycle 6:
+  - It scores 5.52 ± 0.03 (full flight) and 8.96 ± 0.12 (cruise only) on test cycles ≥ 6, against 4.39 and 5.08 with residuals.
+  - That is no better than the Phase 2 W + X_s runs trained from cycle 1 (5.50 and 8.69).
+  - So the H2 gain comes from the residual inputs, not from leaving cycles 1–5 out of training. The same holds at cap 34 (3.22 vs 2.78 full flight, 6.22 vs 3.28 cruise only).
+- **H12: full resolution helps the neural picks.** _Pending: needs the Kaggle runs (see "Full resolution" above)._
+- **Selection (post hoc; it changes no choice):**
+  - The out-of-fold ranking agrees well with test: Spearman ρ = 0.89 over the 14 configs. The out-of-fold top 3 are also the test top 3, in a different order (TCN multi-task first on test, LightGBM second).
+  - Test RMSE sits above out-of-fold RMSE for every config, by 0.03–1.52 (median 0.90), with the Phase 2 caveat: out-of-fold predictions come from one fold model, test predictions from the 6-model mean on other units.
+  - The picks' out-of-fold numbers are optimistic, because they were selected on those same numbers. Their test numbers were not used for any choice.
+- **Other observations:**
+  - The nets are far more seed-sensitive than LightGBM: their test std is 0.13–0.80, against 0.01–0.02.
+  - In the trajectory figure, all three models sit near the cap well past the point where the capped truth starts to fall on units 11 and 15. They over-predict mid-life RUL by a similar amount, which hints at a limit shared by the inputs or labels (for example, the cap of 48 against each engine's real degradation onset) rather than by the architectures. This is read off the figure; nothing here tests it.
+  - The Transformer variant (channel mixing before the encoder; see the deviation above) is the weakest full-flight neural family. That says nothing about a channel-independent PatchTST, which was not run.
+- **Training budget:** 3 of 72 TCN fits (4 %), 2 of 72 TSMixer fits (3 %) and 0 Transformer fits hit the 40-epoch cap on the DS02 grid. Counting the cap-34 reruns and DS03 LOFCO as well: 5 of 198 TCN fits (3 %), 3 of 90 TSMixer fits (3 %), 0 of 72 Transformer fits. No family crosses the 25 % flag, so there is no sign of undertraining. The budget was not changed at any point.
+- **Cap 34 (secondary).** Both neural picks beat LightGBM on test at cap 34: TCN multi-task 2.47 ± 0.12 and TSMixer single-task 2.63 ± 0.05, against 2.78 ± 0.02 (cycles ≥ 6, full flight).
+  - Out-of-fold validation ranks them the other way: LightGBM 2.31, against 2.60 and 2.76. At cap 34 the out-of-fold ranking would therefore have picked the model that is worst on test of these three.
+  - These are the two cap-48 picks rerun at cap 34. Nothing was selected at cap 34, and 3 test units can't settle a 0.15–0.3 difference.
+- **Not comparable with papers:** downsample 10 (Kaggle full-resolution runs pending), our own unit-rotation protocol, 3 seeds, 3 test units. No claim beyond these baselines is made.
 
 ## Protocol (C-MAPSS)
 
