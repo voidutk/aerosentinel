@@ -1,0 +1,141 @@
+{
+  "experiment": "ncmapss-ds02_data_selection-check-cap48-ds10",
+  "dataset": "ncmapss-ds02",
+  "model": "data",
+  "setting": "selection-check-cap48-ds10",
+  "written_by": "scripts/make_phase3_figures.py",
+  "note": "post-hoc agreement of the frozen OOF ranking with test; no choice depends on it",
+  "spearman_oof_vs_test": 0.8857142857142857,
+  "spearman_pvalue": 2.5040044989174716e-05,
+  "gap_test_minus_oof": {
+    "min": 0.0292722909251788,
+    "median": 0.9012813089560667,
+    "max": 1.5152224612039058
+  },
+  "oof_top": "ncmapss-ds02_lgbm_single-full-res-cap48-ds10",
+  "test_top": "ncmapss-ds02_tcn_multi-full-res-cap48-ds10",
+  "rows": [
+    {
+      "experiment": "ncmapss-ds02_lgbm_single-full-res-cap48-ds10",
+      "oof_rank": 1,
+      "oof_rmse_ge6": 3.4640672553970835,
+      "test_rmse_ge6": 4.389352693832134,
+      "gap_test_minus_oof": 0.9252854384350502,
+      "test_rank": 2
+    },
+    {
+      "experiment": "ncmapss-ds02_tcn_multi-full-res-cap48-ds10",
+      "oof_rank": 2,
+      "oof_rmse_ge6": 3.5132103554517524,
+      "test_rmse_ge6": 4.324785955218537,
+      "gap_test_minus_oof": 0.8115755997667842,
+      "test_rank": 1
+    },
+    {
+      "experiment": "ncmapss-ds02_tcn_single-full-res-cap48-ds10",
+      "oof_rank": 3,
+      "oof_rmse_ge6": 3.608935464678146,
+      "test_rmse_ge6": 4.453876301754382,
+      "gap_test_minus_oof": 0.8449408370762357,
+      "test_rank": 3
+    },
+    {
+      "experiment": "ncmapss-ds02_lgbm_single-cruise-res-cap48-ds10",
+      "oof_rank": 4,
+      "oof_rmse_ge6": 3.7125632592937277,
+      "test_rmse_ge6": 5.0786818931440365,
+      "gap_test_minus_oof": 1.3661186338503088,
+      "test_rank": 9
+    },
+    {
+      "experiment": "ncmapss-ds02_tsmixer_single-full-res-cap48-ds10",
+      "oof_rank": 5,
+      "oof_rmse_ge6": 3.8467933664442175,
+      "test_rmse_ge6": 4.566096359904786,
+      "gap_test_minus_oof": 0.7193029934605684,
+      "test_rank": 4
+    },
+    {
+      "experiment": "ncmapss-ds02_tsmixer_multi-full-res-cap48-ds10",
+      "oof_rank": 6,
+      "oof_rmse_ge6": 3.9517389300090855,
+      "test_rmse_ge6": 4.678479720360731,
+      "gap_test_minus_oof": 0.7267407903516458,
+      "test_rank": 5
+    },
+    {
+      "experiment": "ncmapss-ds02_transformer_single-full-res-cap48-ds10",
+      "oof_rank": 7,
+      "oof_rmse_ge6": 3.9541281033086073,
+      "test_rmse_ge6": 5.04697568445301,
+      "gap_test_minus_oof": 1.0928475811444023,
+      "test_rank": 8
+    },
+    {
+      "experiment": "ncmapss-ds02_transformer_multi-full-res-cap48-ds10",
+      "oof_rank": 8,
+      "oof_rmse_ge6": 4.061735121805391,
+      "test_rmse_ge6": 4.9390123012824745,
+      "gap_test_minus_oof": 0.8772771794770833,
+      "test_rank": 6
+    },
+    {
+      "experiment": "ncmapss-ds02_transformer_single-cruise-res-cap48-ds10",
+      "oof_rank": 9,
+      "oof_rmse_ge6": 4.130517330985619,
+      "test_rmse_ge6": 5.6457397921895245,
+      "gap_test_minus_oof": 1.5152224612039058,
+      "test_rank": 11
+    },
+    {
+      "experiment": "ncmapss-ds02_tcn_multi-cruise-res-cap48-ds10",
+      "oof_rank": 10,
+      "oof_rmse_ge6": 4.928168454829073,
+      "test_rmse_ge6": 4.963230197379377,
+      "gap_test_minus_oof": 0.0350617425503037,
+      "test_rank": 7
+    },
+    {
+      "experiment": "ncmapss-ds02_transformer_multi-cruise-res-cap48-ds10",
+      "oof_rank": 11,
+      "oof_rmse_ge6": 4.94283830828934,
+      "test_rmse_ge6": 5.868934554139103,
+      "gap_test_minus_oof": 0.926096245849763,
+      "test_rank": 12
+    },
+    {
+      "experiment": "ncmapss-ds02_tcn_single-cruise-res-cap48-ds10",
+      "oof_rank": 12,
+      "oof_rmse_ge6": 5.0560834157659995,
+      "test_rmse_ge6": 5.085355706691178,
+      "gap_test_minus_oof": 0.0292722909251788,
+      "test_rank": 10
+    },
+    {
+      "experiment": "ncmapss-ds02_tsmixer_single-cruise-res-cap48-ds10",
+      "oof_rank": 13,
+      "oof_rmse_ge6": 5.328192151795413,
+      "test_rmse_ge6": 6.440103175579605,
+      "gap_test_minus_oof": 1.1119110237841916,
+      "test_rank": 13
+    },
+    {
+      "experiment": "ncmapss-ds02_tsmixer_multi-cruise-res-cap48-ds10",
+      "oof_rank": 14,
+      "oof_rmse_ge6": 5.654014279815122,
+      "test_rmse_ge6": 6.636910070322514,
+      "gap_test_minus_oof": 0.9828957905073921,
+      "test_rank": 14
+    }
+  ],
+  "git": {
+    "sha": "00ad1b3daa76d9486f65e7450260010cc839e0ee",
+    "dirty": false,
+    "paths": [
+      "src",
+      "configs",
+      "pyproject.toml",
+      "uv.lock"
+    ]
+  }
+}

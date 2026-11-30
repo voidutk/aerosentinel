@@ -91,8 +91,10 @@ The first N-CMAPSS number. Details, data audits and figures are in [N-CMAPSS](#n
 | Subset | Model | Setting | Inputs | Val RMSE (OOF) | Test RMSE | Test score (mean) | **Test RMSE, cycles ≥ 6** | Test RMSE, cruise-scorable cycles (n) | Test RMSE per window | Test RMSE uncapped | Test cycles scored / without window |
 |---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | DS02 | LightGBM | full flight | W + X_s + residuals | 3.46 ± 0.05 | 4.39 ± 0.01 | 0.47 ± 0.00 | **4.39 ± 0.01** | 4.54 ± 0.01 (141) | 4.84 ± 0.01 | 6.89 ± 0.04 | 187 / 0 |
+| DS02 | LightGBM | full flight | W + X_s (from cycle 6) | 4.40 ± 0.02 | 5.52 ± 0.03 | 0.60 ± 0.00 | 5.52 ± 0.03 | 5.40 ± 0.01 (141) | 5.77 ± 0.02 | 8.63 ± 0.04 | 187 / 0 |
 | DS02 | LightGBM | full flight | W + X_s | 4.23 ± 0.01 | 5.38 ± 0.04 | 0.58 ± 0.01 | 5.50 ± 0.04 | 5.28 ± 0.05 (151) | 5.62 ± 0.02 | 10.06 ± 0.06 | 202 / 0 |
 | DS02 | LightGBM | cruise only | W + X_s + residuals | 3.71 ± 0.03 | 5.08 ± 0.02 | 0.57 ± 0.00 | 5.08 ± 0.02 | 5.08 ± 0.02 (141) | 5.17 ± 0.01 | 7.18 ± 0.03 | 141 / 46 |
+| DS02 | LightGBM | cruise only | W + X_s (from cycle 6) | 5.79 ± 0.08 | 8.96 ± 0.12 | 1.06 ± 0.02 | 8.96 ± 0.12 | 8.96 ± 0.12 (141) | 7.53 ± 0.05 | 12.15 ± 0.12 | 141 / 46 |
 | DS02 | LightGBM | cruise only | W + X_s | 5.44 ± 0.05 | 8.70 ± 0.05 | 1.03 ± 0.00 | 8.69 ± 0.05 | 8.70 ± 0.05 (151) | 7.18 ± 0.05 | 12.93 ± 0.05 | 151 / 51 |
 
 Per test unit (per-cycle RMSE, capped truth):
@@ -100,8 +102,10 @@ Per test unit (per-cycle RMSE, capped truth):
 | Setting | Inputs | unit 11 | unit 14 | unit 15 |
 |---|---|---:|---:|---:|
 | full flight | W + X_s + residuals | 5.05 ± 0.03 | 3.14 ± 0.02 | 4.96 ± 0.02 |
+| full flight | W + X_s (from cycle 6) | 5.76 ± 0.03 | 6.31 ± 0.06 | 4.18 ± 0.01 |
 | full flight | W + X_s | 5.58 ± 0.01 | 6.09 ± 0.10 | 4.22 ± 0.05 |
 | cruise only | W + X_s + residuals | 5.36 ± 0.01 | 3.61 ± 0.03 | 5.68 ± 0.03 |
+| cruise only | W + X_s (from cycle 6) | 5.96 ± 0.05 | 13.86 ± 0.31 | 6.50 ± 0.05 |
 | cruise only | W + X_s | 5.86 ± 0.06 | 13.70 ± 0.08 | 6.04 ± 0.07 |
 
 Mean ± sample std over seeds 0, 1, 2. Per-cycle metrics (median of a cycle's window predictions) are primary; RMSE in cycles, lower is better; **bold** = best test RMSE on cycles ≥ 6, the like-for-like column (every run scores those cycles; residual runs cannot score cycles 1–5). Score = mean Saxena score (d = pred − true). Truth capped at 48 unless marked uncapped. Windows: T = 64 model samples at downsample 10 (one sample every 10 s), stride 10 for every split. Val = out-of-fold per-cycle RMSE on the calibration unit of each of the 6 rotation folds (4 train / 1 early-stopping / 1 calib unit); the test prediction is the mean of the 6 fold models. Residual models are trained and scored from cycle 6 (their baseline uses cycles 1–5); "W + X_s (from cycle 6)" is the control trained and scored from cycle 6 too, so it differs from the residual run in inputs only. "Cruise-scorable cycles" scores every run on exactly the test cycles the cruise-only run with the same inputs can score (no retraining), so full flight and cruise only compare like for like in that column.
@@ -140,8 +144,10 @@ The same four runs retrained with CruiseBench's η = 5 % cap for DS02 (34, which
 | Subset | Cap | Setting | Inputs | Val RMSE (OOF) | **Test RMSE** | Test RMSE, cycles ≥ 6 | Test RMSE, cruise-scorable cycles (n) | Test RMSE per window | Test score (mean) |
 |---|---:|---|---|---:|---:|---:|---:|---:|---:|
 | DS02 | 34 | full flight | W + X_s + residuals | 2.31 ± 0.03 | 2.78 ± 0.02 | 2.78 ± 0.02 | 2.88 ± 0.01 (141) | 2.96 ± 0.00 | 0.24 ± 0.00 |
+| DS02 | 34 | full flight | W + X_s (from cycle 6) | 2.51 ± 0.02 | 3.22 ± 0.03 | 3.22 ± 0.03 | 3.22 ± 0.03 (141) | 3.59 ± 0.01 | 0.29 ± 0.00 |
 | DS02 | 34 | full flight | W + X_s | 2.40 ± 0.01 | 3.14 ± 0.04 | 3.26 ± 0.04 | 3.16 ± 0.01 (151) | 3.48 ± 0.02 | 0.28 ± 0.00 |
 | DS02 | 34 | cruise only | W + X_s + residuals | 2.77 ± 0.01 | 3.28 ± 0.02 | 3.28 ± 0.02 | 3.28 ± 0.02 (141) | 3.28 ± 0.01 | 0.29 ± 0.00 |
+| DS02 | 34 | cruise only | W + X_s (from cycle 6) | 3.56 ± 0.03 | 6.22 ± 0.05 | 6.22 ± 0.05 | 6.22 ± 0.05 (141) | 5.38 ± 0.02 | 0.61 ± 0.01 |
 | DS02 | 34 | cruise only | W + X_s | 3.33 ± 0.04 | 5.98 ± 0.04 | 6.05 ± 0.04 | 5.98 ± 0.04 (151) | 5.11 ± 0.01 | 0.58 ± 0.01 |
 
 Same protocol, windows, seeds and models as the primary table; only the cap changes (training targets and capped truth). Test RMSE is per cycle unless marked per window.
@@ -173,7 +179,43 @@ TCN, TSMixer and a Patch Transformer, each single-task and multi-task (auxiliary
 - **H12** (Kaggle; pending until it is run). Full resolution (downsample 1, T = 256) lowers RMSE for the two neural picks against downsample 10.
 
 <!-- results:ncmapss-grid:start -->
-_No Phase 3 grid results yet. Run `scripts/run_ncmapss_grid.py`._
+| Model | Task | Setting | Params | Val RMSE (OOF, cycles ≥ 6) | Rank | **Test RMSE, cycles ≥ 6** | Test RMSE, cruise-scorable cycles (n) | Test RMSE per window | Test RMSE uncapped | Test score (mean) | Epochs (hit max) |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| LightGBM | single-task | full flight | 13,981 | 3.46 ± 0.05 | 1 | 4.39 ± 0.01 | 4.54 ± 0.01 (141) | 4.84 ± 0.01 | 6.89 ± 0.04 | 0.47 ± 0.00 | 85 rounds |
+| LightGBM | single-task | cruise only | 34,441 | 3.71 ± 0.03 | 4 | 5.08 ± 0.02 | 5.08 ± 0.02 (141) | 5.17 ± 0.01 | 7.18 ± 0.03 | 0.57 ± 0.00 | 130 rounds |
+| TCN | multi-task | full flight | 26,053 | 3.51 ± 0.11 | 2 | **4.32 ± 0.17** | 4.41 ± 0.17 (141) | 4.90 ± 0.17 | 6.72 ± 0.15 | 0.45 ± 0.02 | 26 (0%) |
+| TCN | multi-task | cruise only | 26,053 | 4.93 ± 0.28 | 10 | 4.96 ± 0.50 | 4.96 ± 0.50 (141) | 4.76 ± 0.37 | 6.67 ± 0.15 | 0.53 ± 0.08 | 20 (0%) |
+| TCN | single-task | full flight | 25,921 | 3.61 ± 0.09 | 3 | 4.45 ± 0.13 | 4.53 ± 0.11 (141) | 5.00 ± 0.08 | 6.72 ± 0.16 | 0.47 ± 0.02 | 24 (11%) |
+| TCN | single-task | cruise only | 25,921 | 5.06 ± 0.46 | 12 | 5.09 ± 0.18 | 5.09 ± 0.18 (141) | 4.89 ± 0.24 | 6.68 ± 0.27 | 0.55 ± 0.05 | 21 (6%) |
+| TSMixer | multi-task | full flight | 165,381 | 3.95 ± 0.32 | 6 | 4.68 ± 0.15 | 4.73 ± 0.15 (141) | 5.32 ± 0.14 | 6.75 ± 0.07 | 0.51 ± 0.03 | 17 (0%) |
+| TSMixer | multi-task | cruise only | 165,381 | 5.65 ± 0.68 | 14 | 6.64 ± 0.38 | 6.64 ± 0.38 (141) | 5.99 ± 0.28 | 7.22 ± 0.22 | 0.85 ± 0.08 | 15 (0%) |
+| TSMixer | single-task | full flight | 165,121 | 3.85 ± 0.32 | 5 | 4.57 ± 0.23 | 4.59 ± 0.23 (141) | 5.11 ± 0.22 | 6.62 ± 0.08 | 0.50 ± 0.03 | 17 (11%) |
+| TSMixer | single-task | cruise only | 165,121 | 5.33 ± 0.75 | 13 | 6.44 ± 0.80 | 6.44 ± 0.80 (141) | 5.72 ± 0.49 | 7.00 ± 0.58 | 0.82 ± 0.15 | 15 (0%) |
+| Transformer | multi-task | full flight | 75,013 | 4.06 ± 0.14 | 8 | 4.94 ± 0.24 | 5.03 ± 0.21 (141) | 5.42 ± 0.20 | 6.98 ± 0.26 | 0.55 ± 0.03 | 17 (0%) |
+| Transformer | multi-task | cruise only | 75,013 | 4.94 ± 0.30 | 11 | 5.87 ± 0.20 | 5.87 ± 0.20 (141) | 5.47 ± 0.12 | 8.12 ± 0.28 | 0.68 ± 0.03 | 13 (0%) |
+| Transformer | single-task | full flight | 74,753 | 3.95 ± 0.16 | 7 | 5.05 ± 0.29 | 5.12 ± 0.28 (141) | 5.52 ± 0.19 | 6.98 ± 0.20 | 0.57 ± 0.05 | 18 (0%) |
+| Transformer | single-task | cruise only | 74,753 | 4.13 ± 0.08 | 9 | 5.65 ± 0.20 | 5.65 ± 0.20 (141) | 5.41 ± 0.14 | 7.42 ± 0.12 | 0.66 ± 0.04 | 17 (0%) |
+
+Per test unit (per-cycle RMSE, cycles ≥ 6 for every run here, capped truth):
+
+| Model | Task | Setting | unit 11 | unit 14 | unit 15 |
+|---|---|---|---:|---:|---:|
+| LightGBM | single-task | full flight | 5.05 ± 0.03 | 3.14 ± 0.02 | 4.96 ± 0.02 |
+| LightGBM | single-task | cruise only | 5.36 ± 0.01 | 3.61 ± 0.03 | 5.68 ± 0.03 |
+| TCN | multi-task | full flight | 4.48 ± 0.04 | 3.45 ± 0.27 | 5.03 ± 0.26 |
+| TCN | multi-task | cruise only | 4.52 ± 0.08 | 5.08 ± 0.89 | 5.27 ± 0.75 |
+| TCN | single-task | full flight | 4.55 ± 0.07 | 3.67 ± 0.25 | 5.13 ± 0.17 |
+| TCN | single-task | cruise only | 4.65 ± 0.04 | 4.89 ± 0.49 | 5.59 ± 0.67 |
+| TSMixer | multi-task | full flight | 4.66 ± 0.24 | 3.52 ± 0.50 | 5.72 ± 0.04 |
+| TSMixer | multi-task | cruise only | 5.05 ± 0.09 | 6.67 ± 0.73 | 7.90 ± 0.51 |
+| TSMixer | single-task | full flight | 4.58 ± 0.28 | 3.51 ± 0.20 | 5.52 ± 0.23 |
+| TSMixer | single-task | cruise only | 4.90 ± 0.08 | 6.69 ± 1.17 | 7.51 ± 1.13 |
+| Transformer | multi-task | full flight | 5.17 ± 0.08 | 3.81 ± 0.34 | 5.79 ± 0.29 |
+| Transformer | multi-task | cruise only | 5.41 ± 0.01 | 5.08 ± 0.47 | 6.79 ± 0.32 |
+| Transformer | single-task | full flight | 5.25 ± 0.24 | 4.03 ± 0.42 | 5.85 ± 0.24 |
+| Transformer | single-task | cruise only | 5.31 ± 0.06 | 4.59 ± 0.26 | 6.61 ± 0.31 |
+
+Mean ± sample std over seeds 0, 1, 2; DS02 test units 11, 14, 15; inputs W + X_s + residuals, trained and scored from cycle 6; truth capped at 48; T = 64 at downsample 10, stride 10 for every split. **Bold** = best test RMSE on cycles ≥ 6. Rank = position in the frozen ranking by out-of-fold validation RMSE (never test). Params: trainable weights (nets) or leaves summed over the 6 fold models (LightGBM). Epochs: median epochs run over all fits and the share of fits that never early-stopped (LightGBM: median best boosting round). Net budget, identical for every net: 40 epochs × 50 steps × batch 256, AdamW lr 0.0003, cosine with warmup, early stopping (patience 10) on the validation unit's per-cycle RMSE.
 <!-- results:ncmapss-grid:end -->
 
 #### Model ranking (frozen before any Phase 3 test metric)
@@ -181,13 +223,44 @@ _No Phase 3 grid results yet. Run `scripts/run_ncmapss_grid.py`._
 The ranking uses out-of-fold validation RMSE only: per cycle, cycles ≥ 6, on each fold's calibration unit, as a mean over seeds. It was written by `scripts/rank_models.py` and committed before `scripts/run_ncmapss_grid.py --stage evaluate` first opened the test units; that stage refuses to run unless the ranking file is committed. Each per-cycle prediction uses only that cycle's windows (plus the engine's own baseline from cycles 1–5). Scoring every cycle of a held-out unit is therefore the same as scoring the last window of its trajectory truncated at each cycle, so selection follows the test protocol.
 
 <!-- results:ncmapss-ranking:start -->
-_Ranking not frozen yet (`scripts/rank_models.py`)._
+| Rank | Model | Task | Setting | Val RMSE (OOF, cycles ≥ 6) | per seed |
+|---:|---|---|---|---:|---|
+| 1 | LightGBM | single-task | full flight | 3.46 ± 0.05 | 3.49, 3.41, 3.49 |
+| 2 | TCN | multi-task | full flight | 3.51 ± 0.11 | 3.56, 3.59, 3.39 |
+| 3 | TCN | single-task | full flight | 3.61 ± 0.09 | 3.51, 3.70, 3.62 |
+| 4 | LightGBM | single-task | cruise only | 3.71 ± 0.03 | 3.68, 3.73, 3.73 |
+| 5 | TSMixer | single-task | full flight | 3.85 ± 0.32 | 4.21, 3.70, 3.63 |
+| 6 | TSMixer | multi-task | full flight | 3.95 ± 0.32 | 4.21, 4.05, 3.59 |
+| 7 | Transformer | single-task | full flight | 3.95 ± 0.16 | 4.00, 3.78, 4.09 |
+| 8 | Transformer | multi-task | full flight | 4.06 ± 0.14 | 3.98, 3.98, 4.22 |
+| 9 | Transformer | single-task | cruise only | 4.13 ± 0.08 | 4.06, 4.22, 4.11 |
+| 10 | TCN | multi-task | cruise only | 4.93 ± 0.28 | 4.62, 4.98, 5.18 |
+| 11 | Transformer | multi-task | cruise only | 4.94 ± 0.30 | 4.86, 5.28, 4.69 |
+| 12 | TCN | single-task | cruise only | 5.06 ± 0.46 | 4.60, 5.52, 5.05 |
+| 13 | TSMixer | single-task | cruise only | 5.33 ± 0.75 | 5.78, 5.74, 4.47 |
+| 14 | TSMixer | multi-task | cruise only | 5.65 ± 0.68 | 6.28, 5.76, 4.92 |
+
+Kaggle full-resolution picks (best config of the two best neural families): `ncmapss-ds02_tcn_multi-full-res-cap48-ds10`, `ncmapss-ds02_tsmixer_single-full-res-cap48-ds10`. **LightGBM ranks in the overall top 2**; it stays at downsample 10 and is not rerun at full resolution.
+
+Multi-task λ (λ_hs = λ_theta), picked on the folds' validation units, seed 0, full flight:
+
+| Model | λ = 0.1 | λ = 1 | Chosen |
+|---|---:|---:|---:|
+| TCN | 2.71 | 2.95 | 0.1 |
+| TSMixer | 3.12 | 3.54 | 0.1 |
+| Transformer | 2.48 | 2.49 | 0.1 |
 <!-- results:ncmapss-ranking:end -->
 
 #### Training-budget use
 
 <!-- results:ncmapss-budget:start -->
-_No neural-net results yet._
+| Model | Experiments | Fits | Fits that hit the epoch cap | Flag |
+|---|---:|---:|---:|---|
+| TCN | 4 | 72 | 3 (4%) | – |
+| TSMixer | 4 | 72 | 2 (3%) | – |
+| Transformer | 4 | 72 | 0 (0%) | – |
+
+Counted over every evaluated net experiment (DS02 grid, cap-34 reruns, DS03 LOFCO). Flag: more than 25% of a family's fits ran all epochs without early stopping. The budget was fixed before any Phase 3 test evaluation and was not changed after.
 <!-- results:ncmapss-budget:end -->
 
 #### Cap 34 (secondary)
@@ -205,7 +278,10 @@ _No leave-one-flight-class-out results yet._
 #### Full resolution (Kaggle GPU)
 
 <!-- results:ncmapss-fullres:start -->
-_Pending: the ranking is not frozen yet._
+| Experiment | Test RMSE, cycles ≥ 6 (ds1) | Same config at ds10 |
+|---|---:|---:|
+| `ncmapss-ds02_tcn_multi-full-res-cap48-ds1` | pending (run `scripts/kaggle_train.sh`) | 4.32 ± 0.17 |
+| `ncmapss-ds02_tsmixer_single-full-res-cap48-ds1` | pending (run `scripts/kaggle_train.sh`) | 4.57 ± 0.23 |
 <!-- results:ncmapss-fullres:end -->
 
 **Running the full-resolution picks on Kaggle.** The picks are listed in the ranking table above; each has a committed `-ds1` config (T = 256 at downsample 1, stride 10, the same step budget).

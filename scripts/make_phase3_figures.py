@@ -11,6 +11,10 @@ for the last figure, the LOFCO runs).
 3. ``ncmapss_phase3_lofco.png``: DS03 per-flight-class RMSE, leave-one-flight-class-out vs
    in-distribution, per evaluated LOFCO model.
 
+Also writes ``reports/results/ncmapss-ds02_data_selection-check-cap48-ds10.json``: how well the
+frozen OOF ranking agreed with test (Spearman over the 14 configs, OOF -> test gap per config).
+This is a post-hoc check, read only after the ranking was committed; it changes no choice.
+
 Numbers come from ``reports/results/*.json``; the trajectories come from the per-seed
 ``outputs/runs/<experiment>/seed_<s>/test_per_cycle.csv`` written by the evaluation.
 """
@@ -24,8 +28,9 @@ from typing import Any
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from scipy.stats import spearmanr
 
-from aerosentinel.runs import run_dir
+from aerosentinel.runs import git_info, run_dir
 from aerosentinel.utils import get_paths
 from aerosentinel.viz import NEUTRAL, SERIES, TEXT_2, apply_style, save
 
@@ -91,6 +96,7 @@ def fig_trajectories(results: Path, rk: dict[str, Any], out: Path) -> None:
     fig.suptitle(
         "DS02 test units: per-cycle RUL, mean over seeds (cycles ≥ 6)",
         x=0.01,
+        y=1.05,
         ha="left",
         fontsize=11,
         fontweight="bold",
@@ -138,7 +144,7 @@ def fig_model_comparison(results: Path, rk: dict[str, Any], out: Path) -> None:
     ax.set_yticks(y, [f"{r['rank']}. {short(r['experiment'])}" for r in rows])
     ax.set_xlabel("per-cycle RMSE, cycles ≥ 6 (cycles; lower is better)")
     ax.grid(axis="y", visible=False)
-    ax.legend(loc="lower right")
+    ax.legend(loc="upper left", bbox_to_anchor=(0.0, -0.09), ncol=2)
     ax.set_title("DS02 grid in ranking order: validation vs test", loc="left")
     save(fig, out)
 
@@ -183,11 +189,59 @@ def fig_lofco(results: Path, out: Path) -> None:
     fig.suptitle(
         "DS03 dev units: unseen flight class vs in-distribution",
         x=0.01,
+        y=1.05,
         ha="left",
         fontsize=11,
         fontweight="bold",
     )
     save(fig, out)
+
+
+def selection_check(results: Path, rk: dict[str, Any]) -> None:
+    """Agreement between the frozen OOF ranking and test RMSE (post hoc, changes nothing)."""
+    rows = []
+    for r in rk["ranking"]:
+        t = load(results, r["experiment"])
+        if t is None:
+            print("selection check: skipped (grid not evaluated yet)")
+            return
+        test = t["summary"]["test_per_cycle_ge6_capped"]["rmse"]["mean"]
+        rows.append(
+            {
+                "experiment": r["experiment"],
+                "oof_rank": r["rank"],
+                "oof_rmse_ge6": r["oof_rmse_ge6_mean"],
+                "test_rmse_ge6": test,
+                "gap_test_minus_oof": test - r["oof_rmse_ge6_mean"],
+            }
+        )
+    order = sorted(rows, key=lambda x: x["test_rmse_ge6"])
+    for i, x in enumerate(order, 1):
+        x["test_rank"] = i
+    rho = spearmanr([x["oof_rmse_ge6"] for x in rows], [x["test_rmse_ge6"] for x in rows])
+    gaps = sorted(x["gap_test_minus_oof"] for x in rows)
+    doc = {
+        "experiment": "ncmapss-ds02_data_selection-check-cap48-ds10",
+        "dataset": "ncmapss-ds02",
+        "model": "data",
+        "setting": "selection-check-cap48-ds10",
+        "written_by": "scripts/make_phase3_figures.py",
+        "note": "post-hoc agreement of the frozen OOF ranking with test; no choice depends on it",
+        "spearman_oof_vs_test": float(rho.statistic),
+        "spearman_pvalue": float(rho.pvalue),
+        "gap_test_minus_oof": {
+            "min": gaps[0],
+            "median": float(np.median(gaps)),
+            "max": gaps[-1],
+        },
+        "oof_top": rows[0]["experiment"],
+        "test_top": order[0]["experiment"],
+        "rows": rows,
+        "git": git_info(get_paths().root),
+    }
+    out = results / f"{doc['experiment']}.json"
+    out.write_text(json.dumps(doc, indent=2) + "\n")
+    print(f"selection check -> {out}")
 
 
 def main() -> int:
@@ -203,6 +257,7 @@ def main() -> int:
     fig_trajectories(paths.results, rk, fig_dir / "ncmapss_phase3_trajectories.png")
     fig_model_comparison(paths.results, rk, fig_dir / "ncmapss_phase3_model_comparison.png")
     fig_lofco(paths.results, fig_dir / "ncmapss_phase3_lofco.png")
+    selection_check(paths.results, rk)
     print(f"figures -> {fig_dir}")
     return 0
 
