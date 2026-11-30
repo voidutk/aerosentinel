@@ -208,6 +208,17 @@ _No leave-one-flight-class-out results yet._
 _Pending: the ranking is not frozen yet._
 <!-- results:ncmapss-fullres:end -->
 
+**Running the full-resolution picks on Kaggle.** The picks are listed in the ranking table above; each has a committed `-ds1` config (T = 256 at downsample 1, stride 10, the same step budget).
+1. Add the DS02 file (`N-CMAPSS_DS02-006.h5`) to a Kaggle notebook as an input dataset, and turn on a GPU accelerator and internet access.
+2. In a cell, for each pick, run:
+   `!bash <(curl -fsSL https://raw.githubusercontent.com/voidutk/aerosentinel/<sha>/scripts/kaggle_train.sh) <experiment>-ds1 /kaggle/input/<dataset> <sha>`
+   The script:
+   - checks the file's SHA256 against `configs/data_checksums.txt`;
+   - keeps Kaggle's CUDA torch (`pip install --no-deps`);
+   - trains seeds 0–2 from the clean clone and evaluates;
+   - writes `/kaggle/working/<experiment>.tar.gz`.
+3. Download the tarball, unpack it at the repo root (it holds `reports/results/<experiment>.json` and the run directory), and run `uv run python scripts/make_tables.py`.
+
 **Models and protocol (Phase 3).**
 - **Architectures:**
   - TCN: causal dilated residual blocks with dilations 1/2/4/8, a receptive field of 61 samples and 32 channels.

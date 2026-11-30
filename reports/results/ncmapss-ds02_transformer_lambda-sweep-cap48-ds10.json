@@ -1,0 +1,79 @@
+{
+  "experiment": "ncmapss-ds02_transformer_lambda-sweep-cap48-ds10",
+  "dataset": "ncmapss-ds02",
+  "model": "transformer",
+  "setting": "lambda-sweep-cap48-ds10",
+  "written_by": "scripts/run_ncmapss_grid.py --stage lambda",
+  "rule": "lambda_hs = lambda_theta = lambda; seed 0, multi-task, full flight; pick the lambda with the lowest mean per-cycle RMSE on the folds' validation (early-stopping) units. Calib-unit OOF and test units are not used.",
+  "candidates": [
+    {
+      "experiment": "ncmapss-ds02_transformer_multi-full-res-cap48-ds10-lam0p1",
+      "lambda": 0.1,
+      "val_unit_per_cycle_rmse_mean": 2.4805800808213796,
+      "val_unit_per_cycle_rmse_folds": [
+        4.398895891883325,
+        1.1778810076579018,
+        2.5450970081631663,
+        1.5758341481672133,
+        1.963329687025747,
+        3.222442742030924
+      ],
+      "epochs_run": [
+        16,
+        14,
+        17,
+        18,
+        17,
+        14
+      ],
+      "train_git": {
+        "sha": "e3b631d3b22f8b4660375b94f39520f842e95e4b",
+        "dirty": false,
+        "paths": [
+          "src",
+          "configs",
+          "pyproject.toml",
+          "uv.lock"
+        ],
+        "allow_dirty": false
+      }
+    },
+    {
+      "experiment": "ncmapss-ds02_transformer_multi-full-res-cap48-ds10-lam1",
+      "lambda": 1.0,
+      "val_unit_per_cycle_rmse_mean": 2.4871352871537584,
+      "val_unit_per_cycle_rmse_folds": [
+        4.133276129047714,
+        1.2174502113059353,
+        2.1680154121391904,
+        1.8102720826235135,
+        2.4979947776592986,
+        3.0958031101469
+      ],
+      "epochs_run": [
+        21,
+        26,
+        12,
+        33,
+        19,
+        19
+      ],
+      "train_git": {
+        "sha": "e3b631d3b22f8b4660375b94f39520f842e95e4b",
+        "dirty": false,
+        "paths": [
+          "src",
+          "configs",
+          "pyproject.toml",
+          "uv.lock"
+        ],
+        "allow_dirty": false
+      }
+    }
+  ],
+  "chosen_lambda": 0.1,
+  "train_commit": {
+    "sha": "e3b631d3b22f8b4660375b94f39520f842e95e4b",
+    "dirty": false
+  }
+}

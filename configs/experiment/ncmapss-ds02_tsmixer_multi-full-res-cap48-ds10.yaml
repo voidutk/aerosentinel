@@ -12,6 +12,7 @@ data:
 model:
   multitask:
     enabled: true
-    # lambda pending: the sweep has not run yet (default 1.0)
+    lambda_hs: 0.1
+    lambda_theta: 0.1
 mlflow:
   experiment: aerosentinel-ncmapss

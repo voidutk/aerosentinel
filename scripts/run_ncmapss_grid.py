@@ -220,6 +220,9 @@ def lambda_summary() -> None:
         if not rows:
             continue
         best = min(rows, key=lambda r: r["val_unit_per_cycle_rmse_mean"])
+        shas = {r["train_git"]["sha"] for r in rows}
+        if len(shas) != 1 or any(r["train_git"]["dirty"] for r in rows):
+            raise RuntimeError(f"{net}: lambda-sweep runs come from several or dirty commits")
         doc = {
             "experiment": f"ncmapss-ds02_{net}_lambda-sweep-cap48-ds10",
             "dataset": "ncmapss-ds02",
@@ -231,6 +234,7 @@ def lambda_summary() -> None:
             "(early-stopping) units. Calib-unit OOF and test units are not used.",
             "candidates": rows,
             "chosen_lambda": best["lambda"],
+            "train_commit": {"sha": shas.pop(), "dirty": False},
         }
         out = RESULTS / f"{doc['experiment']}.json"
         out.write_text(json.dumps(doc, indent=2) + "\n")
