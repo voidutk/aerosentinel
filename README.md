@@ -258,11 +258,11 @@ Multi-task λ (λ_hs = λ_theta), picked on the folds' validation units, seed 0,
 <!-- results:ncmapss-budget:start -->
 | Model | Experiments | Fits | Fits that hit the epoch cap | Flag |
 |---|---:|---:|---:|---|
-| TCN | 7 | 198 | 5 (3%) | – |
-| TSMixer | 5 | 90 | 3 (3%) | – |
+| TCN | 8 | 216 | 6 (3%) | – |
+| TSMixer | 6 | 108 | 3 (3%) | – |
 | Transformer | 4 | 72 | 0 (0%) | – |
 
-Counted over every evaluated net experiment (DS02 grid, cap-34 reruns, DS03 LOFCO). Flag: more than 25% of a family's fits ran all epochs without early stopping. The budget was fixed before any Phase 3 test evaluation and was not changed after.
+Counted over every evaluated net experiment (DS02 grid, cap-34 reruns, DS03 LOFCO, Kaggle downsample-1 runs). Flag: more than 25% of a family's fits ran all epochs without early stopping. The budget was fixed before any Phase 3 test evaluation and was not changed after.
 <!-- results:ncmapss-budget:end -->
 
 #### Cap 34 (secondary)
@@ -301,8 +301,8 @@ DS03 dev units only (no official test unit is read); cap 36; per-cycle RMSE on c
 <!-- results:ncmapss-fullres:start -->
 | Experiment | Test RMSE, cycles ≥ 6 (ds1) | Same config at ds10 |
 |---|---:|---:|
-| `ncmapss-ds02_tcn_multi-full-res-cap48-ds1` | pending (run `scripts/kaggle_train.sh`) | 4.32 ± 0.17 |
-| `ncmapss-ds02_tsmixer_single-full-res-cap48-ds1` | pending (run `scripts/kaggle_train.sh`) | 4.57 ± 0.23 |
+| `ncmapss-ds02_tcn_multi-full-res-cap48-ds1` | 4.32 ± 0.15 | 4.32 ± 0.17 |
+| `ncmapss-ds02_tsmixer_single-full-res-cap48-ds1` | 4.44 ± 0.22 | 4.57 ± 0.23 |
 <!-- results:ncmapss-fullres:end -->
 
 **Confounds for H12, written before any Kaggle result was seen.** The `-ds1` configs change more than resolution, so a ds1-vs-ds10 difference cannot be attributed to resolution alone:
@@ -311,7 +311,7 @@ DS03 dev units only (no official test unit is read); cap 36; per-cycle RMSE on c
 - training runs on a GPU with mixed precision instead of on CPU in fp32;
 - TSMixer's time-mixing layers grow with T: about 805k parameters at T = 256 (counted locally from the `-ds1` config) against 165k at T = 64.
 
-PHASES item 4 (full-resolution reruns) stays open until these runs are in.
+Beyond the design, the Kaggle runs also differ in software: Python 3.13 and torch 2.11 (CUDA 13) instead of Python 3.11 and torch 2.15 (CPU). `pyproject.toml` at `add5e55` pins Python < 3.13, so the kernels set `PIP_IGNORE_REQUIRES_PYTHON=1` to install the package (`--no-deps`); the code and configs are unchanged. The first kernel attempt failed on exactly that pin, before any training.
 
 **Running the full-resolution picks on Kaggle.** The picks are listed in the ranking table above; each has a committed `-ds1` config (T = 256 at downsample 1, stride 10, the same step budget).
 1. Add the DS02 file (`N-CMAPSS_DS02-006.h5`) to a Kaggle notebook as an input dataset, and turn on a GPU accelerator and internet access.
@@ -323,6 +323,8 @@ PHASES item 4 (full-resolution reruns) stays open until these runs are in.
    - trains seeds 0–2 from the clean clone and evaluates;
    - writes `/kaggle/working/<experiment>.tar.gz`.
 3. Download the tarball, unpack it at the repo root (it holds `reports/results/<experiment>.json` and the run directory), and run `uv run python scripts/make_tables.py`.
+
+Kaggle's image now runs Python 3.13, so prefix the command with `PIP_IGNORE_REQUIRES_PYTHON=1` (see the H12 confounds above). The two results in this README were produced this way, as private Kaggle script kernels on a T4 that fetch `scripts/kaggle_train.sh` at `add5e55` and run it unchanged.
 
 **Models and protocol (Phase 3).**
 - **Architectures:**
@@ -404,7 +406,17 @@ Figures are drawn by `scripts/make_phase3_figures.py`. It also writes the post-h
   - It scores 5.52 ± 0.03 (full flight) and 8.96 ± 0.12 (cruise only) on test cycles ≥ 6, against 4.39 and 5.08 with residuals.
   - That is no better than the Phase 2 W + X_s runs trained from cycle 1 (5.50 and 8.69).
   - So the H2 gain comes from the residual inputs, not from leaving cycles 1–5 out of training. The same holds at cap 34 (3.22 vs 2.78 full flight, 6.22 vs 3.28 cruise only).
-- **H12: full resolution helps the neural picks.** _Pending: needs the Kaggle runs (see "Full resolution" above)._
+- **H12: full resolution helps the neural picks. Not supported.** Kaggle T4 GPU runs from `add5e55` (clean `train_commit`, seeds 0–2, about 1.8–1.9 h per pick), downsample 1 vs downsample 10, test cycles ≥ 6:
+
+  | Pick | ds1 test | ds10 test | ds1 OOF | ds10 OOF |
+  |---|---:|---:|---:|---:|
+  | TCN multi-task, full flight | 4.32 ± 0.15 | 4.32 ± 0.17 | 3.50 ± 0.19 | 3.51 ± 0.11 |
+  | TSMixer single-task, full flight | 4.44 ± 0.22 | 4.57 ± 0.23 | 3.97 ± 0.18 | 3.85 ± 0.32 |
+
+  - The TCN is unchanged on test, out-of-fold validation, the cruise-scorable cycles (4.40 vs 4.41) and per window (4.91 vs 4.90).
+  - TSMixer is 0.13 lower on test, inside one seed std, and per unit it is lower on units 14 and 15 but higher on unit 11 (4.74 vs 4.58). Its out-of-fold RMSE moves the other way (3.97 vs 3.85). So there is no consistent gain.
+  - The comparison is confounded (window length, 10× more windows under the same step budget, GPU with mixed precision, TSMixer's size, software versions; listed above, before the results). A null result here means only that this ds1 setup does not beat the ds10 one, not that resolution can't help.
+  - Neither run changes the ranking or any choice: the ranking was frozen before them, and these test numbers were read only for this bullet.
 - **Selection (post hoc; it changes no choice):**
   - The out-of-fold ranking agrees well with test: Spearman ρ = 0.89 over the 14 configs. The out-of-fold top 3 are also the test top 3, in a different order (TCN multi-task first on test, LightGBM second).
   - Test RMSE sits above out-of-fold RMSE for every config, by 0.03–1.52 (median 0.90), with the Phase 2 caveat: out-of-fold predictions come from one fold model, test predictions from the 6-model mean on other units.
@@ -413,11 +425,11 @@ Figures are drawn by `scripts/make_phase3_figures.py`. It also writes the post-h
   - The nets are far more seed-sensitive than LightGBM: their test std is 0.13–0.80, against 0.01–0.02.
   - In the trajectory figure, all three models sit near the cap well past the point where the capped truth starts to fall on units 11 and 15. They over-predict mid-life RUL by a similar amount, which hints at a limit shared by the inputs or labels (for example, the cap of 48 against each engine's real degradation onset) rather than by the architectures. This is read off the figure; nothing here tests it.
   - The Transformer variant (channel mixing before the encoder; see the deviation above) is the weakest full-flight neural family. That says nothing about a channel-independent PatchTST, which was not run.
-- **Training budget:** 3 of 72 TCN fits (4 %), 2 of 72 TSMixer fits (3 %) and 0 Transformer fits hit the 40-epoch cap on the DS02 grid. Counting the cap-34 reruns and DS03 LOFCO as well: 5 of 198 TCN fits (3 %), 3 of 90 TSMixer fits (3 %), 0 of 72 Transformer fits. No family crosses the 25 % flag, so there is no sign of undertraining. The budget was not changed at any point.
+- **Training budget:** 3 of 72 TCN fits (4 %), 2 of 72 TSMixer fits (3 %) and 0 Transformer fits hit the 40-epoch cap on the DS02 grid. Counting the cap-34 reruns, DS03 LOFCO and the Kaggle downsample-1 runs as well: 6 of 216 TCN fits (3 %), 3 of 108 TSMixer fits (3 %), 0 of 72 Transformer fits. No family crosses the 25 % flag, so there is no sign of undertraining. The budget was not changed at any point.
 - **Cap 34 (secondary).** Both neural picks beat LightGBM on test at cap 34: TCN multi-task 2.47 ± 0.12 and TSMixer single-task 2.63 ± 0.05, against 2.78 ± 0.02 (cycles ≥ 6, full flight).
   - Out-of-fold validation ranks them the other way: LightGBM 2.31, against 2.60 and 2.76. At cap 34 the out-of-fold ranking would therefore have picked the model that is worst on test of these three.
   - These are the two cap-48 picks rerun at cap 34. Nothing was selected at cap 34, and 3 test units can't settle a 0.15–0.3 difference.
-- **Not comparable with papers:** downsample 10 (Kaggle full-resolution runs pending), our own unit-rotation protocol, 3 seeds, 3 test units. No claim beyond these baselines is made.
+- **Not comparable with papers:** downsample 10 for the grid (only the two picks were rerun at downsample 1, with T = 256 rather than native-length windows), our own unit-rotation protocol, 3 seeds, 3 test units. No claim beyond these baselines is made.
 
 ## Protocol (C-MAPSS)
 

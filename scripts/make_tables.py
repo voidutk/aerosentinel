@@ -630,7 +630,8 @@ def render_ncmapss_budget(results: list[Result]) -> str:
         )
     lines += [
         "",
-        f"Counted over every evaluated net experiment (DS02 grid, cap-34 reruns, DS03 LOFCO). "
+        "Counted over every evaluated net experiment (DS02 grid, cap-34 reruns, DS03 LOFCO, "
+        "Kaggle downsample-1 runs). "
         f"Flag: more than {MAX_EPOCH_FLAG:.0%} of a family's fits ran all epochs without early "
         "stopping. The budget was fixed before any Phase 3 test evaluation and was not changed "
         "after.",
