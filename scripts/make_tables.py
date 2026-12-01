@@ -955,6 +955,62 @@ def render_conformal_glance(results: list[Result]) -> str:
     return "\n".join(out)
 
 
+DIAG = {
+    "cmapss-fd002_lgbm_cqr-diag-a10": "C-MAPSS FD002",
+    "cmapss-fd004_lgbm_cqr-diag-a10": "C-MAPSS FD004",
+    "ncmapss-pooled_lgbm_cqr-diag-a10": "N-CMAPSS pooled DS01–07",
+    "ncmapss-ds02_lgbm_cqr-diag-a10": "N-CMAPSS DS02 (illustrative)",
+}
+
+
+def render_conformal_diag(results: list[Result]) -> str:
+    """Post-hoc: the point mass of the capped target at the cap vs the upper-tail budget."""
+    rows = [(lbl, _find(results, stem)) for stem, lbl in DIAG.items()]
+    if not any(r for _, r in rows):
+        return "_Pending: run `scripts/phase4_diagnostics.py`._"
+    out = [
+        "| Setting | Method | α_lo / α_hi | Rows with true RUL at the cap: dev / test % "
+        "| Upper bound at the cap: test % | Above upper: dev / test % "
+        "| Below lower: dev / test % |",
+        "|---|---|---:|---:|---:|---:|---:|",
+    ]
+    for lbl, r in rows:
+        if r is None:
+            continue
+        cap = r["share_rows_at_cap"]
+        for m in ("cqr_unit", "cqr_split", "cqr_cycle"):
+            s = r["summary"].get(m)
+            if not s:
+                continue
+            d, t = s["dev_oof"], s["test"]
+            out.append(
+                f"| {lbl} | {METHOD_LABEL[m]} | {r['alpha_lo']:g} / {r['alpha_hi']:g} "
+                f"| {_pct(cap['dev_oof'])} / {_pct(cap['test'])} "
+                f"| {_pct(t['share_upper_bound_at_or_above_cap'])} "
+                f"| {_pct(d['upper_violation'])} / {_pct(t['upper_violation'])} "
+                f"| {_pct(d['lower_violation'])} / {_pct(t['lower_violation'])} |"
+            )
+    caps = []
+    for lbl, r in rows:
+        if r is None or "boosting_rounds" not in r:
+            continue
+        br = r["boosting_rounds"]
+        hit = ", ".join(f"q{lv} {n}" for lv, n in br["hit_cap_per_level"].items())
+        caps.append(f"{lbl}: {hit} of {br['fits_per_level']} fold fits")
+    if caps:
+        out += [
+            "",
+            "Quantile boosters that reached the round cap (budget flag): " + "; ".join(caps) + ".",
+        ]
+    out += [
+        "",
+        "Post hoc (`scripts/phase4_diagnostics.py`, written after the first test results; "
+        "not pre-registered). α = 0.10, mean over seeds (and draws). Dev rows: every dev "
+        "cycle, out-of-fold model, leave-unit-out calibration.",
+    ]
+    return "\n".join(out)
+
+
 TABLES: dict[str, Callable[[list[Result]], str]] = {
     "cmapss": render_cmapss_table,
     "cmapss-targets": render_cmapss_targets,
@@ -971,6 +1027,7 @@ TABLES: dict[str, Callable[[list[Result]], str]] = {
     "conformal": render_conformal,
     "conformal-buckets": render_conformal_buckets,
     "conformal-ds02": render_conformal_ds02,
+    "conformal-diag": render_conformal_diag,
     "attributions": render_attributions,
 }
 
@@ -990,10 +1047,24 @@ def replace_between_markers(text: str, key: str, body: str) -> str:
     return pat.sub(lambda _: f"{start}\n{body.strip()}\n{end}", text)
 
 
+#: Setting prefixes of Phase 4 results (interval and attribution documents).
+PHASE4_SETTINGS = ("cqr", "mcdropout", "shap", "ig")
+
+
+def is_phase4(r: Result) -> bool:
+    """True for Phase 4 results, which only the Phase 4 tables read."""
+    return str(r.get("setting", "")).split("-")[0] in PHASE4_SETTINGS
+
+
 def render_readme(readme: str, results: list[Result]) -> str:
-    """Return the README text with every registered table rebuilt."""
+    """Return the README text with every registered table rebuilt.
+
+    Phase 4 documents have a different schema; earlier tables never see them.
+    """
+    earlier = [r for r in results if not is_phase4(r)]
     for key, build in TABLES.items():
-        readme = replace_between_markers(readme, key, build(results))
+        phase4 = key.startswith("conformal") or key == "attributions"
+        readme = replace_between_markers(readme, key, build(results if phase4 else earlier))
     return readme
 
 

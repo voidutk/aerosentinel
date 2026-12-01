@@ -2,7 +2,7 @@
 
 > Uncertainty-aware remaining-useful-life (RUL) prediction and maintenance decision-making for turbofan engines, on NASA's N-CMAPSS dataset (simulated degradation under real recorded flight profiles), benchmarked first on the classic C-MAPSS.
 
-**Status:** Phase 3 — deep models (TCN, TSMixer, Patch Transformer; single- and multi-task) and generalization on N-CMAPSS (Phase 1: C-MAPSS baselines; Phase 2: N-CMAPSS pipeline and LightGBM baseline). Conformal intervals, the maintenance policy, and the API/dashboard come in later phases (see [`docs/PHASES.md`](docs/PHASES.md)).
+**Status:** Phase 4 — conformal prediction intervals (unit-level CV+ CQR on C-MAPSS FD002/FD004 and pooled N-CMAPSS DS01–DS07, illustrative window-level intervals on DS02) and sensor attributions mapped to engine components (Phase 1: C-MAPSS baselines; Phase 2: N-CMAPSS pipeline and LightGBM baseline; Phase 3: deep models). The maintenance policy and the API/dashboard come in later phases (see [`docs/PHASES.md`](docs/PHASES.md)).
 
 ## Results at a glance
 
@@ -438,7 +438,11 @@ Calibrated 90 % RUL intervals (SPEC §6) and sensor attributions (SPEC §8). The
 **Coverage at a glance** (90 % target, held-out test engines; details below):
 
 <!-- results:conformal-glance:start -->
-_Pending: run `scripts/run_conformal.py --stage evaluate`._
+| Setting (target 90%) | Unit-level CQR | Naive window-level CQR | Uncalibrated QR | Uncalibrated fold ensemble |
+|---|---:|---:|---:|---:|
+| C-MAPSS FD002 | 99.3 ± 0.0 | 99.2 ± 0.0 | 97.0 ± 0.2 | 35.9 ± 1.4 |
+| C-MAPSS FD004 | 97.6 ± 0.2 | 96.9 ± 0.2 | 89.1 ± 0.4 | 39.5 ± 1.8 |
+| N-CMAPSS pooled DS01–07 | 96.2 ± 0.1 | 96.0 ± 0.2 | 84.2 ± 0.1 | 30.9 ± 0.3 |
 <!-- results:conformal-glance:end -->
 
 **Phase 4 pre-registered hypotheses.** These were written and committed before any Phase 4 model was trained and before any Phase 4 test evaluation (see the commit that adds this paragraph). `scripts/run_conformal.py --stage evaluate` refuses to run unless this paragraph is committed. Each hypothesis is checked in the Findings, whatever the result.
@@ -496,7 +500,34 @@ _Pending: run `scripts/run_conformal.py --stage evaluate`._
 #### Interval coverage on held-out engines (α = 0.10)
 
 <!-- results:conformal:start -->
-_Pending: run `scripts/run_conformal.py --stage evaluate`._
+| Setting | Method | Cal. engines | α_lo / α_hi | Coverage % (capped) | 95% unit-bootstrap CI | Below lower % | Above upper % | Mean width (cycles) | Coverage % (uncapped) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| C-MAPSS FD002 | CQR, unit-level (one cycle per engine) | 260 | 0.02 / 0.08 | 99.3 ± 0.0 | 98.3–100.0 | 0.7 ± 0.0 | 0.0 ± 0.0 | 87.2 | 77.3 ± 0.0 |
+| C-MAPSS FD002 | CQR, naive window-level | 260 | 0.02 / 0.08 | 99.2 ± 0.0 | 98.1–100.0 | 0.8 ± 0.0 | 0.0 ± 0.0 | 85.9 | 77.2 ± 0.0 |
+| C-MAPSS FD002 | Quantile LightGBM, uncalibrated | 260 | 0.02 / 0.08 | 97.0 ± 0.2 | 94.9–98.8 | 3.0 ± 0.2 | 0.0 ± 0.0 | 82.1 | 75.0 ± 0.2 |
+| C-MAPSS FD002 | Fold ensemble ± z·std, uncalibrated | 260 | 0.02 / 0.08 | 35.9 ± 1.4 | 30.5–41.3 | 23.2 ± 0.4 | 40.9 ± 1.2 | 10.7 | 30.9 ± 1.0 |
+| C-MAPSS FD002 | MC dropout (p = 0.1), uncalibrated | | | not run (no net trained in this setting) | | | | | |
+| C-MAPSS FD004 | CQR, unit-level (one cycle per engine) | 249 | 0.02 / 0.08 | 97.6 ± 0.2 | 95.9–99.1 | 2.4 ± 0.2 | 0.0 ± 0.0 | 77.7 | 70.6 ± 0.2 |
+| C-MAPSS FD004 | CQR, naive window-level | 249 | 0.02 / 0.08 | 96.9 ± 0.2 | 94.8–98.8 | 3.1 ± 0.2 | 0.0 ± 0.0 | 75.8 | 69.9 ± 0.2 |
+| C-MAPSS FD004 | Quantile LightGBM, uncalibrated | 249 | 0.02 / 0.08 | 89.1 ± 0.4 | 85.3–92.9 | 10.9 ± 0.4 | 0.0 ± 0.0 | 70.5 | 62.1 ± 0.4 |
+| C-MAPSS FD004 | Fold ensemble ± z·std, uncalibrated | 249 | 0.02 / 0.08 | 39.5 ± 1.8 | 34.1–45.4 | 31.2 ± 0.2 | 29.3 ± 1.6 | 11.6 | 26.3 ± 1.3 |
+| C-MAPSS FD004 | MC dropout (p = 0.1), uncalibrated | | | not run (no net trained in this setting) | | | | | |
+| N-CMAPSS pooled DS01–07 | CQR, unit-level (one cycle per engine) | 45 | 0.05 / 0.05 | 96.2 ± 0.1 | 93.4–98.5 | 0.5 ± 0.0 | 3.2 ± 0.0 | 22.3 | 73.8 ± 0.0 |
+| N-CMAPSS pooled DS01–07 | CQR, naive window-level | 45 | 0.05 / 0.05 | 96.0 ± 0.2 | 92.3–99.0 | 0.2 ± 0.1 | 3.9 ± 0.2 | 21.2 | 73.0 ± 0.3 |
+| N-CMAPSS pooled DS01–07 | CQR, cycle-level (diagnostic) | 45 | 0.05 / 0.05 | 95.6 ± 0.2 | 92.1–98.3 | 0.7 ± 0.1 | 3.7 ± 0.2 | 20.7 | 72.5 ± 0.3 |
+| N-CMAPSS pooled DS01–07 | Quantile LightGBM, uncalibrated | 45 | 0.05 / 0.05 | 84.2 ± 0.1 | 78.7–89.0 | 8.6 ± 0.1 | 7.2 ± 0.1 | 15.4 | 62.4 ± 0.1 |
+| N-CMAPSS pooled DS01–07 | Fold ensemble ± z·std, uncalibrated | 45 | 0.05 / 0.05 | 30.9 ± 0.3 | 23.9–38.6 | 32.1 ± 0.2 | 37.0 ± 0.5 | 3.3 | 22.1 ± 0.1 |
+| N-CMAPSS pooled DS01–07 | MC dropout (p = 0.1), uncalibrated | | | not run (no net trained in this setting) | | | | | |
+
+Coverage gap between naive and unit-level calibration (percentage points, positive = the naive interval covers more), and cqr_unit coverage across the α grid:
+
+| Setting | Split − unit | Cycle − unit | cqr_unit @ α=0.05 | @ α=0.10 | @ α=0.20 |
+|---|---:|---:|---:|---:|---:|
+| C-MAPSS FD002 | -0.1 | n/a (window = cycle) | 99.8 ± 0.0 | 99.3 ± 0.0 | 98.8 ± 0.0 |
+| C-MAPSS FD004 | -0.7 | n/a (window = cycle) | 99.2 ± 0.1 | 97.6 ± 0.2 | 94.8 ± 0.2 |
+| N-CMAPSS pooled DS01–07 | -0.2 | -0.7 | 98.7 ± 0.0 | 96.2 ± 0.1 | 90.1 ± 0.3 |
+
+Mean ± std over 3 seeds; cqr_unit also averages 20 random one-cycle-per-engine draws. C-MAPSS: last cycle of each of the test engines; N-CMAPSS: every test cycle ≥ 6. The bootstrap resamples test engines.
 <!-- results:conformal:end -->
 
 ![Coverage per method and setting](reports/figures/phase4_coverage.png)
@@ -504,13 +535,54 @@ _Pending: run `scripts/run_conformal.py --stage evaluate`._
 #### Coverage by true-RUL bucket
 
 <!-- results:conformal-buckets:start -->
-_Pending: run `scripts/run_conformal.py --stage evaluate`._
+| Setting | Method | RUL 0–10: coverage % (n) | RUL 10–30 | RUL 30+ |
+|---|---|---:|---:|---:|
+| C-MAPSS FD002 | CQR, unit-level (one cycle per engine) | 100.0 (19) | 100.0 (41) | 99.1 (199) |
+| C-MAPSS FD002 | CQR, naive window-level | 100.0 (19) | 100.0 (41) | 99.0 (199) |
+| C-MAPSS FD004 | CQR, unit-level (one cycle per engine) | 99.0 (10) | 95.3 (42) | 98.0 (196) |
+| C-MAPSS FD004 | CQR, naive window-level | 100.0 (10) | 93.7 (42) | 97.4 (196) |
+| N-CMAPSS pooled DS01–07 | CQR, unit-level (one cycle per engine) | 98.9 (290) | 98.8 (580) | 94.5 (1303) |
+| N-CMAPSS pooled DS01–07 | CQR, naive window-level | 100.0 (290) | 99.4 (580) | 93.6 (1303) |
+| N-CMAPSS DS02 (illustrative) | CQR, naive window-level | 100.0 (30) | 91.1 (60) | 93.5 (97) |
+| N-CMAPSS DS02 TCN (illustrative) | MC dropout (p = 0.1), uncalibrated | 98.9 (30) | 28.3 (60) | 61.5 (97) |
+
+Buckets use the uncapped true RUL; coverage is of the capped truth.
 <!-- results:conformal-buckets:end -->
+
+#### Why calibrated intervals over-cover: the point mass at the cap (post hoc)
+
+<!-- results:conformal-diag:start -->
+| Setting | Method | α_lo / α_hi | Rows with true RUL at the cap: dev / test % | Upper bound at the cap: test % | Above upper: dev / test % | Below lower: dev / test % |
+|---|---|---:|---:|---:|---:|---:|
+| C-MAPSS FD002 | CQR, unit-level (one cycle per engine) | 0.02 / 0.08 | 30.2 / 22.0 | 100.0 | 0.0 / 0.0 | 1.5 / 0.7 |
+| C-MAPSS FD002 | CQR, naive window-level | 0.02 / 0.08 | 30.2 / 22.0 | 100.0 | 0.0 / 0.0 | 2.0 / 0.8 |
+| C-MAPSS FD004 | CQR, unit-level (one cycle per engine) | 0.02 / 0.08 | 42.7 / 27.0 | 100.0 | 0.0 / 0.0 | 1.2 / 2.4 |
+| C-MAPSS FD004 | CQR, naive window-level | 0.02 / 0.08 | 42.7 / 27.0 | 100.0 | 0.0 / 0.0 | 2.0 / 3.1 |
+| N-CMAPSS pooled DS01–07 | CQR, unit-level (one cycle per engine) | 0.05 / 0.05 | 39.9 / 39.8 | 55.1 | 5.0 / 3.2 | 3.8 / 0.5 |
+| N-CMAPSS pooled DS01–07 | CQR, naive window-level | 0.05 / 0.05 | 39.9 / 39.8 | 54.0 | 5.7 / 3.9 | 4.2 / 0.2 |
+| N-CMAPSS pooled DS01–07 | CQR, cycle-level (diagnostic) | 0.05 / 0.05 | 39.9 / 39.8 | 54.2 | 5.6 / 3.7 | 5.2 / 0.7 |
+| N-CMAPSS DS02 (illustrative) | CQR, naive window-level | 0.05 / 0.05 | 30.8 / 23.0 | 100.0 | 0.0 / 0.0 | 6.0 / 6.2 |
+
+Quantile boosters that reached the round cap (budget flag): C-MAPSS FD002: q0.02 0, q0.5 0, q0.92 0 of 15 fold fits; C-MAPSS FD004: q0.02 0, q0.5 0, q0.92 0 of 15 fold fits; N-CMAPSS pooled DS01–07: q0.05 1, q0.5 0, q0.95 0 of 15 fold fits; N-CMAPSS DS02 (illustrative): q0.05 4, q0.5 0, q0.95 0 of 18 fold fits.
+
+Post hoc (`scripts/phase4_diagnostics.py`, written after the first test results; not pre-registered). α = 0.10, mean over seeds (and draws). Dev rows: every dev cycle, out-of-fold model, leave-unit-out calibration.
+<!-- results:conformal-diag:end -->
 
 #### DS02 (illustrative)
 
 <!-- results:conformal-ds02:start -->
-_Pending: run `scripts/run_conformal.py --stage evaluate`._
+> **Caveat.** Window-level calibration on at most 6 engines. Windows from one engine are not exchangeable, so no coverage guarantee holds — illustrative only.
+
+| Model | Method | α_lo / α_hi | Coverage % (capped) | Below lower % | Above upper % | Mean width (cycles) | Median RMSE (capped) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| LightGBM (quantile) | CQR, naive window-level | 0.05 / 0.05 | 93.8 ± 0.8 | 6.2 ± 0.8 | 0.0 ± 0.0 | 23.7 | 4.41 |
+| LightGBM (quantile) | Quantile LightGBM, uncalibrated | 0.05 / 0.05 | 55.4 ± 0.6 | 44.6 ± 0.6 | 0.0 ± 0.0 | 20.3 | 4.41 |
+| LightGBM (quantile) | Fold ensemble ± z·std, uncalibrated | 0.05 / 0.05 | 31.2 ± 2.5 | 64.7 ± 0.5 | 4.1 ± 2.5 | 2.0 | 4.41 |
+| TCN multi-task (Phase 3) | MC dropout (p = 0.1), uncalibrated | 0.05 / 0.05 | 56.9 ± 1.7 | 40.8 ± 1.5 | 2.3 ± 0.3 | 8.0 | 4.39 |
+| TCN multi-task (Phase 3) | Fold ensemble ± z·std, uncalibrated | 0.05 / 0.05 | 39.2 ± 3.2 | 54.5 ± 1.9 | 6.2 ± 2.0 | 4.1 | 4.33 |
+| TCN multi-task (Phase 3) | Deep ensemble, 18 fold × seed members, uncalibrated | 0.05 / 0.05 | 40.6 | 53.5 | 5.9 | 4.2 | 4.32 |
+
+Every test cycle ≥ 6 of units 11, 14, 15; mean ± std over 3 seeds (the 18-member ensemble is one interval over all seeds, so it has no std).
 <!-- results:conformal-ds02:end -->
 
 ![DS02 intervals for test units 11, 14, 15](reports/figures/ncmapss_phase4_ds02_intervals.png)
@@ -518,10 +590,45 @@ _Pending: run `scripts/run_conformal.py --stage evaluate`._
 #### DS02 sensor attributions
 
 <!-- results:attributions:start -->
-_Pending: run `scripts/run_conformal.py --stage explain`._
+| Model | Test unit | Top residual sensors (share %) | Turbine group T48+T50+P50 % | Top component | H18 holds |
+|---|---:|---|---:|---|---|
+| LightGBM TreeSHAP | 11 | T50 68, T48 18, Nc 5 | 86 | LPT (68%) | yes |
+| LightGBM TreeSHAP | 14 | T50 68, T48 18, Nc 5 | 87 | LPT (69%) | yes |
+| LightGBM TreeSHAP | 15 | T50 70, T48 17, Nc 4 | 88 | LPT (71%) | yes |
+| TCN integrated gradients | 11 | T48 33, T50 25, T30 11 | 59 | HPT (33%) | yes |
+| TCN integrated gradients | 14 | T48 31, T50 27, Wf 10 | 60 | HPT (31%) | yes |
+| TCN integrated gradients | 15 | T48 31, T50 28, Wf 12 | 61 | HPT (31%) | yes |
+
+Shares among the 14 residual channels (chance 1/14 ≈ 7% per sensor, 21% for the turbine group); mean over 3 seeds of the fold-ensemble attribution.
 <!-- results:attributions:end -->
 
 ![DS02 residual-sensor attributions](reports/figures/ncmapss_phase4_attributions.png)
+
+**Findings (Phase 4).** H13–H19 were committed in `b9ef367`, before any Phase 4 model was trained and before any Phase 4 test evaluation; every results JSON records that commit and its training commit. Numbers come from the tables above and `reports/results/`. The ± is seed-to-seed std only. The pooled test set is 29 engines (2 173 scored cycles), FD002 and FD004 have 259 and 248 test engines (one headline cycle each), and DS02 has 3.
+
+- **H13 — supported as stated, but the intervals miss the target from above.** Unit-level CQR covers 99.3 % (FD002), 97.6 % (FD004) and 96.2 % (pooled N-CMAPSS) of held-out test cycles, all ≥ 88 %. Lower-tail violations are 0.7 %, 2.4 % and 0.5 %, all within α_lo + 2 points. But 90 % was the target, not a floor to clear by 6–9 points: on all three settings the unit-bootstrap interval excludes 90 %. The over-coverage has two different causes, isolated post hoc in the diagnostics table:
+  - *C-MAPSS (and DS02): the point mass at the cap.* 30 % (FD002) and 43 % (FD004) of dev cycles have a true RUL at the 125-cycle cap, far more than α_hi = 8 %. The upper quantile model learns to predict the cap, the calibrated upper bound sits at the cap on 100 % of test intervals, and an interval that reaches the cap can never miss upward against the capped truth: upper violations are exactly 0. Coverage therefore tends to 1 − α_lo = 98 % instead of 1 − α. The asymmetric split does what SPEC §6 wants on the dangerous side (a 2 % lower tail, i.e. rarely over-predicting life), but the 8 % upper budget cannot be spent, and the intervals are 78–87 cycles wide against a median-prediction RMSE of 13.6–15.4. DS02 shows the same pattern (upper bound at the 48-cycle cap on 100 % of test intervals).
+  - *Pooled N-CMAPSS: a dev → test shift, not the cap.* Only 55 % of pooled upper bounds sit at the cap and 3.2 % of test cycles miss upward. On dev engines (out of fold, leave-unit-out calibration) the same intervals violate 5.0 % above and 3.8 % below — about 91 % coverage, on target. On the 29 test engines the lower violation falls to 0.5 %: the test engines' RUL is under-predicted less often than the dev engines'. Calibration worked on the engines it was calibrated for; the test engines differ.
+- **H14 (the headline comparison) — not supported: naive window-level calibration did not under-cover.** The gap `cqr_split − cqr_unit` is −0.1, −0.7 and −0.2 points (FD002, FD004, pooled). The sign is the hypothesized one, but every gap is smaller than the width of that setting's unit-bootstrap interval (1.7, 3.2 and 5.1 points). On N-CMAPSS the diagnostic splits it further: cycle-level minus unit-level is −0.7 points and window-level minus cycle-level is +0.4, so window scores are slightly wider than cycle scores (the counter-hypothesis direction), and also negligible. *Interpretation, not tested here:* when the calibration engines are exchangeable with the test engines, correlated windows from one engine shrink the effective calibration sample (more variance in coverage) and reweight engines by their length, but they do not bias expected coverage. On these data, both effects are small next to the cap and the dev/test shift. The SPEC §6 concern stays a reason to calibrate per unit (it is the method with the cleaner guarantee), but the measured gap is not the evidence for it.
+- **H15 — supported for the fold ensemble, mixed for raw quantile regression.** The fold-ensemble interval covers 35.9 %, 39.5 % and 30.9 % (< 70 % everywhere): its spread is the disagreement between 5 models trained on overlapping data, about 3–12 cycles wide, and says nothing about noise in the target. The uncalibrated quantile interval covers 97.0 % on FD002 (no under-coverage; the cap mass again), 89.1 % on FD004 (bootstrap 85.3–92.9 %, inconclusive) and 84.2 % on pooled N-CMAPSS (under-covers). On DS02 it covers 55.4 %.
+- **H16 — not supported.** No true-RUL bucket falls below 85 % under `cqr_unit`. The lowest are 94.5 % (pooled, RUL 30+) and 95.3 % (FD004, RUL 10–30). Marginal over-coverage hides conditional differences; whether a bucket would fall short at exactly 90 % marginal coverage is not tested.
+- **α grid (for Phase 5).** `cqr_unit` covers 99.8 / 99.3 / 98.8 % on FD002, 99.2 / 97.6 / 94.8 % on FD004 and 98.7 / 96.2 / 90.1 % on pooled at α = 0.05 / 0.10 / 0.20: over-coverage persists at every level.
+- **H17 — supported (illustrative, 3 engines).** On DS02 the Phase 3 TCN's MC dropout interval covers 56.9 %, its per-seed fold ensemble 39.2 % and the pre-registered 18-member fold × seed deep ensemble 40.6 %. Almost all misses are below the lower bound (40.8 % for MC dropout): the TCN over-predicts mid-life RUL, the bias already visible in the Phase 3 trajectories, and an 8-cycle-wide dropout band cannot absorb it. Coverage is 28.3 % at true RUL 10–30. Window-level CQR on the LightGBM covers 93.8 % with 24-cycle intervals; the caveat above applies.
+- **H18 — supported, for both models and every unit, test and dev.** TreeSHAP puts 97 % of the LightGBM's attribution on the residual channels (W 1 %, raw X_s 2 %); among residuals, T50 takes 68–70 % and T48 17–18 % on each test unit (turbine group 86–88 %). Integrated gradients on the TCN put T48 first (31–33 %), then T50 (25–28 %), turbine group 59–61 %, with fuel flow Wf and HPC outlet temperature T30 next (8–12 %). The same holds out of fold on all 6 dev engines. P50 gets about 1 % in both models, as expected from Phase 2 H1 (P50 does not drift). The two models agree on the turbine section but not on which turbine sensor leads (LPT outlet temperature for LightGBM, HPT outlet temperature for the TCN), so a single "top sensor" is a property of the model, not of the engine. Attributions describe what the models use; they agree with DS02's simulated HPT and LPT faults but do not prove the mechanism. IG completeness holds to 0.001 cycles.
+- **H19 — not run.** The optional TCN quantile head was gated on cumulative compute < 5 h. The pooled training alone took about 2 h of wall time, which put the total past the gate, so it was skipped.
+
+**Deviations and notes.**
+- *Pooled gate.* After pooled seed 0's first fold took 32 minutes (its 0.05-quantile booster ran 14 842 rounds), I projected 2.5–3 h per seed and stopped to ask. The run continued as pre-registered. The projection was wrong: seed 0 finished in 57 minutes (inside the 1 h gate) because the other folds stopped early. Seeds 1 and 2 took 69 and 64 minutes, in parallel.
+- *Round cap.* Quantile boosters that reached the 20 000-round cap are listed under the diagnostics table (5 of 33 lower-quantile N-CMAPSS fits, none at the median or upper quantile). Their lower quantile is budget-limited, not converged.
+- *TCN ensemble.* The pre-registered 18-member fold × seed ensemble is reported as `ens_all_uncal`. A per-seed 6-member fold ensemble (`ens_uncal`, mean ± std over seeds) is reported beside it, for symmetry with the LightGBM rows.
+- *Post-hoc material.* The cap and dev/test diagnostics (`scripts/phase4_diagnostics.py`) were written after the first test results. They read saved intervals only and change no method or number.
+- *Names.* The experiment names are longer than in the plan (`…_cqr-cap125-a10`, `…_cqr-single-full-res-caphs-ds10-a10`) so that each name encodes its data setting, like the Phase 3 names. In the results JSONs, N-CMAPSS `test_units` are global keys (100 · dataset + unit, e.g. 211 = DS02 unit 11).
+- *Phase 5 hand-off.* Per-cycle intervals (test and dev out of fold, α ∈ {0.05, 0.10, 0.20}, every method and seed) are written to `outputs/runs/<experiment>/seed_<s>/intervals/*.parquet` (the 18-member ensemble to `…/all_seeds/intervals/`), with paths and row counts in each results JSON. They are gitignored; `scripts/run_conformal.py --stage evaluate` regenerates them from the saved models.
+
+**Limitations.**
+- A capped RUL target puts a point mass at the cap, and CQR with a fixed α split cannot spend its upper-tail budget when that mass exceeds α_hi. The resulting intervals are valid but wide. A cap-aware treatment (for example, splitting α by the share of calibration rows at the cap, or calibrating only rows below the cap for the upper tail) is a possible change for a later phase; it was not tried here.
+- Coverage on test engines differs from coverage on dev engines by several points on pooled N-CMAPSS. Marginal guarantees assume the two are exchangeable, and with 45 calibration engines from 7 sub-datasets they visibly are not quite.
+- MC dropout and deep ensembles were evaluated only on DS02 (3 test engines), because no nets were trained for C-MAPSS or pooled N-CMAPSS within the CPU budget.
 
 ## Protocol (C-MAPSS)
 

@@ -80,7 +80,7 @@ def fig_ds02_intervals(results: Path, out: Path) -> None:
         (_band(lg, "cqr_split"), "LightGBM, window-level CQR", SERIES[0]),
         (_band(tc, "mc_dropout"), "TCN, MC dropout (uncalibrated)", SERIES[1]),
     ]
-    units = lg["test_units"]
+    units = sorted(int(u) for u in bands[0][0]["unit"].unique())  # JSON lists global keys
     fig, axes = plt.subplots(1, len(units), figsize=(4.2 * len(units), 3.4), sharey=True)
     for ax, u in zip(axes, units, strict=True):
         first = True
@@ -113,14 +113,17 @@ def fig_coverage(results: Path, out: Path) -> None:
     if not docs:
         print("coverage: skipped (evaluate stage not run)")
         return
-    fig, axes = plt.subplots(1, len(docs), figsize=(4.0 * len(docs), 3.0), sharex=True)
+    fig, axes = plt.subplots(1, len(docs), figsize=(4.4 * len(docs), 3.2), sharex=True)
     axes = np.atleast_1d(axes)
     for ax, (lbl, d) in zip(axes, docs, strict=True):
-        names = [m for m in METHODS if _a10(d, m) is not None]
+        names = list(METHODS)  # one fixed method axis for every panel
         ys = np.arange(len(names))[::-1]
         for y, m in zip(ys, names, strict=True):
             s = _a10(d, m)
-            assert s is not None
+            if s is None:
+                ax.annotate("n/a", (0.62, y), ha="center", va="center", fontsize=7.5,
+                            color=TEXT_2)  # fmt: skip
+                continue
             c = s["coverage"]["mean"]
             ci = s["bootstrap_ci_coverage"]
             color = SERIES[0] if m in CALIBRATED else NEUTRAL
@@ -131,7 +134,7 @@ def fig_coverage(results: Path, out: Path) -> None:
         ax.axvline(TARGET, color=TEXT_2, lw=1, ls=":")
         ax.set_yticks(ys, [METHODS[m] for m in names] if ax is axes[0] else [""] * len(names))
         ax.set_ylim(-0.6, len(names) - 0.4)
-        ax.set_title(f"{lbl} ({d['n_cal_units']} cal. engines)")
+        ax.set_title(f"{lbl}\n{d['n_cal_units']} calibration engines", fontsize=10)
         ax.set_xlabel("test coverage (capped truth)")
         ax.xaxis.set_major_formatter(lambda v, _: f"{100 * v:.0f} %")
     fig.legend(
@@ -139,12 +142,16 @@ def fig_coverage(results: Path, out: Path) -> None:
             Patch(color=SERIES[0], label="conformally calibrated"),
             Patch(color=NEUTRAL, label="uncalibrated"),
         ],
-        loc="lower center", ncol=2, bbox_to_anchor=(0.5, -0.1),
+        loc="lower center", ncol=2, bbox_to_anchor=(0.5, -0.16),
     )  # fmt: skip
     fig.suptitle(
-        "Coverage of 90 % intervals on held-out engines (dot: mean over seeds; bar: 95 % "
-        "unit-bootstrap interval; dotted: target)",
-        x=0.01, y=1.04, ha="left", fontsize=11, fontweight="bold",
+        "Coverage of 90 % intervals on held-out test engines",
+        x=0.01, y=1.16, ha="left", fontsize=11, fontweight="bold",
+    )  # fmt: skip
+    fig.text(
+        0.01, 1.07,
+        "Dot: mean over 3 seeds. Bar: 95 % unit-bootstrap interval. Dotted line: 90 % target.",
+        ha="left", fontsize=8.5, color=TEXT_2,
     )  # fmt: skip
     save(fig, out)
 
