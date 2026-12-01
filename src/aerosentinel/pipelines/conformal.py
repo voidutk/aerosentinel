@@ -1351,6 +1351,7 @@ def evaluate_mc_dropout(cfg: DictConfig) -> dict[str, Any]:
     }
     doc["config"].pop("seed", None)
     out = paths.results / f"{name}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(_clean(doc), indent=2) + "\n")
     for m in summary:
         print(

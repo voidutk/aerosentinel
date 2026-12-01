@@ -207,6 +207,7 @@ def test_stratified_folds_cover_each_group_evenly() -> None:
         assert max(per) - min(per) <= 1
 
 
+@pytest.mark.slow  # trains 2 x 6 tiny TCNs (~8 min on a busy CPU)
 def test_mc_dropout_on_trained_tcn_end_to_end(
     pooled_root: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
