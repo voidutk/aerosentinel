@@ -435,6 +435,12 @@ Figures are drawn by `scripts/make_phase3_figures.py`. It also writes the post-h
 
 Calibrated 90 % RUL intervals (SPEC §6) and sensor attributions (SPEC §8). The headline is the coverage gap between naive window-level calibration and unit-level calibration on held-out engines, measured only where there are enough engines to calibrate on: C-MAPSS FD002 and FD004, and pooled N-CMAPSS DS01–DS07. DS02 gets window-level intervals only, as an illustration.
 
+**Coverage at a glance** (90 % target, held-out test engines; details below):
+
+<!-- results:conformal-glance:start -->
+_Pending: run `scripts/run_conformal.py --stage evaluate`._
+<!-- results:conformal-glance:end -->
+
 **Phase 4 pre-registered hypotheses.** These were written and committed before any Phase 4 model was trained and before any Phase 4 test evaluation (see the commit that adds this paragraph). `scripts/run_conformal.py --stage evaluate` refuses to run unless this paragraph is committed. Each hypothesis is checked in the Findings, whatever the result.
 - **H13.** Unit-level CQR (`cqr_unit`) reaches the target on held-out engines: mean marginal per-cycle coverage of the capped truth is ≥ 88 % (target 90 %, 2-point tolerance) on FD002, FD004 and pooled N-CMAPSS. Its lower-tail violation rate P(y < lower) is at most α_lo + 2 points.
 - **H14.** Window-level calibration (`cqr_split`) covers less than `cqr_unit` on new engines, because windows from one engine are correlated (SPEC §6).
@@ -486,6 +492,36 @@ Calibrated 90 % RUL intervals (SPEC §6) and sensor attributions (SPEC §8). The
   - Integrated gradients (captum) on the Phase 3 TCN multi-task RUL head. The baseline is the same window with the residual channels set to 0 (the engine's healthy baseline), so only residual channels receive attribution.
   - Sensors map to components after Arias Chao et al. (2021).
 - **DS02 caveat**, carried verbatim on every DS02 interval table and figure: *"Window-level calibration on at most 6 engines. Windows from one engine are not exchangeable, so no coverage guarantee holds — illustrative only."*
+
+#### Interval coverage on held-out engines (α = 0.10)
+
+<!-- results:conformal:start -->
+_Pending: run `scripts/run_conformal.py --stage evaluate`._
+<!-- results:conformal:end -->
+
+![Coverage per method and setting](reports/figures/phase4_coverage.png)
+
+#### Coverage by true-RUL bucket
+
+<!-- results:conformal-buckets:start -->
+_Pending: run `scripts/run_conformal.py --stage evaluate`._
+<!-- results:conformal-buckets:end -->
+
+#### DS02 (illustrative)
+
+<!-- results:conformal-ds02:start -->
+_Pending: run `scripts/run_conformal.py --stage evaluate`._
+<!-- results:conformal-ds02:end -->
+
+![DS02 intervals for test units 11, 14, 15](reports/figures/ncmapss_phase4_ds02_intervals.png)
+
+#### DS02 sensor attributions
+
+<!-- results:attributions:start -->
+_Pending: run `scripts/run_conformal.py --stage explain`._
+<!-- results:attributions:end -->
+
+![DS02 residual-sensor attributions](reports/figures/ncmapss_phase4_attributions.png)
 
 ## Protocol (C-MAPSS)
 

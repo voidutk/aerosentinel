@@ -732,6 +732,229 @@ def render_ncmapss_fullres(results: list[Result]) -> str:
     return "\n".join(lines)
 
 
+# ----------------------------------------------------------------------------- Phase 4
+CONFORMAL_SETTINGS: dict[str, str] = {
+    "cmapss-fd002_lgbm_cqr-cap125-a10": "C-MAPSS FD002",
+    "cmapss-fd004_lgbm_cqr-cap125-a10": "C-MAPSS FD004",
+    "ncmapss-pooled_lgbm_cqr-single-full-res-caphs-ds10-a10": "N-CMAPSS pooled DS01–07",
+}
+CONFORMAL_DS02 = "ncmapss-ds02_lgbm_cqr-single-full-res-cap48-ds10-a10"
+MCDROPOUT_DS02 = "ncmapss-ds02_tcn_mcdropout-multi-full-res-cap48-ds10-a10"
+ATTRIBUTIONS = {
+    "ncmapss-ds02_lgbm_shap-attr": "LightGBM TreeSHAP",
+    "ncmapss-ds02_tcn_ig-attr": "TCN integrated gradients",
+}
+METHOD_LABEL = {
+    "cqr_unit": "CQR, unit-level (one cycle per engine)",
+    "cqr_split": "CQR, naive window-level",
+    "cqr_cycle": "CQR, cycle-level (diagnostic)",
+    "qr_uncal": "Quantile LightGBM, uncalibrated",
+    "ens_uncal": "Fold ensemble ± z·std, uncalibrated",
+    "mc_dropout": "MC dropout (p = 0.1), uncalibrated",
+    "ens_all_uncal": "Deep ensemble, 18 fold × seed members, uncalibrated",
+}
+PENDING = "_Pending: run `scripts/run_conformal.py --stage evaluate`._"
+
+
+def _pct(x: float | None) -> str:
+    return "—" if x is None else f"{100 * x:.1f}"
+
+
+def _pct_pm(stat: dict[str, Any] | None) -> str:
+    if stat is None or stat.get("mean") is None:
+        return "—"
+    if stat.get("std_seeds") is None:  # a single interval over all seeds
+        return f"{100 * stat['mean']:.1f}"
+    return f"{100 * stat['mean']:.1f} ± {100 * stat['std_seeds']:.1f}"
+
+
+def _a10(r: Result, method: str) -> dict[str, Any] | None:
+    s = r["summary"].get(method)
+    return None if s is None else s.get(f"{float(r['alpha']):.2f}")
+
+
+def render_conformal(results: list[Result]) -> str:
+    """Headline: interval coverage on held-out engines at alpha = 0.10 (SPEC §6)."""
+    rows = [(lbl, _find(results, stem)) for stem, lbl in CONFORMAL_SETTINGS.items()]
+    if not any(r for _, r in rows):
+        return PENDING
+    out = [
+        "| Setting | Method | Cal. engines | α_lo / α_hi | Coverage % (capped) "
+        "| 95% unit-bootstrap CI | Below lower % | Above upper % | Mean width (cycles) "
+        "| Coverage % (uncapped) |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for lbl, r in rows:
+        if r is None:
+            out.append(f"| {lbl} | — | | | pending | | | | | |")
+            continue
+        for m in ("cqr_unit", "cqr_split", "cqr_cycle", "qr_uncal", "ens_uncal", "mc_dropout"):
+            s = _a10(r, m)
+            if s is None:
+                if m == "mc_dropout":
+                    out.append(
+                        f"| {lbl} | {METHOD_LABEL[m]} | | | not run (no net trained in this "
+                        "setting) | | | | | |"
+                    )
+                continue
+            ci = s["bootstrap_ci_coverage"]
+            out.append(
+                f"| {lbl} | {METHOD_LABEL[m]} | {r['n_cal_units']} "
+                f"| {s['alpha_lo']:g} / {s['alpha_hi']:g} | {_pct_pm(s['coverage'])} "
+                f"| {_pct(ci['lo'])}–{_pct(ci['hi'])} | {_pct_pm(s['lower_violation'])} "
+                f"| {_pct_pm(s['upper_violation'])} | {s['mean_width']['mean']:.1f} "
+                f"| {_pct_pm(s['coverage_uncapped'])} |"
+            )
+    out += [
+        "",
+        "Coverage gap between naive and unit-level calibration (percentage points, positive = "
+        "the naive interval covers more), and cqr_unit coverage across the α grid:",
+        "",
+        "| Setting | Split − unit | Cycle − unit | cqr_unit @ α=0.05 | @ α=0.10 | @ α=0.20 |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    for lbl, r in rows:
+        if r is None:
+            continue
+        u, sp, cy = (_a10(r, m) for m in ("cqr_unit", "cqr_split", "cqr_cycle"))
+
+        def gap(a: dict[str, Any] | None, b: dict[str, Any] | None) -> str:
+            if a is None or b is None:
+                return "n/a (window = cycle)"
+            return f"{100 * (a['coverage']['mean'] - b['coverage']['mean']):+.1f}"
+
+        grid = [r["summary"]["cqr_unit"].get(k) for k in ("0.05", "0.10", "0.20")]
+        cells = [_pct_pm(g["coverage"]) if g else "—" for g in grid]
+        out.append(f"| {lbl} | {gap(sp, u)} | {gap(cy, u)} | " + " | ".join(cells) + " |")
+    out += [
+        "",
+        "Mean ± std over 3 seeds; cqr_unit also averages 20 random one-cycle-per-engine draws. "
+        "C-MAPSS: last cycle of each of the test engines; N-CMAPSS: every test cycle ≥ 6. "
+        "The bootstrap resamples test engines.",
+    ]
+    return "\n".join(out)
+
+
+def render_conformal_buckets(results: list[Result]) -> str:
+    """Conditional coverage by true-RUL bucket (H16)."""
+    rows = [(lbl, _find(results, stem)) for stem, lbl in CONFORMAL_SETTINGS.items()]
+    rows.append(("N-CMAPSS DS02 (illustrative)", _find(results, CONFORMAL_DS02)))
+    rows.append(("N-CMAPSS DS02 TCN (illustrative)", _find(results, MCDROPOUT_DS02)))
+    if not any(r for _, r in rows):
+        return PENDING
+    out = [
+        "| Setting | Method | RUL 0–10: coverage % (n) | RUL 10–30 | RUL 30+ |",
+        "|---|---|---:|---:|---:|",
+    ]
+    for lbl, r in rows:
+        if r is None:
+            continue
+        for m in ("cqr_unit", "cqr_split", "mc_dropout"):
+            s = _a10(r, m)
+            if s is None:
+                continue
+            cells = []
+            for b in ("0-10", "10-30", "30+"):
+                v = s["buckets"].get(b, {})
+                cov = v.get("coverage")
+                ok = cov is not None and cov == cov
+                cells.append(f"{_pct(cov) if ok else '—'} ({v.get('n', 0)})")
+            out.append(f"| {lbl} | {METHOD_LABEL[m]} | " + " | ".join(cells) + " |")
+    out += ["", "Buckets use the uncapped true RUL; coverage is of the capped truth."]
+    return "\n".join(out)
+
+
+def render_conformal_ds02(results: list[Result]) -> str:
+    """DS02 (6 dev engines, 3 test engines): window-level intervals, illustrative only."""
+    lg, tc = _find(results, CONFORMAL_DS02), _find(results, MCDROPOUT_DS02)
+    if lg is None and tc is None:
+        return PENDING
+    caveat = (lg or tc or {})["caveat"]
+    out = [
+        f"> **Caveat.** {caveat}",
+        "",
+        "| Model | Method | α_lo / α_hi | Coverage % (capped) | Below lower % | Above upper % "
+        "| Mean width (cycles) | Median RMSE (capped) |",
+        "|---|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    for model, r, methods in (
+        ("LightGBM (quantile)", lg, ("cqr_split", "qr_uncal", "ens_uncal")),
+        ("TCN multi-task (Phase 3)", tc, ("mc_dropout", "ens_uncal", "ens_all_uncal")),
+    ):
+        if r is None:
+            out.append(f"| {model} | pending | | | | | | |")
+            continue
+        for m in methods:
+            s = _a10(r, m)
+            if s is None:
+                continue
+            out.append(
+                f"| {model} | {METHOD_LABEL[m]} | {s['alpha_lo']:g} / {s['alpha_hi']:g} "
+                f"| {_pct_pm(s['coverage'])} | {_pct_pm(s['lower_violation'])} "
+                f"| {_pct_pm(s['upper_violation'])} | {s['mean_width']['mean']:.1f} "
+                f"| {s['point_median_rmse_capped']:.2f} |"
+            )
+    out += [
+        "",
+        "Every test cycle ≥ 6 of units 11, 14, 15; mean ± std over 3 seeds (the 18-member "
+        "ensemble is one interval over all seeds, so it has no std).",
+    ]
+    return "\n".join(out)
+
+
+def render_attributions(results: list[Result]) -> str:
+    """DS02 residual-sensor attributions per test unit (H18)."""
+    found = [(lbl, _find(results, stem)) for stem, lbl in ATTRIBUTIONS.items()]
+    if not any(r for _, r in found):
+        return "_Pending: run `scripts/run_conformal.py --stage explain`._"
+    out = [
+        "| Model | Test unit | Top residual sensors (share %) | Turbine group T48+T50+P50 % "
+        "| Top component | H18 holds |",
+        "|---|---:|---|---:|---|---|",
+    ]
+    for lbl, r in found:
+        if r is None:
+            out.append(f"| {lbl} | pending | | | | |")
+            continue
+        sh = r["test"]["residual_sensor_shares"]
+        comp = r["test"]["component_shares"]
+        for u, h in r["test"]["h18"]["per_unit"].items():
+            top = ", ".join(f"{s} {100 * sh[u][s]['mean']:.0f}" for s in h["ranking"][:3])
+            c = max(comp[u], key=comp[u].get)
+            ok = "yes" if h["top_is_turbine"] and h["turbine_share_above_chance"] else "no"
+            out.append(
+                f"| {lbl} | {u} | {top} | {100 * h['turbine_share']:.0f} "
+                f"| {c} ({100 * comp[u][c]:.0f}%) | {ok} |"
+            )
+    out += [
+        "",
+        "Shares among the 14 residual channels (chance 1/14 ≈ 7% per sensor, 21% for the "
+        "turbine group); mean over 3 seeds of the fold-ensemble attribution.",
+    ]
+    return "\n".join(out)
+
+
+def render_conformal_glance(results: list[Result]) -> str:
+    """One-line-per-setting coverage summary for Results at a glance."""
+    rows = [(lbl, _find(results, stem)) for stem, lbl in CONFORMAL_SETTINGS.items()]
+    if not any(r for _, r in rows):
+        return PENDING
+    out = [
+        "| Setting (target 90%) | Unit-level CQR | Naive window-level CQR | Uncalibrated QR "
+        "| Uncalibrated fold ensemble |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    for lbl, r in rows:
+        if r is None:
+            continue
+        cells = [
+            _pct_pm(s["coverage"]) if (s := _a10(r, m)) else "—"
+            for m in ("cqr_unit", "cqr_split", "qr_uncal", "ens_uncal")
+        ]
+        out.append(f"| {lbl} | " + " | ".join(cells) + " |")
+    return "\n".join(out)
+
+
 TABLES: dict[str, Callable[[list[Result]], str]] = {
     "cmapss": render_cmapss_table,
     "cmapss-targets": render_cmapss_targets,
@@ -744,6 +967,11 @@ TABLES: dict[str, Callable[[list[Result]], str]] = {
     "ncmapss-secondary": render_ncmapss_secondary,
     "ncmapss-lofco": render_ncmapss_lofco,
     "ncmapss-fullres": render_ncmapss_fullres,
+    "conformal-glance": render_conformal_glance,
+    "conformal": render_conformal,
+    "conformal-buckets": render_conformal_buckets,
+    "conformal-ds02": render_conformal_ds02,
+    "attributions": render_attributions,
 }
 
 

@@ -1156,6 +1156,7 @@ def evaluate_mc_dropout(cfg: DictConfig) -> dict[str, Any]:
     ty, dy = test_src.y.astype(np.float64), dev_src.y.astype(np.float64)
     per_seed, raws, test_rows = [], [], None
     src_metas = []
+    all_members: list[NDArray[np.float64]] = []  # per-cycle predictions of every fold x seed
     for seed in seeds:
         srd = run_dir(paths, src_name, seed)
         smeta = json.loads((srd / "train_meta.json").read_text())
@@ -1179,6 +1180,7 @@ def evaluate_mc_dropout(cfg: DictConfig) -> dict[str, Any]:
             dev_fold[cal] = int(f["fold"])
         if (dev_fold < 0).any():
             raise RuntimeError("some dev windows have no out-of-fold TCN")
+        all_members += [aggregate_per_cycle(p, tkeys, test_idx.cycle)[2] for p in ens_members]
         blocks: dict[str, dict[str, list[pd.DataFrame]]] = {
             "mc_dropout": {"test": [], "dev_oof": []},
             "ens_uncal": {"test": [], "dev_oof": []},
@@ -1266,6 +1268,51 @@ def evaluate_mc_dropout(cfg: DictConfig) -> dict[str, Any]:
             )
             s["alpha_lo"], s["alpha_hi"] = alpha_split(n_cal_units, float(akey))
             summary[m][akey] = s
+    # The pre-registered fold x seed deep ensemble (18 members): one interval, no seed std.
+    stack = np.stack(all_members)
+    mean, std = stack.mean(0), stack.std(0, ddof=1)
+    head = np.ones(len(test_rows), dtype=bool)
+    summary["ens_all_uncal"] = {}
+    frames = []
+    for alpha in grid:
+        a_lo, a_hi = alpha_split(n_cal_units, alpha)
+        lo, hi = gaussian_interval(mean, std, a_lo, a_hi)
+        ivn = Intervals(lo, mean, hi)
+        frames.append(_frame(test_rows, ivn, alpha, a_lo, a_hi, 0, False))
+        met = _summarize_draws([_metrics(test_rows, ivn, head)])
+        e: dict[str, Any] = {
+            f: {"mean": met[f]["mean"], "std_seeds": None}
+            for f in (
+                "coverage",
+                "lower_violation",
+                "upper_violation",
+                "mean_width",
+                "coverage_uncapped",
+            )
+        }
+        e["buckets"] = met["buckets"]
+        e["point_median_rmse_capped"] = met["point_median_rmse_capped"]
+        e["bootstrap_ci_coverage"] = cluster_bootstrap_ci(
+            _covered(test_rows, ivn), test_rows.unit, int(cfg.conformal.n_boot)
+        )
+        e["alpha_lo"], e["alpha_hi"] = a_lo, a_hi
+        e["n_members"] = int(len(stack))
+        summary["ens_all_uncal"][f"{alpha:.2f}"] = e
+    all_dir = run_dir(paths, name, 0).parent / "all_seeds" / "intervals"
+    all_dir.mkdir(parents=True, exist_ok=True)
+    all_path = all_dir / "ens_all_uncal_test.parquet"
+    all_frame = pd.concat(frames, ignore_index=True)
+    all_frame.to_parquet(all_path, index=False)
+    all_seed_files = {
+        "ens_all_uncal": {
+            "test": {"path": str(all_path.relative_to(paths.root)), "rows": len(all_frame)},
+            "dev_oof": {
+                "path": None,
+                "rows": 0,
+                "reason": "no fold x seed ensemble exists that never saw a dev unit",
+            },
+        }
+    }
     dataset, model_name, setting = name.split("_", 2)
     doc = {
         "experiment": name,
@@ -1273,6 +1320,7 @@ def evaluate_mc_dropout(cfg: DictConfig) -> dict[str, Any]:
         "model": model_name,
         "setting": setting,
         "written_by": "aerosentinel.evaluate (pipelines.conformal.evaluate_mc_dropout)",
+        "all_seed_interval_files": all_seed_files,
         "source_experiment": src_name,
         "source_train_shas": sorted({m["git"].get("sha") or "" for m in src_metas}),
         "caveat": DS02_CAVEAT,
@@ -1281,6 +1329,8 @@ def evaluate_mc_dropout(cfg: DictConfig) -> dict[str, Any]:
             "passes per window; per-window empirical alpha_lo / 1 - alpha_hi quantiles and median, "
             "averaged over the fold models (test) or from the unit's out-of-fold model (dev), "
             "then the per-cycle median",
+            "ens_all_uncal": "the pre-registered deep ensemble: mean +- z std over all fold x "
+            "seed models' deterministic per-cycle predictions (18 members, one interval)",
             "ens_uncal": "mean +- z std over the fold models' deterministic per-cycle predictions "
             "(one member per fold of the seed)",
             "alpha_split": "SPEC §6 rule on the 6 DS02 dev units -> (0.05, 0.05) at alpha 0.10",

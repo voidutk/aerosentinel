@@ -205,3 +205,39 @@ def test_stratified_folds_cover_each_group_evenly() -> None:
     for g in groups.values():
         per = [len(set(f) & set(g)) for f in folds]
         assert max(per) - min(per) <= 1
+
+
+def test_mc_dropout_on_trained_tcn_end_to_end(
+    pooled_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from aerosentinel.pipelines import ncmapss as pipe
+
+    monkeypatch.setenv("AEROSENTINEL_ROOT", str(pooled_root))
+    src = small_cfg("ncmapss-ds02_tcn_multi-full-res-cap48-ds10")
+    for s in src.seeds:
+        src.seed = int(s)
+        pipe.train_ncmapss(src)
+    cfg = small_cfg(
+        "ncmapss-ds02_tcn_mcdropout-multi-full-res-cap48-ds10-a10",
+        "mc.passes=5",
+        "conformal.n_boot=50",
+    )
+    doc = pc.evaluate_mc_dropout(cfg)
+    assert set(doc["summary"]) == {"mc_dropout", "ens_uncal", "ens_all_uncal"}
+    assert doc["caveat"] == pc.DS02_CAVEAT and doc["n_cal_units"] == 6
+    e = doc["summary"]["ens_all_uncal"]["0.10"]
+    assert e["n_members"] == 12 and (e["alpha_lo"], e["alpha_hi"]) == (0.05, 0.05)
+    for a in ("0.05", "0.10", "0.20"):
+        assert 0.0 <= doc["summary"]["mc_dropout"][a]["coverage"]["mean"] <= 1.0
+    _check_interval_files(doc, pooled_root, cmapss=False)
+    rec = doc["all_seed_interval_files"]["ens_all_uncal"]["test"]
+    df = pd.read_parquet(pooled_root / rec["path"])
+    assert len(df) == rec["rows"] == 3 * doc["n_headline_test_rows"]
+    assert (df["lo"] <= df["med"]).all() and (df["med"] <= df["hi"]).all()
+    d = df[np.isclose(df["alpha"], 0.1)]
+    cov = interval_metrics(d["y_capped"], d["lo"], d["hi"]).coverage
+    assert cov == pytest.approx(e["coverage"]["mean"], abs=1e-12)
+    dev = pd.read_parquet(
+        pooled_root / doc["per_seed"][0]["interval_files"]["mc_dropout"]["dev_oof"]["path"]
+    )
+    assert sorted(dev["unit"].unique()) == [2, 5, 10, 16, 18, 20]
