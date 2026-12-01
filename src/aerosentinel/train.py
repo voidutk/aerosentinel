@@ -62,6 +62,7 @@ def train(cfg: DictConfig) -> Path:
     pathlib.Path
         The run directory.
     """
+    git = git_info(get_paths().root)  # at start: describes the code that was imported
     seed = int(cfg.seed)
     seed_everything(seed, deterministic=bool(cfg.deterministic))
     dev = prepare_dev_from_cfg(cfg)
@@ -95,7 +96,7 @@ def train(cfg: DictConfig) -> Path:
         "n_params": model.n_params(),
         "train_seconds": train_seconds,
         "threads": os.environ.get("OMP_NUM_THREADS"),
-        "git": git_info(get_paths().root),
+        "git": git,
     }
     (rd / "train_meta.json").write_text(json.dumps(meta, indent=2))
     _log_mlflow(cfg, meta)
@@ -107,6 +108,11 @@ def train(cfg: DictConfig) -> Path:
 def main(cfg: DictConfig) -> None:
     """Hydra entrypoint (dispatches on ``data.family``)."""
     if str(cfg.data.family) == "ncmapss":
+        if str(cfg.get("protocol", "rotation")) == "lofco":
+            from aerosentinel.pipelines.lofco import train_lofco
+
+            train_lofco(cfg)
+            return
         from aerosentinel.pipelines.ncmapss import train_ncmapss
 
         rd = train_ncmapss(cfg)
@@ -115,7 +121,7 @@ def main(cfg: DictConfig) -> None:
             cfg,
             {
                 "config_hash": meta["config_hash"],
-                "val": meta["oof_per_cycle_capped"],
+                "val": meta["oof_per_cycle_ge6_capped"],
                 "n_params": meta["n_params"],
             },
         )

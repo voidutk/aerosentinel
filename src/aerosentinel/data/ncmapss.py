@@ -188,6 +188,69 @@ def convert_split(
     return manifest
 
 
+#: Auxiliary training targets stored next to a converted split. Never model inputs.
+LABEL_GROUPS: tuple[str, ...] = ("T",)
+
+
+def convert_theta(h5_path: Path, out_dir: Path, *, chunk_rows: int = 1_000_000) -> list[str]:
+    """Add theta (health parameters, HDF5 group ``T``) to a converted **dev** split.
+
+    Theta is an auxiliary multi-task *target* (SPEC §5.4), never an input. Only the dev split
+    gets it, so the official test units' health parameters are never written. Rows are
+    checked against the split's ``manifest.json`` (same units, same row counts) and the
+    variable names are recorded in the manifest under ``label_groups``.
+
+    Parameters
+    ----------
+    h5_path : pathlib.Path
+        Source ``.h5`` (the one the split was converted from).
+    out_dir : pathlib.Path
+        Converted dev split ``<root>/<DS>/dev``.
+    chunk_rows : int, default 1_000_000
+        Rows per HDF5 read.
+
+    Returns
+    -------
+    list of str
+        Theta variable names.
+    """
+    man_path = out_dir / "manifest.json"
+    manifest = json.loads(man_path.read_text())
+    if manifest["split"] != "dev":
+        raise ValueError("theta is converted for the dev split only")
+    with h5py.File(h5_path, "r") as f:
+        names = decode_names(f["T_var"][()])
+        n = int(f["A_dev"].shape[0])
+        if n != int(manifest["n_rows"]):
+            raise ValueError(f"{h5_path.name}: {n} dev rows, manifest has {manifest['n_rows']}")
+        ucol = np.empty(n, dtype=np.int64)
+        iu = manifest["var_names"]["A"].index("unit")
+        for a in range(0, n, chunk_rows):
+            blk = f["A_dev"][a : a + chunk_rows]
+            ucol[a : a + len(blk)] = blk[:, iu]
+        ranges = unit_row_ranges(ucol)
+        if sorted(str(u) for u in ranges) != sorted(manifest["units"]):
+            raise ValueError("theta units do not match the converted split")
+        ds = f["T_dev"]
+        for u, (s, e) in sorted(ranges.items()):
+            if e - s != int(manifest["units"][str(u)]["rows"]):
+                raise ValueError(f"unit {u}: row count differs from the manifest")
+            path = out_dir / f"unit_{u}" / "T.npy"
+            tmp = path.with_suffix(".tmp.npy")
+            mm = np.lib.format.open_memmap(
+                tmp, mode="w+", dtype=np.float32, shape=(e - s, len(names))
+            )
+            for a in range(s, e, chunk_rows):
+                b = min(a + chunk_rows, e)
+                mm[a - s : b - s] = ds[a:b].astype(np.float32)
+            mm.flush()
+            del mm
+            tmp.replace(path)
+    manifest.setdefault("label_groups", {})["T"] = names
+    man_path.write_text(json.dumps(manifest, indent=2) + "\n")
+    return names
+
+
 # --- loading -------------------------------------------------------------------------------
 
 
@@ -269,9 +332,27 @@ class UnitStore:
         )
 
     def manifest_hash(self) -> str:
-        """Short hash of the manifest (part of window-index cache keys)."""
-        blob = json.dumps(self.manifest, sort_keys=True).encode()
+        """Short hash of the input part of the manifest (part of window-index cache keys).
+
+        ``label_groups`` (auxiliary targets added later) is excluded: it does not change
+        which windows exist.
+        """
+        m = {k: v for k, v in self.manifest.items() if k != "label_groups"}
+        blob = json.dumps(m, sort_keys=True).encode()
         return hashlib.sha256(blob).hexdigest()[:16]
+
+    def theta_names(self) -> list[str]:
+        """Theta variable names, if :func:`convert_theta` ran on this split."""
+        return list(self.manifest.get("label_groups", {}).get("T", []))
+
+    def load_theta(self, unit: int) -> NDArray[np.float32]:
+        """Memory-map one unit's theta (auxiliary multi-task target; dev split only)."""
+        if not self.theta_names():
+            raise FileNotFoundError(
+                f"{self.dir}: no theta; run scripts/prepare_ncmapss.py --theta-only"
+            )
+        arr: NDArray[np.float32] = np.load(self.unit_dir(unit) / "T.npy", mmap_mode="r")
+        return arr
 
 
 def flight_descriptors_of_test_units(

@@ -57,6 +57,7 @@ def _cfg(setting: str, residuals: bool) -> DictConfig:
                 "model.early_stopping_rounds=5",
                 "model.params.n_estimators=30",
                 "seeds=[0,1]",
+                "+allow_dirty=true",
             ],
         )
 

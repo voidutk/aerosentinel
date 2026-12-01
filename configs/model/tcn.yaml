@@ -1,0 +1,21 @@
+# TCN: causal dilated residual blocks (SPEC §5.2). Budget shared by every net (SPEC §5.3).
+name: tcn
+arch:
+  hidden: 32
+  kernel: 3
+  dilations: [1, 2, 4, 8]   # receptive field 61 samples (T = 64)
+  dropout: 0.1
+multitask:                  # SPEC §5.4: hs + theta heads, targets only
+  enabled: false
+  lambda_hs: 1.0
+  lambda_theta: 1.0
+train:
+  lr: 3.0e-4
+  weight_decay: 1.0e-2
+  batch_size: 256
+  steps_per_epoch: 50       # an "epoch" = 50 batches drawn from the fold's train windows
+  max_epochs: 40
+  patience: 10              # on the val unit's per-cycle RMSE
+  warmup_frac: 0.05
+  grad_clip: 1.0
+  eval_batch_size: 2048

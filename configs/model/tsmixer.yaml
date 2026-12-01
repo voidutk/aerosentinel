@@ -1,0 +1,21 @@
+# TSMixer: time-mixing + feature-mixing MLP blocks (SPEC §5.2). Same budget as every net.
+name: tsmixer
+arch:
+  n_blocks: 4
+  ff: 64
+  out_dim: 64
+  dropout: 0.1
+multitask:
+  enabled: false
+  lambda_hs: 1.0
+  lambda_theta: 1.0
+train:
+  lr: 3.0e-4
+  weight_decay: 1.0e-2
+  batch_size: 256
+  steps_per_epoch: 50
+  max_epochs: 40
+  patience: 10
+  warmup_frac: 0.05
+  grad_clip: 1.0
+  eval_batch_size: 2048

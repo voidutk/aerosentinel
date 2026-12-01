@@ -11,6 +11,7 @@ subset: DS02
 cap: 48
 setting: full_flight        # full_flight | cruise_only
 residuals: true             # add (X_s - f_u(W)) / sigma_u channels; score from cycle 6
+min_cycle: null             # first trained/scored cycle; null -> 6 with residuals, else 1
 # T fixed by scripts/window_coverage.py before any model: largest T in {64, 128, 256} with
 # >= 95% of DS02 dev cycles having a cruise_only window at downsample 10.
 window: 64                  # model samples (64 x 10 s = 10.7 min)

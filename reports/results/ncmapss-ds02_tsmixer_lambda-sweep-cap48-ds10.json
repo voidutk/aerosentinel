@@ -1,0 +1,79 @@
+{
+  "experiment": "ncmapss-ds02_tsmixer_lambda-sweep-cap48-ds10",
+  "dataset": "ncmapss-ds02",
+  "model": "tsmixer",
+  "setting": "lambda-sweep-cap48-ds10",
+  "written_by": "scripts/run_ncmapss_grid.py --stage lambda",
+  "rule": "lambda_hs = lambda_theta = lambda; seed 0, multi-task, full flight; pick the lambda with the lowest mean per-cycle RMSE on the folds' validation (early-stopping) units. Calib-unit OOF and test units are not used.",
+  "candidates": [
+    {
+      "experiment": "ncmapss-ds02_tsmixer_multi-full-res-cap48-ds10-lam0p1",
+      "lambda": 0.1,
+      "val_unit_per_cycle_rmse_mean": 3.1177681252400453,
+      "val_unit_per_cycle_rmse_folds": [
+        4.381865681459792,
+        2.358928357944619,
+        4.024737482778663,
+        2.336259843307283,
+        2.4688534940500495,
+        3.1359638918998622
+      ],
+      "epochs_run": [
+        17,
+        12,
+        14,
+        13,
+        12,
+        19
+      ],
+      "train_git": {
+        "sha": "e3b631d3b22f8b4660375b94f39520f842e95e4b",
+        "dirty": false,
+        "paths": [
+          "src",
+          "configs",
+          "pyproject.toml",
+          "uv.lock"
+        ],
+        "allow_dirty": false
+      }
+    },
+    {
+      "experiment": "ncmapss-ds02_tsmixer_multi-full-res-cap48-ds10-lam1",
+      "lambda": 1.0,
+      "val_unit_per_cycle_rmse_mean": 3.5389447468926316,
+      "val_unit_per_cycle_rmse_folds": [
+        3.965362693199225,
+        2.564705666000503,
+        6.454431389545751,
+        2.1910771012131636,
+        3.339211168341969,
+        2.718880463055179
+      ],
+      "epochs_run": [
+        19,
+        24,
+        12,
+        40,
+        13,
+        14
+      ],
+      "train_git": {
+        "sha": "e3b631d3b22f8b4660375b94f39520f842e95e4b",
+        "dirty": false,
+        "paths": [
+          "src",
+          "configs",
+          "pyproject.toml",
+          "uv.lock"
+        ],
+        "allow_dirty": false
+      }
+    }
+  ],
+  "chosen_lambda": 0.1,
+  "train_commit": {
+    "sha": "e3b631d3b22f8b4660375b94f39520f842e95e4b",
+    "dirty": false
+  }
+}

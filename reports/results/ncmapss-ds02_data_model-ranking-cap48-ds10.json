@@ -1,0 +1,272 @@
+{
+  "experiment": "ncmapss-ds02_data_model-ranking-cap48-ds10",
+  "dataset": "ncmapss-ds02",
+  "model": "data",
+  "setting": "model-ranking-cap48-ds10",
+  "written_by": "scripts/rank_models.py",
+  "metric": "out-of-fold per-cycle RMSE on the calib unit of each of the 6 rotation folds, cycles >= 6, truth capped at 48; mean over seeds 0, 1, 2",
+  "test_units_read": false,
+  "rule": "rank all 14 grid configs; Kaggle full-resolution picks = best config of each of the two best-ranked neural families; LightGBM stays at ds10",
+  "ranking": [
+    {
+      "experiment": "ncmapss-ds02_lgbm_single-full-res-cap48-ds10",
+      "family": "lgbm",
+      "task": "single",
+      "setting": "full",
+      "oof_rmse_ge6_mean": 3.4640672553970835,
+      "oof_rmse_ge6_std": 0.0462829197873118,
+      "oof_rmse_ge6_per_seed": [
+        3.4876084922825177,
+        3.4107458693505466,
+        3.493847404558186
+      ],
+      "train_shas": [
+        "27fcf6944d747ad460f8ddeb55c49fe2716d0d14"
+      ],
+      "rank": 1
+    },
+    {
+      "experiment": "ncmapss-ds02_tcn_multi-full-res-cap48-ds10",
+      "family": "tcn",
+      "task": "multi",
+      "setting": "full",
+      "oof_rmse_ge6_mean": 3.5132103554517524,
+      "oof_rmse_ge6_std": 0.11007497440254775,
+      "oof_rmse_ge6_per_seed": [
+        3.56389012705507,
+        3.5888168442873147,
+        3.3869240950128723
+      ],
+      "train_shas": [
+        "27fcf6944d747ad460f8ddeb55c49fe2716d0d14"
+      ],
+      "rank": 2
+    },
+    {
+      "experiment": "ncmapss-ds02_tcn_single-full-res-cap48-ds10",
+      "family": "tcn",
+      "task": "single",
+      "setting": "full",
+      "oof_rmse_ge6_mean": 3.608935464678146,
+      "oof_rmse_ge6_std": 0.09438423289530136,
+      "oof_rmse_ge6_per_seed": [
+        3.511380857478026,
+        3.699792542276615,
+        3.6156329942797973
+      ],
+      "train_shas": [
+        "27fcf6944d747ad460f8ddeb55c49fe2716d0d14",
+        "faab5e73f609967c04861ceba50617bb2efc0b42"
+      ],
+      "rank": 3
+    },
+    {
+      "experiment": "ncmapss-ds02_lgbm_single-cruise-res-cap48-ds10",
+      "family": "lgbm",
+      "task": "single",
+      "setting": "cruise",
+      "oof_rmse_ge6_mean": 3.7125632592937277,
+      "oof_rmse_ge6_std": 0.032327942058323386,
+      "oof_rmse_ge6_per_seed": [
+        3.675415722893712,
+        3.7279524957725174,
+        3.734321559214954
+      ],
+      "train_shas": [
+        "27fcf6944d747ad460f8ddeb55c49fe2716d0d14"
+      ],
+      "rank": 4
+    },
+    {
+      "experiment": "ncmapss-ds02_tsmixer_single-full-res-cap48-ds10",
+      "family": "tsmixer",
+      "task": "single",
+      "setting": "full",
+      "oof_rmse_ge6_mean": 3.8467933664442175,
+      "oof_rmse_ge6_std": 0.3202247730430757,
+      "oof_rmse_ge6_per_seed": [
+        4.214069922398203,
+        3.70023411023727,
+        3.62607606669718
+      ],
+      "train_shas": [
+        "faab5e73f609967c04861ceba50617bb2efc0b42"
+      ],
+      "rank": 5
+    },
+    {
+      "experiment": "ncmapss-ds02_tsmixer_multi-full-res-cap48-ds10",
+      "family": "tsmixer",
+      "task": "multi",
+      "setting": "full",
+      "oof_rmse_ge6_mean": 3.9517389300090855,
+      "oof_rmse_ge6_std": 0.3236981561820446,
+      "oof_rmse_ge6_per_seed": [
+        4.213277445828465,
+        4.052224293400036,
+        3.589715050798756
+      ],
+      "train_shas": [
+        "faab5e73f609967c04861ceba50617bb2efc0b42"
+      ],
+      "rank": 6
+    },
+    {
+      "experiment": "ncmapss-ds02_transformer_single-full-res-cap48-ds10",
+      "family": "transformer",
+      "task": "single",
+      "setting": "full",
+      "oof_rmse_ge6_mean": 3.9541281033086073,
+      "oof_rmse_ge6_std": 0.16114643403191423,
+      "oof_rmse_ge6_per_seed": [
+        3.995289250260575,
+        3.7763931688132706,
+        4.090701890851975
+      ],
+      "train_shas": [
+        "faab5e73f609967c04861ceba50617bb2efc0b42"
+      ],
+      "rank": 7
+    },
+    {
+      "experiment": "ncmapss-ds02_transformer_multi-full-res-cap48-ds10",
+      "family": "transformer",
+      "task": "multi",
+      "setting": "full",
+      "oof_rmse_ge6_mean": 4.061735121805391,
+      "oof_rmse_ge6_std": 0.1393601361443523,
+      "oof_rmse_ge6_per_seed": [
+        3.9828318424804885,
+        3.979729147750114,
+        4.22264437518557
+      ],
+      "train_shas": [
+        "faab5e73f609967c04861ceba50617bb2efc0b42"
+      ],
+      "rank": 8
+    },
+    {
+      "experiment": "ncmapss-ds02_transformer_single-cruise-res-cap48-ds10",
+      "family": "transformer",
+      "task": "single",
+      "setting": "cruise",
+      "oof_rmse_ge6_mean": 4.130517330985619,
+      "oof_rmse_ge6_std": 0.08097567517889735,
+      "oof_rmse_ge6_per_seed": [
+        4.0607349432659845,
+        4.219305405495324,
+        4.111511644195548
+      ],
+      "train_shas": [
+        "faab5e73f609967c04861ceba50617bb2efc0b42"
+      ],
+      "rank": 9
+    },
+    {
+      "experiment": "ncmapss-ds02_tcn_multi-cruise-res-cap48-ds10",
+      "family": "tcn",
+      "task": "multi",
+      "setting": "cruise",
+      "oof_rmse_ge6_mean": 4.928168454829073,
+      "oof_rmse_ge6_std": 0.27969686540872857,
+      "oof_rmse_ge6_per_seed": [
+        4.624838749798979,
+        4.983793450751999,
+        5.1758731639362425
+      ],
+      "train_shas": [
+        "27fcf6944d747ad460f8ddeb55c49fe2716d0d14"
+      ],
+      "rank": 10
+    },
+    {
+      "experiment": "ncmapss-ds02_transformer_multi-cruise-res-cap48-ds10",
+      "family": "transformer",
+      "task": "multi",
+      "setting": "cruise",
+      "oof_rmse_ge6_mean": 4.94283830828934,
+      "oof_rmse_ge6_std": 0.3034320035584239,
+      "oof_rmse_ge6_per_seed": [
+        4.855998444905398,
+        5.280222709567472,
+        4.692293770395149
+      ],
+      "train_shas": [
+        "faab5e73f609967c04861ceba50617bb2efc0b42"
+      ],
+      "rank": 11
+    },
+    {
+      "experiment": "ncmapss-ds02_tcn_single-cruise-res-cap48-ds10",
+      "family": "tcn",
+      "task": "single",
+      "setting": "cruise",
+      "oof_rmse_ge6_mean": 5.0560834157659995,
+      "oof_rmse_ge6_std": 0.46260170555615177,
+      "oof_rmse_ge6_per_seed": [
+        4.596827483419361,
+        5.521959830477664,
+        5.049462933400972
+      ],
+      "train_shas": [
+        "27fcf6944d747ad460f8ddeb55c49fe2716d0d14"
+      ],
+      "rank": 12
+    },
+    {
+      "experiment": "ncmapss-ds02_tsmixer_single-cruise-res-cap48-ds10",
+      "family": "tsmixer",
+      "task": "single",
+      "setting": "cruise",
+      "oof_rmse_ge6_mean": 5.328192151795413,
+      "oof_rmse_ge6_std": 0.7475851845106147,
+      "oof_rmse_ge6_per_seed": [
+        5.775228698776294,
+        5.744206795633963,
+        4.465140960975984
+      ],
+      "train_shas": [
+        "faab5e73f609967c04861ceba50617bb2efc0b42"
+      ],
+      "rank": 13
+    },
+    {
+      "experiment": "ncmapss-ds02_tsmixer_multi-cruise-res-cap48-ds10",
+      "family": "tsmixer",
+      "task": "multi",
+      "setting": "cruise",
+      "oof_rmse_ge6_mean": 5.654014279815122,
+      "oof_rmse_ge6_std": 0.6831475323138363,
+      "oof_rmse_ge6_per_seed": [
+        6.279429788401894,
+        5.7576382828029296,
+        4.924974768240544
+      ],
+      "train_shas": [
+        "faab5e73f609967c04861ceba50617bb2efc0b42"
+      ],
+      "rank": 14
+    }
+  ],
+  "families_by_rank": [
+    "lgbm",
+    "tcn",
+    "tsmixer",
+    "transformer"
+  ],
+  "lgbm_in_overall_top2": true,
+  "kaggle_picks": [
+    "ncmapss-ds02_tcn_multi-full-res-cap48-ds10",
+    "ncmapss-ds02_tsmixer_single-full-res-cap48-ds10"
+  ],
+  "git": {
+    "sha": "faab5e73f609967c04861ceba50617bb2efc0b42",
+    "dirty": false,
+    "paths": [
+      "src",
+      "configs",
+      "pyproject.toml",
+      "uv.lock"
+    ]
+  }
+}
