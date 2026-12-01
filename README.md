@@ -431,6 +431,62 @@ Figures are drawn by `scripts/make_phase3_figures.py`. It also writes the post-h
   - These are the two cap-48 picks rerun at cap 34. Nothing was selected at cap 34, and 3 test units can't settle a 0.15–0.3 difference.
 - **Not comparable with papers:** downsample 10 for the grid (only the two picks were rerun at downsample 1, with T = 256 rather than native-length windows), our own unit-rotation protocol, 3 seeds, 3 test units. No claim beyond these baselines is made.
 
+### Phase 4: prediction intervals and sensor attributions
+
+Calibrated 90 % RUL intervals (SPEC §6) and sensor attributions (SPEC §8). The headline is the coverage gap between naive window-level calibration and unit-level calibration on held-out engines, measured only where there are enough engines to calibrate on: C-MAPSS FD002 and FD004, and pooled N-CMAPSS DS01–DS07. DS02 gets window-level intervals only, as an illustration.
+
+**Phase 4 pre-registered hypotheses.** These were written and committed before any Phase 4 model was trained and before any Phase 4 test evaluation (see the commit that adds this paragraph). `scripts/run_conformal.py --stage evaluate` refuses to run unless this paragraph is committed. Each hypothesis is checked in the Findings, whatever the result.
+- **H13.** Unit-level CQR (`cqr_unit`) reaches the target on held-out engines: mean marginal per-cycle coverage of the capped truth is ≥ 88 % (target 90 %, 2-point tolerance) on FD002, FD004 and pooled N-CMAPSS. Its lower-tail violation rate P(y < lower) is at most α_lo + 2 points.
+- **H14.** Window-level calibration (`cqr_split`) covers less than `cqr_unit` on new engines, because windows from one engine are correlated (SPEC §6).
+  - On C-MAPSS a window is a cycle, so the only difference is pooling every cycle of each calibration unit versus one random cycle per unit. I expect a small gap there.
+  - Counter-hypothesis for N-CMAPSS: a window's prediction is noisier than a cycle's median prediction, so window-level scores are larger and `cqr_split` may *over*-cover per cycle. The diagnostic `cqr_cycle` (every calibration cycle, at cycle level) separates the two effects: window vs cycle granularity, and all cycles vs one per unit.
+  - The gap is reported with its sign either way.
+- **H15.** Both uncalibrated baselines under-cover (< 90 %): the raw quantile-regression interval (`qr_uncal`) and the fold-ensemble interval (`ens_uncal`). The ensemble under-covers grossly (< 70 %): its spread reflects only data resampling between fold models, not noise in the target.
+- **H16.** Marginal calibration does not give conditional coverage: under `cqr_unit`, at least one true-RUL bucket (0–10, 10–30, 30+) is below 85 % on at least one of the three settings.
+- **H17.** On DS02, MC dropout (the Phase 3 TCN's dropout of 0.1) and the TCN fold × seed deep ensemble under-cover on test units 11, 14 and 15. This is illustrative only: 3 engines.
+- **H18.** DS02 attributions concentrate on the turbine-section residuals (T48, T50, P50; DS02's failure modes are HPT efficiency and LPT efficiency and flow). Operationally:
+  - for every test unit, the top residual sensor is T48, T50 or P50;
+  - the turbine group's share of residual attribution exceeds its channel share (3 of 14);
+  - both hold for LightGBM TreeSHAP and for TCN integrated gradients.
+  - Phase 2 H1 found drift in T48 and T50 but not in P50, so I expect T48/T50 rather than P50 to lead.
+- **H19** (only if the optional TCN quantile head is trained within the CPU budget). On DS02, the TCN's window-level CQR intervals are narrower than LightGBM's at similar coverage.
+
+**Method, fixed before training:**
+- **Base model:** quantile LightGBM everywhere. It ranked first on out-of-fold validation in Phase 3 and is cheap enough for 5-fold cross-fitting.
+  - Three boosters per fold, at quantile levels α_lo, 0.5 and 1 − α_hi.
+  - Same features and hyperparameters as the point models: C-MAPSS lr 0.02 with at most 5 000 rounds; N-CMAPSS lr 0.05 with at most 20 000 rounds; early stopping (patience 200) on the quantile loss of validation units.
+  - Predicted quantiles are sorted, so they never cross.
+  - Seeds 0, 1 and 2.
+- **α split** (SPEC §6), decided in code from the number of calibration *units* n_cal, and written into every results JSON:
+  - (α_lo, α_hi) = (0.02, 0.08) if n_cal ≥ 60, else (0.05, 0.05);
+  - FD002 (260 units) and FD004 (249) → (0.02, 0.08);
+  - pooled N-CMAPSS (45 dev units) and DS02 (6) → (0.05, 0.05).
+  - Phase 5 also needs total α ∈ {0.05, 0.20}. The same rule generalizes: (0.2α, 0.8α) if n_cal ≥ 60 and both tails give finite bounds, else (α/2, α/2).
+- **Cross-fitting:**
+  - FD002, FD004 and pooled N-CMAPSS use K = 5 folds over units. On pooled data the folds are stratified by subset. The C-MAPSS preprocessing (regime KMeans, scaling, sensor selection) is refit on each fold's training units.
+  - Each fold early-stops on 20 % of its own training units (fixed split seed). Its held-out units get out-of-fold predictions.
+  - DS02 keeps the Phase 3 rotation: 6 folds of 4 train / 1 early-stopping / 1 calibration unit.
+- **Test intervals** follow CV+ (Barber et al. 2021) adapted to CQR, with each tail calibrated separately. Each calibration score is paired with the prediction of the fold model that never saw that unit.
+  - lower = ⌊α_lo (n+1)⌋-th smallest of q̂_lo^(−k(i))(x) − s_lo,i, with s_lo = q̂_lo − y;
+  - upper = ⌈(1 − α_hi)(n+1)⌉-th smallest of q̂_hi^(−k(i))(x) + s_hi,i, with s_hi = y − q̂_hi;
+  - the worst-case guarantee is 1 − 2α, so empirical coverage is what gets reported.
+- **Methods compared:**
+  - `cqr_unit`: one random cycle per calibration unit, R = 20 draws.
+  - `cqr_split`: every calibration window's score.
+  - `cqr_cycle`: every calibration cycle's score (N-CMAPSS only).
+  - `qr_uncal`: the fold-mean raw quantiles.
+  - `ens_uncal`: mean ± z·std over the fold models' median predictions — 5 members, or 6 on DS02.
+  - On DS02 only, MC dropout on the Phase 3 TCN (multi-task, full flight), and its 18-member fold × seed ensemble. MC dropout uses 50 passes per window, with each fold model's empirical quantiles averaged over fold models. No new nets are trained for these baselines. Training them on FD002, FD004 and pooled data does not fit the CPU budget, so those cells read "not run".
+- **Scoring:**
+  - N-CMAPSS: per-cycle quantiles are the median of the cycle's window quantiles, on cycles ≥ 6. The pooled run uses the hs-derived caps per subset (57, 48, 36, 54, 40, 42, 44 for DS01–DS07).
+  - C-MAPSS: headline coverage is on each test unit's last cycle.
+  - All: coverage of the capped truth (primary) and uncapped truth; lower-tail and upper-tail violation; mean width; coverage by true-RUL bucket (0–10, 10–30, 30+); a 95 % unit-cluster bootstrap interval on coverage. Results are given as mean ± std over draws and over seeds.
+- **Attributions** (DS02, test units 11, 14, 15 and dev units out of fold):
+  - TreeSHAP (LightGBM's `pred_contrib`) on the Phase 3 rank-1 LightGBM.
+  - Integrated gradients (captum) on the Phase 3 TCN multi-task RUL head. The baseline is the same window with the residual channels set to 0 (the engine's healthy baseline), so only residual channels receive attribution.
+  - Sensors map to components after Arias Chao et al. (2021).
+- **DS02 caveat**, carried verbatim on every DS02 interval table and figure: *"Window-level calibration on at most 6 engines. Windows from one engine are not exchangeable, so no coverage guarantee holds — illustrative only."*
+
 ## Protocol (C-MAPSS)
 
 - **Data:** NASA C-MAPSS (Saxena & Goebel 2008), downloaded from the primary NASA S3 URL by `scripts/download_data.py cmapss`. SHA256 checksums are in `configs/data_checksums.txt`.
