@@ -1,0 +1,28 @@
+# @package _global_
+# Phase 4 (SPEC §6): DS02 window-level CQR only (6 dev units; illustrative). Quantile LightGBM
+# on the Phase 3 rotation (4 train / 1 early-stopping / 1 calib), Phase 3 rank-1 setting:
+# full flight, W + X_s + residuals, cap 48, T = 64 at downsample 10.
+defaults:
+  - override /data: ncmapss_ds02
+  - override /model: lgbm
+
+name: ncmapss-ds02_lgbm_cqr-single-full-res-cap48-ds10-a10
+protocol: conformal
+data:
+  setting: full_flight
+  residuals: true
+model:
+  params:
+    learning_rate: 0.05
+    n_estimators: 20000
+conformal:
+  alpha: 0.10
+  alpha_grid: [0.05, 0.10, 0.20]
+  min_units_asymmetric: 60
+  k_folds: null                    # null -> Phase 3 rotation folds
+  inner_val_frac: 0.2
+  n_draws: 20
+  draw_seed: 0
+  n_boot: 2000
+mlflow:
+  experiment: aerosentinel-ncmapss

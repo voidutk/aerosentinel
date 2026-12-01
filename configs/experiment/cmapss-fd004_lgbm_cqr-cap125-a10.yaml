@@ -1,0 +1,18 @@
+# @package _global_
+# Phase 4 (SPEC §6): quantile LightGBM, 5-fold unit cross-fitting, CV+ CQR at alpha 0.10.
+# Hyperparameters = the Phase 1 point LightGBM (configs/model/lgbm.yaml), fixed up front.
+defaults:
+  - override /data: cmapss_fd004
+  - override /model: lgbm
+
+name: cmapss-fd004_lgbm_cqr-cap125-a10
+protocol: conformal
+conformal:
+  alpha: 0.10
+  alpha_grid: [0.05, 0.10, 0.20]   # saved intervals for Phase 5's alpha sweep
+  min_units_asymmetric: 60         # SPEC §6 alpha rule on calibration units
+  k_folds: 5
+  inner_val_frac: 0.2              # early-stopping units inside each fold's training units
+  n_draws: 20                      # cqr_unit: random cycle per calibration unit, R draws
+  draw_seed: 0
+  n_boot: 2000                     # unit-cluster bootstrap on test coverage
