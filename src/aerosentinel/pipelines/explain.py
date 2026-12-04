@@ -263,6 +263,9 @@ def run_ds02_attributions(
             "setting": stem.split("_", 2)[2],
             "written_by": "scripts/run_conformal.py --stage explain (pipelines.explain)",
             "source_experiment": src,
+            "source_train_shas": sorted(
+                {str(_source(src, s)[1].get("git", {}).get("sha") or "") for s in seeds}
+            ),
             "method": method,
             **extra,
             **common,

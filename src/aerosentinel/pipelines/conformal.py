@@ -363,10 +363,21 @@ def lgbm_params(cfg: DictConfig) -> dict[str, Any]:
 def fit_quantile_boosters(
     tr: Table, va: Table, levels: Sequence[float], params: dict[str, Any], seed: int, esr: int
 ) -> list[lgb.Booster]:
-    """Three boosters (one per quantile level), early-stopped on the validation quantile loss."""
+    """Three boosters (one per quantile level), early-stopped on the validation quantile loss.
+
+    ``boost_from_average`` is off: with a point mass of the capped target at the cap, starting
+    from the marginal upper quantile (= the cap) gives every row the same pinball gradient, no
+    split has gain and the upper booster stops after a few rounds at a constant cap.
+    """
     out = []
     for q in levels:
-        p = {**params, "objective": "quantile", "alpha": float(q), "metric": "quantile"}
+        p = {
+            **params,
+            "objective": "quantile",
+            "alpha": float(q),
+            "metric": "quantile",
+            "boost_from_average": False,
+        }
         out.append(
             train_booster(
                 tr.x,
@@ -1337,6 +1348,8 @@ def evaluate_mc_dropout(cfg: DictConfig) -> dict[str, Any]:
             "uncalibrated": "no conformal step; intervals are reported as produced",
         },
         "alpha": alpha0,
+        "alpha_lo": alpha_split(n_cal_units, alpha0)[0],
+        "alpha_hi": alpha_split(n_cal_units, alpha0)[1],
         "alpha_grid": grid,
         "n_cal_units": n_cal_units,
         "mc_passes": passes,
