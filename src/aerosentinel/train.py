@@ -106,7 +106,16 @@ def train(cfg: DictConfig) -> Path:
 
 @hydra.main(version_base="1.3", config_path=str(CONFIG_DIR), config_name="config")
 def main(cfg: DictConfig) -> None:
-    """Hydra entrypoint (dispatches on ``data.family``)."""
+    """Hydra entrypoint (dispatches on ``protocol``, then ``data.family``)."""
+    protocol = str(cfg.get("protocol", "rotation"))
+    if protocol == "mc_dropout":
+        print(f"[train] {cfg.name}: evaluation-only experiment (reuses {cfg.source_experiment})")
+        return
+    if protocol == "conformal":
+        from aerosentinel.pipelines.conformal import train_conformal
+
+        train_conformal(cfg)
+        return
     if str(cfg.data.family) == "ncmapss":
         if str(cfg.get("protocol", "rotation")) == "lofco":
             from aerosentinel.pipelines.lofco import train_lofco

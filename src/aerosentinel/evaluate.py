@@ -180,6 +180,15 @@ def evaluate(cfg: DictConfig) -> dict[str, Any]:
 @hydra.main(version_base="1.3", config_path=str(CONFIG_DIR), config_name="config")
 def main(cfg: DictConfig) -> None:
     """Hydra entrypoint; exits with code 3 if the leakage alarm fires (C-MAPSS)."""
+    protocol = str(cfg.get("protocol", "rotation"))
+    if protocol in ("conformal", "mc_dropout"):
+        from aerosentinel.pipelines.conformal import evaluate_conformal, evaluate_mc_dropout
+
+        if protocol == "conformal":
+            evaluate_conformal(cfg)
+        else:
+            evaluate_mc_dropout(cfg)
+        return
     if str(cfg.data.family) == "ncmapss":
         if str(cfg.get("protocol", "rotation")) == "lofco":
             from aerosentinel.pipelines.lofco import evaluate_lofco

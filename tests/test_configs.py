@@ -34,7 +34,26 @@ def test_experiment_name_equals_stem_and_matches_config(stem: str) -> None:
     dataset, model, setting = m.groups()
     assert cfg.data.dataset == dataset
     assert cfg.model.name == model and model in (*MODEL_NAMES, *NET_NAMES)
-    assert f"cap{cfg.data.cap}" in setting.split("-")
+    protocol = cfg.get("protocol", "rotation")
+    if protocol in ("conformal", "mc_dropout"):  # Phase 4: <method>-...-a<100 alpha>
+        parts = setting.split("-")
+        assert parts[0] == ("cqr" if protocol == "conformal" else "mcdropout")
+        assert parts[-1] == f"a{round(100 * float(cfg.conformal.alpha)):02d}"
+        assert cfg.conformal.alpha == 0.10  # SPEC §6 headline
+        assert list(cfg.seeds) == [0, 1, 2]
+        if dataset.startswith("cmapss-"):
+            assert parts[1:-1] == [f"cap{cfg.data.cap}"] and cfg.conformal.k_folds == 5
+            return
+        assert ("caphs" if cfg.data.get("caps") else f"cap{cfg.data.cap}") in parts
+        setting = "-".join(p for p in parts[1:-1] if p != "caphs")
+        if cfg.data.get("caps"):
+            assert sorted(cfg.data.caps) == list(cfg.data.subsets)
+            assert dataset == "ncmapss-pooled" and cfg.conformal.k_folds == 5
+        else:
+            assert dataset == "ncmapss-ds02"
+        cfg.protocol = "rotation"  # the data checks below are the same as Phase 3's
+    else:
+        assert f"cap{cfg.data.cap}" in setting.split("-")
     lam = [p for p in setting.split("-") if p.startswith("lam")]
     # lambda-sweep runs are seed 0 only (validation, never evaluated); everything else 3 seeds
     assert list(cfg.seeds) == ([0] if lam else [0, 1, 2])

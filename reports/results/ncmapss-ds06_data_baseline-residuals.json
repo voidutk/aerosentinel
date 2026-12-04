@@ -1,0 +1,209 @@
+{
+  "experiment": "ncmapss-ds06_data_baseline-residuals",
+  "dataset": "ncmapss-ds06",
+  "model": "data",
+  "setting": "baseline-residuals",
+  "written_by": "scripts/prepare_ncmapss.py",
+  "source": "N-CMAPSS_DS06.h5",
+  "baseline_config": {
+    "n_cycles": 5,
+    "hidden": 64,
+    "max_rows": 20000,
+    "steps": 2000,
+    "lr": 0.003,
+    "weight_decay": 1e-05,
+    "seed": 0
+  },
+  "mask_params": {
+    "min_len": 512,
+    "std_max": 50.0,
+    "med_win": 31,
+    "stab_win": 61,
+    "high_frac": 0.5,
+    "min_span_ft": 500.0
+  },
+  "git": {
+    "sha": "b9ef3679ab44d12cab1173ec8cb3b36998fdfdd1",
+    "dirty": true,
+    "paths": [
+      "src",
+      "configs",
+      "pyproject.toml",
+      "uv.lock"
+    ]
+  },
+  "definition": {
+    "residual": "(X_s - f_u(W)) / sigma_u, f_u = per-engine MLP fit on the engine's own first 5 cycles (no hs, no labels, no other engine)",
+    "w_extrapolation_share": "share of rows after cycle 5 with any W descriptor outside the per-dimension [min, max] seen in cycles 1-5"
+  },
+  "splits": {
+    "dev": {
+      "units": {
+        "1": {
+          "baseline_cycles": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "n_fit_rows": 20000,
+          "fit_mse_std_units": 8.971708302851766e-05,
+          "w_extrapolation_share": 0.06381052451708544,
+          "mean_abs_residual_baseline_cycles": 0.005960995797067881,
+          "mean_abs_residual_later_cycles": 0.021835574880242348,
+          "n_flights": 78,
+          "n_flights_with_cruise_run": 73
+        },
+        "2": {
+          "baseline_cycles": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "n_fit_rows": 20000,
+          "fit_mse_std_units": 0.00011519018153194338,
+          "w_extrapolation_share": 0.04520509444847122,
+          "mean_abs_residual_baseline_cycles": 0.006643510889261961,
+          "mean_abs_residual_later_cycles": 0.024705059826374054,
+          "n_flights": 78,
+          "n_flights_with_cruise_run": 76
+        },
+        "3": {
+          "baseline_cycles": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "n_fit_rows": 20000,
+          "fit_mse_std_units": 8.630757656646892e-05,
+          "w_extrapolation_share": 0.029678049371314373,
+          "mean_abs_residual_baseline_cycles": 0.005795791745185852,
+          "mean_abs_residual_later_cycles": 0.02048315480351448,
+          "n_flights": 65,
+          "n_flights_with_cruise_run": 60
+        },
+        "4": {
+          "baseline_cycles": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "n_fit_rows": 20000,
+          "fit_mse_std_units": 0.00010076651233248413,
+          "w_extrapolation_share": 0.17549044710907238,
+          "mean_abs_residual_baseline_cycles": 0.005836471915245056,
+          "mean_abs_residual_later_cycles": 0.016991641372442245,
+          "n_flights": 87,
+          "n_flights_with_cruise_run": 79
+        },
+        "5": {
+          "baseline_cycles": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "n_fit_rows": 20000,
+          "fit_mse_std_units": 0.0001042791482177563,
+          "w_extrapolation_share": 0.11308245930941865,
+          "mean_abs_residual_baseline_cycles": 0.0060232896357774734,
+          "mean_abs_residual_later_cycles": 0.021442659199237823,
+          "n_flights": 99,
+          "n_flights_with_cruise_run": 85
+        },
+        "6": {
+          "baseline_cycles": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "n_fit_rows": 20000,
+          "fit_mse_std_units": 0.00011078164243372157,
+          "w_extrapolation_share": 0.05079054955363529,
+          "mean_abs_residual_baseline_cycles": 0.0064110541716217995,
+          "mean_abs_residual_later_cycles": 0.030212778598070145,
+          "n_flights": 68,
+          "n_flights_with_cruise_run": 64
+        }
+      }
+    },
+    "test": {
+      "units": {
+        "7": {
+          "baseline_cycles": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "n_fit_rows": 20000,
+          "fit_mse_std_units": 9.242304076906294e-05,
+          "w_extrapolation_share": 0.07769673206165512,
+          "mean_abs_residual_baseline_cycles": 0.005667840130627155,
+          "mean_abs_residual_later_cycles": 0.02268614061176777,
+          "n_flights": 80,
+          "n_flights_with_cruise_run": 73
+        },
+        "8": {
+          "baseline_cycles": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "n_fit_rows": 20000,
+          "fit_mse_std_units": 8.34053207654506e-05,
+          "w_extrapolation_share": 0.16846434200157603,
+          "mean_abs_residual_baseline_cycles": 0.0053625935688614845,
+          "mean_abs_residual_later_cycles": 0.02157692052423954,
+          "n_flights": 91,
+          "n_flights_with_cruise_run": 74
+        },
+        "9": {
+          "baseline_cycles": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "n_fit_rows": 20000,
+          "fit_mse_std_units": 0.00011309971159789711,
+          "w_extrapolation_share": 0.018389598226251518,
+          "mean_abs_residual_baseline_cycles": 0.006471346598118544,
+          "mean_abs_residual_later_cycles": 0.022721976041793823,
+          "n_flights": 69,
+          "n_flights_with_cruise_run": 68
+        },
+        "10": {
+          "baseline_cycles": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "n_fit_rows": 20000,
+          "fit_mse_std_units": 8.299123146571219e-05,
+          "w_extrapolation_share": 0.07768607861104967,
+          "mean_abs_residual_baseline_cycles": 0.005108479876071215,
+          "mean_abs_residual_later_cycles": 0.019723666831851006,
+          "n_flights": 82,
+          "n_flights_with_cruise_run": 70
+        }
+      }
+    }
+  }
+}

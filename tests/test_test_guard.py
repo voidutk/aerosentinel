@@ -69,6 +69,14 @@ EVALUATE = "src/aerosentinel/evaluate.py"
 TEST_OPENERS = {
     EVALUATE: "C-MAPSS final evaluation",
     "src/aerosentinel/pipelines/ncmapss.py": "N-CMAPSS final evaluation (evaluate_ncmapss)",
+    "src/aerosentinel/pipelines/explain.py": (
+        "Phase 4 DS02 attributions of the Phase 3 models (run_ds02_attributions); runs only "
+        "after the committed pre-registration check"
+    ),
+    "src/aerosentinel/pipelines/conformal.py": (
+        "Phase 4 interval evaluation (evaluate_conformal, evaluate_mc_dropout); runs only after "
+        "the committed pre-registration check"
+    ),
     "src/aerosentinel/data/ncmapss.py": "W-only accessor for the EDA altitude figure",
     "scripts/prepare_ncmapss.py": (
         "label-free per-unit derivations: cruise runs (W) and healthy-baseline residuals "
@@ -78,6 +86,9 @@ TEST_OPENERS = {
 #: Functions that open test data, and the only files allowed to call them.
 GUARDED_CALLS = {
     "evaluate_ncmapss": {EVALUATE},
+    "evaluate_conformal": {EVALUATE},
+    "evaluate_mc_dropout": {EVALUATE},
+    "run_ds02_attributions": {"scripts/run_conformal.py"},
     "flight_descriptors_of_test_units": {"scripts/make_eda_figures.py"},
 }
 

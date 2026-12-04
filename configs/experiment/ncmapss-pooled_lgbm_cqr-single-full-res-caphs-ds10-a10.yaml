@@ -1,0 +1,25 @@
+# @package _global_
+# Phase 4 (SPEC §6): quantile LightGBM on pooled DS01-DS07 dev units (dataset-wise caps),
+# 5-fold unit cross-fitting stratified by subset, CV+ CQR at alpha 0.10.
+# LightGBM params = the Phase 3 N-CMAPSS point model, fixed up front.
+defaults:
+  - override /data: ncmapss_pooled
+  - override /model: lgbm
+
+name: ncmapss-pooled_lgbm_cqr-single-full-res-caphs-ds10-a10
+protocol: conformal
+model:
+  params:
+    learning_rate: 0.05
+    n_estimators: 20000
+conformal:
+  alpha: 0.10
+  alpha_grid: [0.05, 0.10, 0.20]
+  min_units_asymmetric: 60
+  k_folds: 5
+  inner_val_frac: 0.2
+  n_draws: 20
+  draw_seed: 0
+  n_boot: 2000
+mlflow:
+  experiment: aerosentinel-ncmapss

@@ -123,7 +123,8 @@ def test_committed_readme_matches_committed_results() -> None:
 
     paths = get_paths()
     readme = (paths.root / "README.md").read_text()
-    assert mt.render_readme(readme, mt.load_results(paths.results)) == readme, (
+    results, old = mt.load_results(paths.results), mt.load_superseded(paths.results)
+    assert mt.render_readme(readme, results, old) == readme, (
         "README tables are stale: run `uv run python scripts/make_tables.py`"
     )
 

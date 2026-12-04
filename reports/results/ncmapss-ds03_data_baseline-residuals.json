@@ -23,7 +23,7 @@
     "min_span_ft": 500.0
   },
   "git": {
-    "sha": "e3b631d3b22f8b4660375b94f39520f842e95e4b",
+    "sha": "9120e696ebabed228649a2a1ba277f0c3834d6f6",
     "dirty": false,
     "paths": [
       "src",
@@ -182,6 +182,106 @@
           "mean_abs_residual_later_cycles": 0.019401678815484047,
           "n_flights": 84,
           "n_flights_with_cruise_run": 71
+        }
+      }
+    },
+    "test": {
+      "units": {
+        "10": {
+          "baseline_cycles": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "n_fit_rows": 20000,
+          "fit_mse_std_units": 0.0001262987934751436,
+          "w_extrapolation_share": 0.06894144910793183,
+          "mean_abs_residual_baseline_cycles": 0.00648370198905468,
+          "mean_abs_residual_later_cycles": 0.026195231825113297,
+          "n_flights": 66,
+          "n_flights_with_cruise_run": 63
+        },
+        "11": {
+          "baseline_cycles": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "n_fit_rows": 20000,
+          "fit_mse_std_units": 0.00016593812324572355,
+          "w_extrapolation_share": 0.018483460614381327,
+          "mean_abs_residual_baseline_cycles": 0.00673714280128479,
+          "mean_abs_residual_later_cycles": 0.0251589547842741,
+          "n_flights": 59,
+          "n_flights_with_cruise_run": 58
+        },
+        "12": {
+          "baseline_cycles": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "n_fit_rows": 20000,
+          "fit_mse_std_units": 8.692301344126463e-05,
+          "w_extrapolation_share": 0.0013865540743057455,
+          "mean_abs_residual_baseline_cycles": 0.005545624531805515,
+          "mean_abs_residual_later_cycles": 0.018634967505931854,
+          "n_flights": 93,
+          "n_flights_with_cruise_run": 70
+        },
+        "13": {
+          "baseline_cycles": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "n_fit_rows": 20000,
+          "fit_mse_std_units": 0.00014930841280147433,
+          "w_extrapolation_share": 0.018507609229258714,
+          "mean_abs_residual_baseline_cycles": 0.006491650361567736,
+          "mean_abs_residual_later_cycles": 0.02229764498770237,
+          "n_flights": 77,
+          "n_flights_with_cruise_run": 75
+        },
+        "14": {
+          "baseline_cycles": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "n_fit_rows": 20000,
+          "fit_mse_std_units": 9.762919944478199e-05,
+          "w_extrapolation_share": 0.046731368786634406,
+          "mean_abs_residual_baseline_cycles": 0.005843635648488998,
+          "mean_abs_residual_later_cycles": 0.019053148105740547,
+          "n_flights": 76,
+          "n_flights_with_cruise_run": 61
+        },
+        "15": {
+          "baseline_cycles": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "n_fit_rows": 20000,
+          "fit_mse_std_units": 0.00010522249795030802,
+          "w_extrapolation_share": 0.08155397544981716,
+          "mean_abs_residual_baseline_cycles": 0.005713966209441423,
+          "mean_abs_residual_later_cycles": 0.021988453343510628,
+          "n_flights": 67,
+          "n_flights_with_cruise_run": 58
         }
       }
     }

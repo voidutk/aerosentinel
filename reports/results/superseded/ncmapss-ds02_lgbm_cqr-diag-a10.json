@@ -1,0 +1,245 @@
+{
+  "experiment": "ncmapss-ds02_lgbm_cqr-diag-a10",
+  "dataset": "ncmapss-ds02",
+  "model": "lgbm",
+  "setting": "cqr-diag-a10",
+  "written_by": "scripts/phase4_diagnostics.py",
+  "post_hoc": "written after the first Phase 4 test results; not pre-registered; reads saved intervals only and changes no method or number",
+  "source_experiment": "ncmapss-ds02_lgbm_cqr-single-full-res-cap48-ds10-a10",
+  "train_commit": {
+    "shas": [
+      "3140b925ba56b2d2a5adbcab9afb9daa6421fb46"
+    ],
+    "dirty": false,
+    "compute_equivalent": true
+  },
+  "preregistration_commit": "b9ef3679ab44d12cab1173ec8cb3b36998fdfdd1",
+  "n_cal_units": 6,
+  "alpha": 0.1,
+  "test_rows": "C-MAPSS: last cycle per test unit; N-CMAPSS: every test cycle >= 6",
+  "dev_rows": "every dev cycle, out-of-fold model, leave-unit-out calibration",
+  "alpha_lo": 0.05,
+  "alpha_hi": 0.05,
+  "share_rows_at_cap": {
+    "dev_oof": 0.3076923076923077,
+    "test": 0.22994652406417113
+  },
+  "point_mass_exceeds_alpha_hi": true,
+  "summary": {
+    "cqr_split": {
+      "dev_oof": {
+        "coverage": 0.9399038461538461,
+        "lower_violation": 0.06009615384615385,
+        "upper_violation": 0.0,
+        "share_upper_bound_at_or_above_cap": 1.0
+      },
+      "test": {
+        "coverage": 0.9376114081996434,
+        "lower_violation": 0.062388591800356503,
+        "upper_violation": 0.0,
+        "share_upper_bound_at_or_above_cap": 1.0
+      }
+    },
+    "ens_uncal": {
+      "test": {
+        "coverage": 0.31194295900178254,
+        "lower_violation": 0.6470588235294118,
+        "upper_violation": 0.040998217468805706,
+        "share_upper_bound_at_or_above_cap": 0.2745098039215686
+      }
+    },
+    "qr_uncal": {
+      "dev_oof": {
+        "coverage": 0.7580128205128206,
+        "lower_violation": 0.2419871794871795,
+        "upper_violation": 0.0,
+        "share_upper_bound_at_or_above_cap": 1.0
+      },
+      "test": {
+        "coverage": 0.5543672014260249,
+        "lower_violation": 0.44563279857397503,
+        "upper_violation": 0.0,
+        "share_upper_bound_at_or_above_cap": 1.0
+      }
+    }
+  },
+  "per_seed": [
+    {
+      "seed": 0,
+      "methods": {
+        "cqr_split": {
+          "test": {
+            "coverage": 0.93048128342246,
+            "lower_violation": 0.06951871657754011,
+            "upper_violation": 0.0,
+            "share_upper_bound_at_or_above_cap": 1.0,
+            "rows": 187
+          },
+          "dev_oof": {
+            "coverage": 0.9423076923076923,
+            "lower_violation": 0.057692307692307696,
+            "upper_violation": 0.0,
+            "share_upper_bound_at_or_above_cap": 1.0,
+            "rows": 416
+          }
+        },
+        "qr_uncal": {
+          "test": {
+            "coverage": 0.5508021390374331,
+            "lower_violation": 0.44919786096256686,
+            "upper_violation": 0.0,
+            "share_upper_bound_at_or_above_cap": 1.0,
+            "rows": 187
+          },
+          "dev_oof": {
+            "coverage": 0.7572115384615384,
+            "lower_violation": 0.24278846153846154,
+            "upper_violation": 0.0,
+            "share_upper_bound_at_or_above_cap": 1.0,
+            "rows": 416
+          }
+        },
+        "ens_uncal": {
+          "test": {
+            "coverage": 0.32620320855614976,
+            "lower_violation": 0.6524064171122995,
+            "upper_violation": 0.0213903743315508,
+            "share_upper_bound_at_or_above_cap": 0.2994652406417112,
+            "rows": 187
+          }
+        }
+      },
+      "share_rows_at_cap": {
+        "test": 0.22994652406417113,
+        "dev_oof": 0.3076923076923077
+      }
+    },
+    {
+      "seed": 1,
+      "methods": {
+        "cqr_split": {
+          "test": {
+            "coverage": 0.946524064171123,
+            "lower_violation": 0.053475935828877004,
+            "upper_violation": 0.0,
+            "share_upper_bound_at_or_above_cap": 1.0,
+            "rows": 187
+          },
+          "dev_oof": {
+            "coverage": 0.9399038461538461,
+            "lower_violation": 0.06009615384615385,
+            "upper_violation": 0.0,
+            "share_upper_bound_at_or_above_cap": 1.0,
+            "rows": 416
+          }
+        },
+        "qr_uncal": {
+          "test": {
+            "coverage": 0.5614973262032086,
+            "lower_violation": 0.4385026737967914,
+            "upper_violation": 0.0,
+            "share_upper_bound_at_or_above_cap": 1.0,
+            "rows": 187
+          },
+          "dev_oof": {
+            "coverage": 0.7620192307692307,
+            "lower_violation": 0.23798076923076922,
+            "upper_violation": 0.0,
+            "share_upper_bound_at_or_above_cap": 1.0,
+            "rows": 416
+          }
+        },
+        "ens_uncal": {
+          "test": {
+            "coverage": 0.32620320855614976,
+            "lower_violation": 0.6417112299465241,
+            "upper_violation": 0.03208556149732621,
+            "share_upper_bound_at_or_above_cap": 0.29411764705882354,
+            "rows": 187
+          }
+        }
+      },
+      "share_rows_at_cap": {
+        "test": 0.22994652406417113,
+        "dev_oof": 0.3076923076923077
+      }
+    },
+    {
+      "seed": 2,
+      "methods": {
+        "cqr_split": {
+          "test": {
+            "coverage": 0.9358288770053476,
+            "lower_violation": 0.06417112299465241,
+            "upper_violation": 0.0,
+            "share_upper_bound_at_or_above_cap": 1.0,
+            "rows": 187
+          },
+          "dev_oof": {
+            "coverage": 0.9375,
+            "lower_violation": 0.0625,
+            "upper_violation": 0.0,
+            "share_upper_bound_at_or_above_cap": 1.0,
+            "rows": 416
+          }
+        },
+        "qr_uncal": {
+          "test": {
+            "coverage": 0.5508021390374331,
+            "lower_violation": 0.44919786096256686,
+            "upper_violation": 0.0,
+            "share_upper_bound_at_or_above_cap": 1.0,
+            "rows": 187
+          },
+          "dev_oof": {
+            "coverage": 0.7548076923076923,
+            "lower_violation": 0.24519230769230768,
+            "upper_violation": 0.0,
+            "share_upper_bound_at_or_above_cap": 1.0,
+            "rows": 416
+          }
+        },
+        "ens_uncal": {
+          "test": {
+            "coverage": 0.28342245989304815,
+            "lower_violation": 0.6470588235294118,
+            "upper_violation": 0.06951871657754011,
+            "share_upper_bound_at_or_above_cap": 0.22994652406417113,
+            "rows": 187
+          }
+        }
+      },
+      "share_rows_at_cap": {
+        "test": 0.22994652406417113,
+        "dev_oof": 0.3076923076923077
+      }
+    }
+  ],
+  "boosting_rounds": {
+    "n_estimators_cap": 20000,
+    "early_stopping_rounds": 200,
+    "hit_cap_rule": "best_iteration > n_estimators - early_stopping_rounds",
+    "fits_per_level": 18,
+    "hit_cap_per_level": {
+      "0.05": 4,
+      "0.5": 0,
+      "0.95": 0
+    },
+    "fewest_rounds_per_level": {
+      "0.05": 100,
+      "0.5": 87,
+      "0.95": 1
+    }
+  },
+  "git": {
+    "sha": "d19ebb91c46f65389fc3fc68303d855fd0edd8ab",
+    "dirty": false,
+    "paths": [
+      "src",
+      "configs",
+      "pyproject.toml",
+      "uv.lock"
+    ]
+  },
+  "superseded": "diagnostics of the first fit, superseded: its quantile boosters started from the marginal quantile (LightGBM boost_from_average=True)"
+}

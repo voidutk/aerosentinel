@@ -1,0 +1,23 @@
+# Pooled N-CMAPSS DS01-DS07 dev units (SPEC §6): one model over every subset, with
+# dataset-wise RUL caps on the targets. Caps: the hs-derived dev-unit minimum abnormal length
+# per subset, the Phase 2 rule (reports/results/ncmapss-pooled_data_cap-check.json caps_used).
+# Windows, stride, downsample, mask and residual channels as the DS02 Phase 3 setting.
+dataset: ncmapss-pooled
+family: ncmapss
+subset: pooled
+subsets: [DS01, DS02, DS03, DS04, DS05, DS06, DS07]
+caps: {DS01: 57, DS02: 48, DS03: 36, DS04: 54, DS05: 40, DS06: 42, DS07: 44}
+cap: null                   # per subset, see caps
+setting: full_flight
+residuals: true             # (X_s - f_u(W)) / sigma_u channels; score from cycle 6
+min_cycle: null
+window: 64
+stride: 10                  # one value for every split
+downsample_factor: 10
+mask:
+  min_len: 512
+  std_max: 50.0
+  med_win: 31
+  stab_win: 61
+  high_frac: 0.5
+  min_span_ft: 500.0

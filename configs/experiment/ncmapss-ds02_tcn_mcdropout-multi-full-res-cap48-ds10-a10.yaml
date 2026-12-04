@@ -1,0 +1,27 @@
+# @package _global_
+# Phase 4 (SPEC §6) uncalibrated baselines on DS02: MC dropout and the fold ensemble of the
+# Phase 3 TCN (multi-task, full flight, rank 2). Evaluation only: reuses the source
+# experiment's checkpoints, nothing is trained.
+defaults:
+  - override /data: ncmapss_ds02
+  - override /model: tcn
+
+name: ncmapss-ds02_tcn_mcdropout-multi-full-res-cap48-ds10-a10
+protocol: mc_dropout
+source_experiment: ncmapss-ds02_tcn_multi-full-res-cap48-ds10
+data:
+  setting: full_flight
+  residuals: true
+model:                      # the source experiment's model settings (multi-task, lambda 0.1)
+  multitask:
+    enabled: true
+    lambda_hs: 0.1
+    lambda_theta: 0.1
+mc:
+  passes: 50
+conformal:
+  alpha: 0.10
+  alpha_grid: [0.05, 0.10, 0.20]
+  n_boot: 2000
+mlflow:
+  experiment: aerosentinel-ncmapss
