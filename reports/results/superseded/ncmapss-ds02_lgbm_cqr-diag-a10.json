@@ -6,6 +6,15 @@
   "written_by": "scripts/phase4_diagnostics.py",
   "post_hoc": "written after the first Phase 4 test results; not pre-registered; reads saved intervals only and changes no method or number",
   "source_experiment": "ncmapss-ds02_lgbm_cqr-single-full-res-cap48-ds10-a10",
+  "train_commit": {
+    "shas": [
+      "3140b925ba56b2d2a5adbcab9afb9daa6421fb46"
+    ],
+    "dirty": false,
+    "compute_equivalent": true
+  },
+  "preregistration_commit": "b9ef3679ab44d12cab1173ec8cb3b36998fdfdd1",
+  "n_cal_units": 6,
   "alpha": 0.1,
   "test_rows": "C-MAPSS: last cycle per test unit; N-CMAPSS: every test cycle >= 6",
   "dev_rows": "every dev cycle, out-of-fold model, leave-unit-out calibration",
@@ -208,15 +217,22 @@
   ],
   "boosting_rounds": {
     "n_estimators_cap": 20000,
+    "early_stopping_rounds": 200,
+    "hit_cap_rule": "best_iteration > n_estimators - early_stopping_rounds",
     "fits_per_level": 18,
     "hit_cap_per_level": {
       "0.05": 4,
       "0.5": 0,
       "0.95": 0
+    },
+    "fewest_rounds_per_level": {
+      "0.05": 100,
+      "0.5": 87,
+      "0.95": 1
     }
   },
   "git": {
-    "sha": "3140b925ba56b2d2a5adbcab9afb9daa6421fb46",
+    "sha": "d19ebb91c46f65389fc3fc68303d855fd0edd8ab",
     "dirty": false,
     "paths": [
       "src",
@@ -224,5 +240,6 @@
       "pyproject.toml",
       "uv.lock"
     ]
-  }
+  },
+  "superseded": "diagnostics of the first fit, superseded: its quantile boosters started from the marginal quantile (LightGBM boost_from_average=True)"
 }

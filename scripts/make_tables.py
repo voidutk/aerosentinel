@@ -768,6 +768,19 @@ def _pct_pm(stat: dict[str, Any] | None) -> str:
     return f"{100 * stat['mean']:.1f} ± {100 * stat['std_seeds']:.1f}"
 
 
+def _draws(stat: dict[str, Any], method: str) -> str:
+    """Std over the one-cycle-per-engine draws (cqr_unit only), in points."""
+    if method != "cqr_unit" or stat.get("std_draws") is None:
+        return "—"
+    return f"{100 * stat['std_draws']:.1f}"
+
+
+def _ds02_caveat(results: list[Result]) -> list[str]:
+    """The SPEC §6 DS02 caveat, verbatim from the DS02 results JSON, as a quote block."""
+    r = _find(results, CONFORMAL_DS02) or _find(results, MCDROPOUT_DS02)
+    return [] if r is None else [f"> **DS02 caveat.** {r['caveat']}", ""]
+
+
 def _a10(r: Result, method: str) -> dict[str, Any] | None:
     s = r["summary"].get(method)
     return None if s is None else s.get(f"{float(r['alpha']):.2f}")
@@ -780,13 +793,13 @@ def render_conformal(results: list[Result]) -> str:
         return PENDING
     out = [
         "| Setting | Method | Cal. engines | α_lo / α_hi | Coverage % (capped) "
-        "| 95% unit-bootstrap CI | Below lower % | Above upper % | Mean width (cycles) "
-        "| Coverage % (uncapped) |",
-        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| Std over draws (pts) | 95% unit-bootstrap CI | Below lower % | Above upper % "
+        "| Mean width (cycles) | Coverage % (uncapped) |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for lbl, r in rows:
         if r is None:
-            out.append(f"| {lbl} | — | | | pending | | | | | |")
+            out.append(f"| {lbl} | — | | | pending | | | | | | |")
             continue
         for m in ("cqr_unit", "cqr_split", "cqr_cycle", "qr_uncal", "ens_uncal", "mc_dropout"):
             s = _a10(r, m)
@@ -794,13 +807,14 @@ def render_conformal(results: list[Result]) -> str:
                 if m == "mc_dropout":
                     out.append(
                         f"| {lbl} | {METHOD_LABEL[m]} | | | not run (no net trained in this "
-                        "setting) | | | | | |"
+                        "setting) | | | | | | |"
                     )
                 continue
             ci = s["bootstrap_ci_coverage"]
             out.append(
                 f"| {lbl} | {METHOD_LABEL[m]} | {r['n_cal_units']} "
                 f"| {s['alpha_lo']:g} / {s['alpha_hi']:g} | {_pct_pm(s['coverage'])} "
+                f"| {_draws(s['coverage'], m)} "
                 f"| {_pct(ci['lo'])}–{_pct(ci['hi'])} | {_pct_pm(s['lower_violation'])} "
                 f"| {_pct_pm(s['upper_violation'])} | {s['mean_width']['mean']:.1f} "
                 f"| {_pct_pm(s['coverage_uncapped'])} |"
@@ -828,9 +842,11 @@ def render_conformal(results: list[Result]) -> str:
         out.append(f"| {lbl} | {gap(sp, u)} | {gap(cy, u)} | " + " | ".join(cells) + " |")
     out += [
         "",
-        "Mean ± std over 3 seeds; cqr_unit also averages 20 random one-cycle-per-engine draws. "
-        "C-MAPSS: last cycle of each of the test engines; N-CMAPSS: every test cycle ≥ 6. "
-        "The bootstrap resamples test engines.",
+        "Mean ± std over 3 seeds (the ± is seed-to-seed). cqr_unit also averages 20 random "
+        "one-cycle-per-engine calibration draws per seed; their spread is the 'Std over draws' "
+        "column (std over the 20 draws, averaged over seeds; the other methods have one "
+        "calibration set). C-MAPSS: last cycle of each of the test engines; N-CMAPSS: every "
+        "test cycle ≥ 6. The bootstrap resamples test engines.",
     ]
     return "\n".join(out)
 
@@ -842,7 +858,7 @@ def render_conformal_buckets(results: list[Result]) -> str:
     rows.append(("N-CMAPSS DS02 TCN (illustrative)", _find(results, MCDROPOUT_DS02)))
     if not any(r for _, r in rows):
         return PENDING
-    out = [
+    out = _ds02_caveat(results) + [
         "| Setting | Method | RUL 0–10: coverage % (n) | RUL 10–30 | RUL 30+ |",
         "|---|---|---:|---:|---:|",
     ]
@@ -952,6 +968,11 @@ def render_conformal_glance(results: list[Result]) -> str:
             for m in ("cqr_unit", "cqr_split", "qr_uncal", "ens_uncal")
         ]
         out.append(f"| {lbl} | " + " | ".join(cells) + " |")
+    out += [
+        "",
+        "Coverage % of the capped truth on held-out test engines, mean ± seed-to-seed std over "
+        "3 seeds; the unit-level spread over calibration draws is in the Phase 4 table.",
+    ]
     return "\n".join(out)
 
 
@@ -968,7 +989,7 @@ def render_conformal_diag(results: list[Result]) -> str:
     rows = [(lbl, _find(results, stem)) for stem, lbl in DIAG.items()]
     if not any(r for _, r in rows):
         return "_Pending: run `scripts/phase4_diagnostics.py`._"
-    out = [
+    out = _ds02_caveat(results) + [
         "| Setting | Method | α_lo / α_hi | Rows with true RUL at the cap: dev / test % "
         "| Upper bound at the cap: test % | Above upper: dev / test % "
         "| Below lower: dev / test % |",
@@ -996,17 +1017,74 @@ def render_conformal_diag(results: list[Result]) -> str:
             continue
         br = r["boosting_rounds"]
         hit = ", ".join(f"q{lv} {n}" for lv, n in br["hit_cap_per_level"].items())
-        caps.append(f"{lbl}: {hit} of {br['fits_per_level']} fold fits")
+        few = ", ".join(f"q{lv} {n}" for lv, n in br.get("fewest_rounds_per_level", {}).items())
+        caps.append(f"{lbl}: {hit} of {br['fits_per_level']} fold fits (fewest rounds: {few})")
     if caps:
         out += [
             "",
-            "Quantile boosters that reached the round cap (budget flag): " + "; ".join(caps) + ".",
+            "Quantile boosters that ran into the round cap (budget flag; best iteration within "
+            "the last early-stopping window): " + "; ".join(caps) + ".",
         ]
     out += [
         "",
         "Post hoc (`scripts/phase4_diagnostics.py`, written after the first test results; "
         "not pre-registered). α = 0.10, mean over seeds (and draws). Dev rows: every dev "
         "cycle, out-of-fold model, leave-unit-out calibration.",
+    ]
+    return "\n".join(out)
+
+
+SUPERSEDED = {
+    "cmapss-fd002_lgbm_cqr-cap125-a10": ("C-MAPSS FD002", "cmapss-fd002_lgbm_cqr-diag-a10"),
+    "cmapss-fd004_lgbm_cqr-cap125-a10": ("C-MAPSS FD004", "cmapss-fd004_lgbm_cqr-diag-a10"),
+    CONFORMAL_DS02: ("N-CMAPSS DS02 (illustrative)", "ncmapss-ds02_lgbm_cqr-diag-a10"),
+}
+
+
+def render_conformal_superseded(results: list[Result], superseded: list[Result]) -> str:
+    """Bug note: the first (superseded) fits next to the corrected ones, same α = 0.10."""
+    if not superseded:
+        return "_No superseded Phase 4 results._"
+    out = _ds02_caveat(results) + [
+        "| Setting | Method | Coverage %: first fit → corrected | Below lower % | Above upper % "
+        "| Mean width (cycles) | Upper bound at the cap, test % | Fewest rounds, upper booster |",
+        "|---|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    for stem, (lbl, diag) in SUPERSEDED.items():
+        old, new = _find(superseded, stem), _find(results, stem)
+        dold, dnew = _find(superseded, diag), _find(results, diag)
+        if old is None:
+            continue
+        up = f"{old['quantile_levels'][2]:g}"  # the upper quantile level
+        for m in ("cqr_unit", "cqr_split", "qr_uncal"):
+            so = _a10(old, m)
+            if so is None:
+                continue
+            sn = _a10(new, m) if new else None
+
+            def pair(key: str, so: dict[str, Any] = so, sn: dict[str, Any] | None = sn) -> str:
+                return f"{_pct_pm(so[key])} → {_pct_pm(sn[key]) if sn else 'pending'}"
+
+            def at_cap(d: Result | None, m: str = m) -> str:
+                t = (d or {}).get("summary", {}).get(m, {}).get("test")
+                return _pct(t["share_upper_bound_at_or_above_cap"]) if t else "—"
+
+            def rounds(d: Result | None, up: str = up) -> str:
+                f = (d or {}).get("boosting_rounds", {}).get("fewest_rounds_per_level", {})
+                return str(f.get(up, "—"))
+
+            wn = f"{sn['mean_width']['mean']:.1f}" if sn else "pending"
+            out.append(
+                f"| {lbl} | {METHOD_LABEL[m]} | {pair('coverage')} | {pair('lower_violation')} "
+                f"| {pair('upper_violation')} | {so['mean_width']['mean']:.1f} → {wn} "
+                f"| {at_cap(dold)} → {at_cap(dnew)} | {rounds(dold)} → {rounds(dnew)} |"
+            )
+    out += [
+        "",
+        "First fit: `reports/results/superseded/` (LightGBM's default `boost_from_average=True`). "
+        "Corrected: the same configs and seeds refit with `boost_from_average=False` for the "
+        "quantile boosters only. α = 0.10, mean ± seed std; diagnostics from "
+        "`scripts/phase4_diagnostics.py` (post hoc).",
     ]
     return "\n".join(out)
 
@@ -1056,15 +1134,28 @@ def is_phase4(r: Result) -> bool:
     return str(r.get("setting", "")).split("-")[0] in PHASE4_SETTINGS
 
 
-def render_readme(readme: str, results: list[Result]) -> str:
+def load_superseded(results_dir: Path) -> list[Result]:
+    """Superseded result documents (kept for the bug note), or none."""
+    d = results_dir / "superseded"
+    return load_results(d) if d.is_dir() else []
+
+
+def render_readme(
+    readme: str, results: list[Result], superseded: list[Result] | None = None
+) -> str:
     """Return the README text with every registered table rebuilt.
 
-    Phase 4 documents have a different schema; earlier tables never see them.
+    Phase 4 documents have a different schema; earlier tables never see them. Superseded
+    documents feed only the bug-note table.
     """
     earlier = [r for r in results if not is_phase4(r)]
     for key, build in TABLES.items():
         phase4 = key.startswith("conformal") or key == "attributions"
         readme = replace_between_markers(readme, key, build(results if phase4 else earlier))
+    if superseded is not None:
+        readme = replace_between_markers(
+            readme, "conformal-superseded", render_conformal_superseded(results, superseded)
+        )
     return readme
 
 
@@ -1076,7 +1167,7 @@ def main(argv: list[str] | None = None) -> int:
     paths = get_paths()
     readme_path = paths.root / "README.md"
     old = readme_path.read_text()
-    new = render_readme(old, load_results(paths.results))
+    new = render_readme(old, load_results(paths.results), load_superseded(paths.results))
     if args.check:
         if new != old:
             print("README tables are stale: run scripts/make_tables.py", file=sys.stderr)

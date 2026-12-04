@@ -4,6 +4,9 @@
   "setting": "ig-attr",
   "written_by": "scripts/run_conformal.py --stage explain (pipelines.explain)",
   "source_experiment": "ncmapss-ds02_tcn_multi-full-res-cap48-ds10",
+  "source_train_shas": [
+    "27fcf6944d747ad460f8ddeb55c49fe2716d0d14"
+  ],
   "method": "integrated gradients (captum)",
   "windows": "up to 8 evenly spaced windows per cycle",
   "n_steps": 32,
@@ -39,7 +42,7 @@
   "h18_rule": "for every test unit the top residual sensor is T48, T50 or P50 and the turbine group's share exceeds 3/14",
   "preregistration_commit": "b9ef3679ab44d12cab1173ec8cb3b36998fdfdd1",
   "eval_git": {
-    "sha": "3140b925ba56b2d2a5adbcab9afb9daa6421fb46",
+    "sha": "d19ebb91c46f65389fc3fc68303d855fd0edd8ab",
     "dirty": false,
     "paths": [
       "src",
@@ -49,7 +52,7 @@
     ]
   },
   "git": {
-    "sha": "3140b925ba56b2d2a5adbcab9afb9daa6421fb46",
+    "sha": "d19ebb91c46f65389fc3fc68303d855fd0edd8ab",
     "dirty": false,
     "paths": [
       "src",

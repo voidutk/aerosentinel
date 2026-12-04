@@ -1,0 +1,306 @@
+{
+  "experiment": "cmapss-fd004_lgbm_cqr-diag-a10",
+  "dataset": "cmapss-fd004",
+  "model": "lgbm",
+  "setting": "cqr-diag-a10",
+  "written_by": "scripts/phase4_diagnostics.py",
+  "post_hoc": "written after the first Phase 4 test results; not pre-registered; reads saved intervals only and changes no method or number",
+  "source_experiment": "cmapss-fd004_lgbm_cqr-cap125-a10",
+  "train_commit": {
+    "shas": [
+      "d19ebb91c46f65389fc3fc68303d855fd0edd8ab"
+    ],
+    "dirty": false,
+    "compute_equivalent": true
+  },
+  "preregistration_commit": "b9ef3679ab44d12cab1173ec8cb3b36998fdfdd1",
+  "n_cal_units": 249,
+  "alpha": 0.1,
+  "test_rows": "C-MAPSS: last cycle per test unit; N-CMAPSS: every test cycle >= 6",
+  "dev_rows": "every dev cycle, out-of-fold model, leave-unit-out calibration",
+  "alpha_lo": 0.02,
+  "alpha_hi": 0.08,
+  "share_rows_at_cap": {
+    "dev_oof": 0.42653809136003557,
+    "test": 0.2701612903225806
+  },
+  "point_mass_exceeds_alpha_hi": true,
+  "summary": {
+    "cqr_split": {
+      "dev_oof": {
+        "coverage": 0.8991572271168037,
+        "lower_violation": 0.020310456306606453,
+        "upper_violation": 0.08053231657658991,
+        "share_upper_bound_at_or_above_cap": 0.5167937612595938
+      },
+      "test": {
+        "coverage": 0.9220430107526881,
+        "lower_violation": 0.030913978494623656,
+        "upper_violation": 0.047043010752688165,
+        "share_upper_bound_at_or_above_cap": 0.41935483870967744
+      }
+    },
+    "cqr_unit": {
+      "dev_oof": {
+        "coverage": 0.9020310456306606,
+        "lower_violation": 0.012313368376890996,
+        "upper_violation": 0.08565558599244837,
+        "share_upper_bound_at_or_above_cap": 0.5084397596308087
+      },
+      "test": {
+        "coverage": 0.9256048387096775,
+        "lower_violation": 0.02264784946236559,
+        "upper_violation": 0.05174731182795699,
+        "share_upper_bound_at_or_above_cap": 0.41008064516129034
+      }
+    },
+    "ens_uncal": {
+      "test": {
+        "coverage": 0.40322580645161293,
+        "lower_violation": 0.2728494623655914,
+        "upper_violation": 0.3239247311827957,
+        "share_upper_bound_at_or_above_cap": 0.14919354838709678
+      }
+    },
+    "qr_uncal": {
+      "dev_oof": {
+        "coverage": 0.7052145800942721,
+        "lower_violation": 0.06056119049381802,
+        "upper_violation": 0.2342242294119099,
+        "share_upper_bound_at_or_above_cap": 0.3082475753313097
+      },
+      "test": {
+        "coverage": 0.728494623655914,
+        "lower_violation": 0.11021505376344086,
+        "upper_violation": 0.16129032258064516,
+        "share_upper_bound_at_or_above_cap": 0.2002688172043011
+      }
+    }
+  },
+  "per_seed": [
+    {
+      "seed": 0,
+      "methods": {
+        "cqr_unit": {
+          "test": {
+            "coverage": 0.9300403225806452,
+            "lower_violation": 0.02258064516129032,
+            "upper_violation": 0.047379032258064516,
+            "share_upper_bound_at_or_above_cap": 0.42862903225806454,
+            "rows": 4960
+          },
+          "dev_oof": {
+            "coverage": 0.9033843562597171,
+            "lower_violation": 0.012425964314799734,
+            "upper_violation": 0.08418967942548308,
+            "share_upper_bound_at_or_above_cap": 0.5100105500851411,
+            "rows": 1080560
+          }
+        },
+        "cqr_split": {
+          "test": {
+            "coverage": 0.9233870967741935,
+            "lower_violation": 0.03225806451612903,
+            "upper_violation": 0.04435483870967742,
+            "share_upper_bound_at_or_above_cap": 0.43951612903225806,
+            "rows": 248
+          },
+          "dev_oof": {
+            "coverage": 0.8991263789146369,
+            "lower_violation": 0.020304286666173097,
+            "upper_violation": 0.08056933441919005,
+            "share_upper_bound_at_or_above_cap": 0.5162323239801584,
+            "rows": 54028
+          }
+        },
+        "qr_uncal": {
+          "test": {
+            "coverage": 0.7298387096774194,
+            "lower_violation": 0.11290322580645161,
+            "upper_violation": 0.15725806451612903,
+            "share_upper_bound_at_or_above_cap": 0.20967741935483872,
+            "rows": 248
+          },
+          "dev_oof": {
+            "coverage": 0.7162027097060784,
+            "lower_violation": 0.061634707929221884,
+            "upper_violation": 0.2221625823646998,
+            "share_upper_bound_at_or_above_cap": 0.3224439179684608,
+            "rows": 54028
+          }
+        },
+        "ens_uncal": {
+          "test": {
+            "coverage": 0.3911290322580645,
+            "lower_violation": 0.2862903225806452,
+            "upper_violation": 0.3225806451612903,
+            "share_upper_bound_at_or_above_cap": 0.14516129032258066,
+            "rows": 248
+          }
+        }
+      },
+      "share_rows_at_cap": {
+        "test": 0.2701612903225806,
+        "dev_oof": 0.4265380913600355
+      }
+    },
+    {
+      "seed": 1,
+      "methods": {
+        "cqr_unit": {
+          "test": {
+            "coverage": 0.9195564516129032,
+            "lower_violation": 0.022782258064516128,
+            "upper_violation": 0.05766129032258065,
+            "share_upper_bound_at_or_above_cap": 0.3975806451612903,
+            "rows": 4960
+          },
+          "dev_oof": {
+            "coverage": 0.9019952617161472,
+            "lower_violation": 0.01258606648404531,
+            "upper_violation": 0.08541867179980751,
+            "share_upper_bound_at_or_above_cap": 0.5084483971274154,
+            "rows": 1080560
+          }
+        },
+        "cqr_split": {
+          "test": {
+            "coverage": 0.9193548387096774,
+            "lower_violation": 0.028225806451612902,
+            "upper_violation": 0.05241935483870968,
+            "share_upper_bound_at_or_above_cap": 0.40725806451612906,
+            "rows": 248
+          },
+          "dev_oof": {
+            "coverage": 0.8991448878359369,
+            "lower_violation": 0.02034130450877323,
+            "upper_violation": 0.08051380765528984,
+            "share_upper_bound_at_or_above_cap": 0.5161582882949581,
+            "rows": 54028
+          }
+        },
+        "qr_uncal": {
+          "test": {
+            "coverage": 0.7298387096774194,
+            "lower_violation": 0.11290322580645161,
+            "upper_violation": 0.15725806451612903,
+            "share_upper_bound_at_or_above_cap": 0.20967741935483872,
+            "rows": 248
+          },
+          "dev_oof": {
+            "coverage": 0.6881987117790775,
+            "lower_violation": 0.059617235507514625,
+            "upper_violation": 0.2521840527134079,
+            "share_upper_bound_at_or_above_cap": 0.2897016361886429,
+            "rows": 54028
+          }
+        },
+        "ens_uncal": {
+          "test": {
+            "coverage": 0.3951612903225806,
+            "lower_violation": 0.2701612903225806,
+            "upper_violation": 0.3346774193548387,
+            "share_upper_bound_at_or_above_cap": 0.14919354838709678,
+            "rows": 248
+          }
+        }
+      },
+      "share_rows_at_cap": {
+        "test": 0.2701612903225806,
+        "dev_oof": 0.4265380913600355
+      }
+    },
+    {
+      "seed": 2,
+      "methods": {
+        "cqr_unit": {
+          "test": {
+            "coverage": 0.9272177419354839,
+            "lower_violation": 0.02258064516129032,
+            "upper_violation": 0.050201612903225806,
+            "share_upper_bound_at_or_above_cap": 0.40403225806451615,
+            "rows": 4960
+          },
+          "dev_oof": {
+            "coverage": 0.9007135189161176,
+            "lower_violation": 0.01192807433182794,
+            "upper_violation": 0.08735840675205449,
+            "share_upper_bound_at_or_above_cap": 0.5068603316798697,
+            "rows": 1080560
+          }
+        },
+        "cqr_split": {
+          "test": {
+            "coverage": 0.9233870967741935,
+            "lower_violation": 0.03225806451612903,
+            "upper_violation": 0.04435483870967742,
+            "share_upper_bound_at_or_above_cap": 0.4112903225806452,
+            "rows": 248
+          },
+          "dev_oof": {
+            "coverage": 0.8992004145998371,
+            "lower_violation": 0.02028577774487303,
+            "upper_violation": 0.08051380765528984,
+            "share_upper_bound_at_or_above_cap": 0.5179906715036647,
+            "rows": 54028
+          }
+        },
+        "qr_uncal": {
+          "test": {
+            "coverage": 0.7258064516129032,
+            "lower_violation": 0.10483870967741936,
+            "upper_violation": 0.1693548387096774,
+            "share_upper_bound_at_or_above_cap": 0.1814516129032258,
+            "rows": 248
+          },
+          "dev_oof": {
+            "coverage": 0.7112423187976604,
+            "lower_violation": 0.06043162804471756,
+            "upper_violation": 0.22832605315762197,
+            "share_upper_bound_at_or_above_cap": 0.31259717183682534,
+            "rows": 54028
+          }
+        },
+        "ens_uncal": {
+          "test": {
+            "coverage": 0.42338709677419356,
+            "lower_violation": 0.2620967741935484,
+            "upper_violation": 0.31451612903225806,
+            "share_upper_bound_at_or_above_cap": 0.1532258064516129,
+            "rows": 248
+          }
+        }
+      },
+      "share_rows_at_cap": {
+        "test": 0.2701612903225806,
+        "dev_oof": 0.4265380913600355
+      }
+    }
+  ],
+  "boosting_rounds": {
+    "n_estimators_cap": 5000,
+    "early_stopping_rounds": 200,
+    "hit_cap_rule": "best_iteration > n_estimators - early_stopping_rounds",
+    "fits_per_level": 15,
+    "hit_cap_per_level": {
+      "0.02": 0,
+      "0.5": 0,
+      "0.92": 0
+    },
+    "fewest_rounds_per_level": {
+      "0.02": 451,
+      "0.5": 330,
+      "0.92": 473
+    }
+  },
+  "git": {
+    "sha": "d19ebb91c46f65389fc3fc68303d855fd0edd8ab",
+    "dirty": false,
+    "paths": [
+      "src",
+      "configs",
+      "pyproject.toml",
+      "uv.lock"
+    ]
+  }
+}

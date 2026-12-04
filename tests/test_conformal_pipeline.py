@@ -242,3 +242,27 @@ def test_mc_dropout_on_trained_tcn_end_to_end(
         pooled_root / doc["per_seed"][0]["interval_files"]["mc_dropout"]["dev_oof"]["path"]
     )
     assert sorted(dev["unit"].unique()) == [2, 5, 10, 16, 18, 20]
+
+
+def test_upper_quantile_booster_learns_under_a_capped_target() -> None:
+    """Regression test: 40% of targets at the cap must not freeze the upper booster at the cap.
+
+    With LightGBM's default ``boost_from_average`` the start is the marginal 0.92 quantile
+    (= the cap), every row gets the same pinball gradient and boosting stops at once.
+    """
+    rng = np.random.default_rng(0)
+
+    def table(n: int) -> pc.Table:
+        x = rng.uniform(0, 1, size=(n, 3)).astype(np.float32)
+        y = 200.0 * x[:, 0] + rng.normal(0, 3, n)
+        cap = np.minimum(y, 125.0)
+        keys = np.arange(n, dtype=np.int64)
+        return pc.Table(x, y, cap, keys, keys, ["a", "b", "c"])
+
+    tr, va = table(3000), table(1000)
+    params = {"n_estimators": 2000, "learning_rate": 0.05, "num_leaves": 15}
+    lo, med, hi = pc.fit_quantile_boosters(tr, va, [0.02, 0.5, 0.92], params, 0, 50)
+    assert np.mean(tr.y_cap >= 125.0) > 0.3
+    assert hi.best_iteration > 50
+    low = va.y_cap < 40
+    assert np.median(hi.predict(va.x[low])) < 60  # far below the cap of 125

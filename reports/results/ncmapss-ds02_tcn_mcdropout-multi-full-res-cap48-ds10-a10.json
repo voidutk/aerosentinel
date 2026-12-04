@@ -30,6 +30,8 @@
     "uncalibrated": "no conformal step; intervals are reported as produced"
   },
   "alpha": 0.1,
+  "alpha_lo": 0.05,
+  "alpha_hi": 0.05,
   "alpha_grid": [
     0.05,
     0.1,
@@ -129,7 +131,7 @@
   },
   "preregistration_commit": "b9ef3679ab44d12cab1173ec8cb3b36998fdfdd1",
   "eval_git": {
-    "sha": "3140b925ba56b2d2a5adbcab9afb9daa6421fb46",
+    "sha": "d19ebb91c46f65389fc3fc68303d855fd0edd8ab",
     "dirty": false,
     "paths": [
       "src",

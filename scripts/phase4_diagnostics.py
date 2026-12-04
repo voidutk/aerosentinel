@@ -13,12 +13,18 @@ For each evaluated interval setting it reads the saved per-cycle parquet files a
 If the point mass at the cap exceeds α_hi, the calibrated upper bound sits at the cap, the
 upper tail never misses, and coverage tends to 1 − α_lo instead of 1 − α.
 
+It also re-diagnoses the superseded results in ``reports/results/superseded/`` (the first
+FD002 / FD004 / DS02 fits, whose quantile boosters started from the marginal quantile; their
+run directories were moved to ``outputs/runs/_superseded_bfa/``) and writes their diagnostics
+next to them, so the bug note in the README compares like with like.
+
 Usage: ``uv run python scripts/phase4_diagnostics.py``
 """
 
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -34,6 +40,7 @@ SETTINGS = (
     "ncmapss-ds02_lgbm_cqr-single-full-res-cap48-ds10-a10",
 )
 ALPHA = 0.10
+SUPERSEDED_RUNS = "outputs/runs/_superseded_bfa"
 
 
 def row_caps(df: pd.DataFrame, data_cfg: dict[str, Any]) -> np.ndarray:
@@ -56,7 +63,12 @@ def rates(df: pd.DataFrame, cap: np.ndarray) -> dict[str, float]:
     }
 
 
-def diagnose(doc: dict[str, Any]) -> dict[str, Any]:
+def _relocate(path: str, superseded: bool) -> str:
+    """Interval-file path of a run (moved under ``SUPERSEDED_RUNS`` if superseded)."""
+    return path.replace("outputs/runs/", SUPERSEDED_RUNS + "/", 1) if superseded else path
+
+
+def diagnose(doc: dict[str, Any], superseded: bool = False) -> dict[str, Any]:
     root = get_paths().root
     data_cfg = doc["config"]["data"]
     per_seed = []
@@ -67,7 +79,7 @@ def diagnose(doc: dict[str, Any]) -> dict[str, Any]:
             for split, rec in files.items():
                 if rec["path"] is None:
                     continue
-                df = pd.read_parquet(root / rec["path"])
+                df = pd.read_parquet(root / _relocate(rec["path"], superseded))
                 df = df[np.isclose(df["alpha"], ALPHA)]
                 if split == "test" and "is_last" in df:
                     df = df[df["is_last"]]
@@ -101,58 +113,92 @@ def diagnose(doc: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def round_cap_hits(doc: dict[str, Any]) -> dict[str, Any]:
-    """Boosters per quantile level whose best iteration reached the round cap (budget flag)."""
+def round_cap_hits(doc: dict[str, Any], superseded: bool = False) -> dict[str, Any]:
+    """Boosters per quantile level that ran into the round cap (budget flag).
+
+    A booster ran to the cap when early stopping never fired, i.e. its best iteration is
+    within the last ``early_stopping_rounds`` rounds. Also records the fewest rounds per
+    level (a booster that stops after a handful of rounds has learned next to nothing).
+    """
     root = get_paths().root
     cap = int(doc["config"]["model"]["params"]["n_estimators"])
+    esr = int(doc["config"]["model"]["early_stopping_rounds"])
     levels = [f"{q:g}" for q in doc["quantile_levels"]]
     hits = dict.fromkeys(levels, 0)
+    fewest: dict[str, int] = {}
     total = 0
     for seed in doc["seeds"]:
         for p in sorted(
-            (root / "outputs" / "runs" / doc["experiment"] / f"seed_{seed}").glob(
-                "fold_*.done.json"
-            )
+            (
+                root
+                / (SUPERSEDED_RUNS if superseded else "outputs/runs")
+                / doc["experiment"]
+                / f"seed_{seed}"
+            ).glob("fold_*.done.json")
         ):
             its = json.loads(p.read_text())["best_iterations"]
             total += 1
             for lv, it in zip(levels, its, strict=True):
-                hits[lv] += int(it >= cap - 5)
-    return {"n_estimators_cap": cap, "fits_per_level": total, "hit_cap_per_level": hits}
+                hits[lv] += int(it > cap - esr)
+                fewest[lv] = min(fewest.get(lv, it), int(it))
+    return {
+        "n_estimators_cap": cap,
+        "early_stopping_rounds": esr,
+        "hit_cap_rule": "best_iteration > n_estimators - early_stopping_rounds",
+        "fits_per_level": total,
+        "hit_cap_per_level": hits,
+        "fewest_rounds_per_level": fewest,
+    }
 
 
 def main() -> int:
-    """Write one diagnostics JSON per evaluated setting."""
+    """Write one diagnostics JSON per evaluated setting (current and superseded)."""
     paths = get_paths()
-    for stem in SETTINGS:
-        p = paths.results / f"{stem}.json"
-        if not p.exists():
-            print(f"{stem}: not evaluated, skipped")
-            continue
-        doc = json.loads(p.read_text())
-        name = f"{doc['dataset']}_lgbm_cqr-diag-a10"
-        out = {
-            "experiment": name,
-            "dataset": doc["dataset"],
-            "model": "lgbm",
-            "setting": "cqr-diag-a10",
-            "written_by": "scripts/phase4_diagnostics.py",
-            "post_hoc": "written after the first Phase 4 test results; not pre-registered; "
-            "reads saved intervals only and changes no method or number",
-            "source_experiment": stem,
-            "alpha": ALPHA,
-            "test_rows": "C-MAPSS: last cycle per test unit; N-CMAPSS: every test cycle >= 6",
-            "dev_rows": "every dev cycle, out-of-fold model, leave-unit-out calibration",
-            **diagnose(doc),
-            "boosting_rounds": round_cap_hits(doc),
-            "git": git_info(paths.root),
-        }
-        (paths.results / f"{name}.json").write_text(json.dumps(out, indent=2) + "\n")
-        print(
-            f"{name}: rows at cap dev {out['share_rows_at_cap']['dev_oof']:.3f} "
-            f"test {out['share_rows_at_cap']['test']:.3f}; alpha_hi {out['alpha_hi']}"
-        )
+    for out_dir, superseded in ((paths.results, False), (paths.results / "superseded", True)):
+        for stem in SETTINGS:
+            p = out_dir / f"{stem}.json"
+            if not p.exists():
+                print(f"{stem}: not evaluated{' (superseded)' if superseded else ''}, skipped")
+                continue
+            write_diag(p, out_dir, superseded)
     return 0
+
+
+def write_diag(p: Path, out_dir: Path, superseded: bool) -> None:
+    """Diagnose one interval results JSON and write its diagnostics JSON into ``out_dir``."""
+    paths = get_paths()
+    stem = p.stem
+    doc = json.loads(p.read_text())
+    name = f"{doc['dataset']}_lgbm_cqr-diag-a10"
+    out = {
+        "experiment": name,
+        "dataset": doc["dataset"],
+        "model": "lgbm",
+        "setting": "cqr-diag-a10",
+        "written_by": "scripts/phase4_diagnostics.py",
+        "post_hoc": "written after the first Phase 4 test results; not pre-registered; "
+        "reads saved intervals only and changes no method or number",
+        "source_experiment": stem,
+        "train_commit": doc.get("train_commit"),
+        "preregistration_commit": doc.get("preregistration_commit"),
+        "n_cal_units": doc["n_cal_units"],
+        "alpha": ALPHA,
+        "test_rows": "C-MAPSS: last cycle per test unit; N-CMAPSS: every test cycle >= 6",
+        "dev_rows": "every dev cycle, out-of-fold model, leave-unit-out calibration",
+        **diagnose(doc, superseded),
+        "boosting_rounds": round_cap_hits(doc, superseded),
+        "git": git_info(paths.root),
+    }
+    if superseded:
+        out["superseded"] = (
+            "diagnostics of the first fit, superseded: its quantile boosters started from "
+            "the marginal quantile (LightGBM boost_from_average=True)"
+        )
+    (out_dir / f"{name}.json").write_text(json.dumps(out, indent=2) + "\n")
+    print(
+        f"{name}: rows at cap dev {out['share_rows_at_cap']['dev_oof']:.3f} "
+        f"test {out['share_rows_at_cap']['test']:.3f}; alpha_hi {out['alpha_hi']}"
+    )
 
 
 if __name__ == "__main__":
