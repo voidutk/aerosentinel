@@ -1,12 +1,15 @@
-/* Fonts come from .streamlit/config.toml (theme.font / theme.headingFont). */
+/* Fonts come from .streamlit/config.toml (theme.font / headingFont / codeFont); tokens from
+   app/fleet_ui.py, matching the landing page (site/src/style.css). */
 [data-testid="stAppViewContainer"] { background: var(--page); }
 [data-testid="stHeader"] { background: transparent; }
 .block-container { max-width: 1160px; padding-top: 2.2rem; padding-bottom: 4rem; }
-h1, h2, h3 { font-family: var(--font-cond); letter-spacing: 0; color: var(--ink); }
+h1, h2, h3 { font-family: var(--font-cond); letter-spacing: -0.02em; color: var(--ink); }
 .as-mast { display: flex; align-items: baseline; gap: 0.9rem; flex-wrap: wrap;
   border-bottom: 1px solid var(--rule); padding-bottom: 0.9rem; margin-bottom: 0.4rem; }
-.as-mast h1 { font-size: 2.05rem; font-weight: 600; margin: 0; padding: 0; line-height: 1.1; }
-.as-mast .as-word { color: var(--accent); font-weight: 600; font-size: 1rem; }
+.as-mast h1 { font-size: 2.3rem; font-weight: 500; margin: 0; padding: 0; line-height: 1.05;
+  letter-spacing: -0.035em; }
+.as-mast .as-word { color: var(--accent); font-family: var(--font-mono); font-weight: 500;
+  font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; }
 .as-lede { color: var(--ink-2); max-width: 68ch; font-size: 1rem; line-height: 1.5; margin: 0.7rem 0 1.1rem; }
 .as-note { color: var(--ink-2); font-size: 0.86rem; line-height: 1.45; max-width: 72ch; }
 .chip { display: inline-flex; align-items: center; gap: 0.35em; padding: 0.12em 0.6em 0.14em;
@@ -18,7 +21,8 @@ h1, h2, h3 { font-family: var(--font-cond); letter-spacing: 0; color: var(--ink)
 table.fleet { width: 100%; border-collapse: collapse; font-size: 0.95rem; border: none; }
 table.fleet th, table.fleet td { border: none; background: transparent; }
 table.fleet tr { border: none; }
-table.fleet th { text-align: left; font-weight: 500; color: var(--ink-2); font-size: 0.82rem;
+table.fleet th { text-align: left; font-weight: 500; color: var(--ink-2); font-size: 0.7rem;
+  font-family: var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase;
   border-bottom: 1px solid var(--axis); padding: 0.45rem 0.6rem 0.45rem 0; }
 table.fleet td { border-bottom: 1px solid var(--rule); padding: 0.55rem 0.6rem 0.55rem 0; color: var(--ink);
   vertical-align: middle; }
@@ -29,12 +33,15 @@ table.fleet td.pol { font-weight: 600; }
 table.fleet td.eng { font-weight: 600; white-space: nowrap; }
 .as-read { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 2rem; align-items: end;
   margin: 0.4rem 0 0.6rem; }
-.as-big { font-family: var(--font-cond); font-size: 4.2rem; line-height: 0.9; font-weight: 600;
+.as-big { font-family: var(--font-cond); font-size: 4.4rem; line-height: 0.9; font-weight: 500;
+  letter-spacing: -0.045em;
   color: var(--ink); font-variant-numeric: tabular-nums; }
-.as-big small { font-size: 1.1rem; font-weight: 500; color: var(--ink-2); margin-left: 0.35rem; }
+.as-big small { font-size: 1.1rem; font-weight: 500; color: var(--ink-2); margin-left: 0.35rem;
+  letter-spacing: 0; }
 .as-facts { color: var(--ink-2); font-size: 0.95rem; line-height: 1.6; }
 .as-facts b { color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
-.as-h { font-family: var(--font-cond); font-size: 1.15rem; font-weight: 600; color: var(--ink);
+.as-h { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; color: var(--ink-2);
+  letter-spacing: 0.06em; text-transform: uppercase;
   margin: 1.2rem 0 0.1rem; }
 .as-legend { display: flex; gap: 1.2rem; flex-wrap: wrap; color: var(--ink-2); font-size: 0.86rem;
   margin: 0.2rem 0 0.3rem; }

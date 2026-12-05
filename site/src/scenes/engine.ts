@@ -181,6 +181,8 @@ interface Station {
   at: [number, number, number];
   codes: string[];
   note: string;
+  /** Hang the label below the point (keeps the turbine labels clear of the step text). */
+  down?: boolean;
 }
 const STATIONS: Station[] = [
   { part: "fan", at: [-3.05, 0.95, 0.35], codes: ["P2"], note: "fan inlet" },
@@ -188,8 +190,8 @@ const STATIONS: Station[] = [
   { part: "lpc", at: [-1.68, 0.72, 0.1], codes: ["T24", "P24"], note: "LPC exit" },
   { part: "hpc", at: [-0.32, 0.56, 0.1], codes: ["T30", "Ps30", "Nc"], note: "HPC exit" },
   { part: "combustor", at: [0.3, 0.72, 0.1], codes: ["Wf", "P40"], note: "burner" },
-  { part: "hpt", at: [1.08, 0.64, 0.1], codes: ["T48"], note: "HPT exit" },
-  { part: "lpt", at: [2.14, 0.98, 0.1], codes: ["T50", "P50"], note: "LPT exit" },
+  { part: "hpt", at: [1.08, -0.64, 0.1], codes: ["T48"], note: "HPT exit", down: true },
+  { part: "lpt", at: [2.14, -0.98, 0.1], codes: ["T50", "P50"], note: "LPT exit", down: true },
 ];
 
 export interface EngineScene {
@@ -240,19 +242,28 @@ export function mountEngine(el: HTMLElement, labelsEl: HTMLElement): EngineScene
   // Labels: one element per station, positioned from the projected station point.
   const labels = STATIONS.map((s) => {
     const div = document.createElement("div");
-    div.className = "slabel";
+    div.className = s.down ? "slabel down" : "slabel";
     div.innerHTML = `<b>${s.codes.join(" ")}</b><small>${s.note}</small>`;
     labelsEl.appendChild(div);
     return { s, div, v: new THREE.Vector3() };
   });
   let labelOpacity = 0;
 
+  // Phones: engine centred, filling the width. Desktop: engine centred at ~38 % of the width
+  // (a view offset), leaving the right column to the step text.
   let narrow = false;
   let state = { explode: 0, orbit: 0 };
   stage.onResize((w, h) => {
-    narrow = w / h < 0.9;
+    narrow = window.innerWidth <= 760;
+    if (narrow) camera.clearViewOffset();
+    else camera.setViewOffset(w * 1.2, h, w * 0.2, 0, w, h);
     apply();
   });
+  /** Camera distance that fits a projected half-length into `frac` of the canvas width. */
+  function fitDistance(halfLen: number, frac: number): number {
+    const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
+    return (halfLen * 0.5) / (frac * tanH);
+  }
 
   function placeLabels() {
     const canvas = stage.renderer.domElement;
@@ -264,7 +275,8 @@ export function mountEngine(el: HTMLElement, labelsEl: HTMLElement): EngineScene
       const x = ox + ((l.v.x + 1) / 2) * stage.size.w;
       const y = oy + ((1 - l.v.y) / 2) * stage.size.h;
       const hgt = l.div.offsetHeight;
-      l.div.style.transform = `translate(${x - 4}px, ${y - hgt + 4}px)`;
+      const ty = l.s.down ? y - 4 : y - hgt + 4;
+      l.div.style.transform = `translate(${x - 4}px, ${ty}px)`;
       l.div.style.opacity = String(labelOpacity);
     }
   }
@@ -278,13 +290,13 @@ export function mountEngine(el: HTMLElement, labelsEl: HTMLElement): EngineScene
     // Camera: three-quarter view from the front left, swinging round as the steps advance.
     const az = THREE.MathUtils.degToRad(-58 + 26 * state.orbit);
     const el_ = THREE.MathUtils.degToRad(22 - 8 * state.orbit);
-    const dist = (narrow ? 15.5 : 9.6) + 1.4 * e;
+    const dist = fitDistance(2.9 + 1.9 * e, narrow ? 0.5 : 0.27);
     camera.position.set(
       dist * Math.cos(el_) * Math.sin(az) * -1,
       dist * Math.sin(el_),
       dist * Math.cos(el_) * Math.cos(az),
     );
-    camera.lookAt(narrow ? 0.0 : 0.15, narrow ? 0.0 : -0.1, 0);
+    camera.lookAt(0, -0.05, 0);
     root.updateMatrixWorld(true);
     stage.render();
     placeLabels();

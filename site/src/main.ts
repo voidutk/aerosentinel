@@ -51,13 +51,38 @@ $$<HTMLAnchorElement>('a[href^="#"]').forEach((a) =>
 
 /* ---------- 1 Hero ---------- */
 const fanEl = $(".hero__canvas");
-const startFan = () =>
+/**
+ * True when WebGL runs on a software rasteriser (SwiftShader, llvmpipe: no GPU, as in headless
+ * test browsers and some VMs). There the hero keeps its static poster image instead of a live
+ * render, and the other scenes draw static frames, so the page stays responsive.
+ */
+function softwareGL(): boolean {
+  if (new URLSearchParams(location.search).has("gl")) return false; // ?gl forces WebGL
+  try {
+    const gl = document.createElement("canvas").getContext("webgl");
+    if (!gl) return true;
+    const ext = gl.getExtension("WEBGL_debug_renderer_info");
+    const name = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return /swiftshader|llvmpipe|software|basic render/i.test(name);
+  } catch {
+    return true;
+  }
+}
+let soft = false;
+const startFan = () => {
+  soft = softwareGL();
+  if (soft) return;
   import("./scenes/fan").then(({ mountFan }) => {
     mountFan(fanEl, { animate: motion });
-    if (motion) gsap.from(fanEl.querySelector("canvas"), { autoAlpha: 0, duration: 1.6, ease: "power2.out" });
+    gsap.from(fanEl.querySelector("canvas"), { autoAlpha: 0, duration: motion ? 1.6 : 0, ease: "power2.out" });
   });
-if ("requestIdleCallback" in window) requestIdleCallback(() => startFan(), { timeout: 600 });
-else setTimeout(startFan, 200);
+};
+// After load and idle: the poster is the first paint, the live fan replaces it.
+window.addEventListener("load", () => {
+  if ("requestIdleCallback" in window) requestIdleCallback(startFan, { timeout: 1500 });
+  else setTimeout(startFan, 300);
+});
 
 if (motion) {
   const tl = gsap.timeline({
@@ -97,7 +122,11 @@ const RING: [number, number][] = [
 ];
 const NS = "http://www.w3.org/2000/svg";
 const spokes = tags.map(() => svg.appendChild(document.createElementNS(NS, "line")));
-const ring = RING.map(() => svg.appendChild(document.createElementNS(NS, "line")));
+const ring = RING.map(() => {
+  const l = svg.appendChild(document.createElementNS(NS, "line"));
+  l.classList.add("ring");
+  return l;
+});
 const dots = tags.map(() => {
   const c = svg.appendChild(document.createElementNS(NS, "circle"));
   c.setAttribute("r", "2.5");
@@ -278,6 +307,14 @@ if (motion) {
   });
 }
 
+/* Nav brand turns ink while the light section sits under it. */
+ScrollTrigger.create({
+  trigger: ".honest",
+  start: "top 40px",
+  end: "bottom 40px",
+  toggleClass: { targets: ".nav", className: "nav--light" },
+});
+
 /* ---------- 6 Big numbers: count up once ---------- */
 if (motion) {
   $$("[data-count]").forEach((el) => {
@@ -309,7 +346,7 @@ if (config.AIRLINER_GLB && config.AIRLINER_CREDIT) credit.textContent = config.A
 whenNear($(".close"), "80% 0px", () =>
   import("./scenes/airliner").then(({ mountAirliner }) =>
     mountAirliner($(".close__canvas"), {
-      animate: motion,
+      animate: motion && !soft,
       glb: config.AIRLINER_GLB ? `${import.meta.env.BASE_URL}${config.AIRLINER_GLB}` : null,
     }),
   ),

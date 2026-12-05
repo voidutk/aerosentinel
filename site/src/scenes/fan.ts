@@ -64,10 +64,10 @@ function spiral(): THREE.BufferGeometry {
   for (let i = 0; i <= 80; i++) {
     const u = i / 80;
     const r = HUB * 1.03 * Math.sin((Math.PI / 2) * Math.pow(u, 0.62));
-    const a = u * Math.PI * 1.6;
+    const a = u * Math.PI * 2.2;
     pts.push(new THREE.Vector3(r * Math.cos(a), r * Math.sin(a), 0.425 * (1 - u) + 0.004));
   }
-  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 120, 0.009, 6, false);
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 160, 0.0042, 6, false);
 }
 
 /** Nacelle inlet: a rounded lip and the inner duct wall. */
@@ -91,7 +91,7 @@ export function mountFan(el: HTMLElement, opts: { animate: boolean }): void {
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.32;
+  scene.environmentIntensity = 0.55;
   scene.fog = new THREE.Fog(0x0a0a0b, 2.2, 5.2);
 
   const metal = new THREE.MeshStandardMaterial({
@@ -112,7 +112,7 @@ export function mountFan(el: HTMLElement, opts: { animate: boolean }): void {
   rotor.add(blades);
   const cone = new THREE.Mesh(
     spinner(),
-    new THREE.MeshStandardMaterial({ color: 0x1c1e22, metalness: 0.85, roughness: 0.22 }),
+    new THREE.MeshStandardMaterial({ color: 0x4a4f57, metalness: 0.9, roughness: 0.24 }),
   );
   rotor.add(cone);
   rotor.add(new THREE.Mesh(spiral(), new THREE.MeshBasicMaterial({ color: 0xf2f0eb })));

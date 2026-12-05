@@ -178,20 +178,19 @@ export async function mountAirliner(
 
   // Heading towards the viewer's right, seen from slightly below and in front. Euler order
   // YXZ: yaw first, then bank (X) and pitch (Z) about the aircraft's own axes.
-  const HEADING = -0.62;
+  const HEADING = -0.92;
   plane.rotation.order = "YXZ";
   plane.rotation.y = HEADING;
-  const look = new THREE.Vector3();
+  // Fit the aircraft to the canvas width and float it in the upper part of the sky
+  // (a vertical view offset), seen from slightly below and in front.
   stage.onResize((w, h) => {
-    const narrow = w / h < 0.9;
-    if (narrow) {
-      camera.position.set(0, -1.4, 19);
-      look.set(0, -2.6, 0);
-    } else {
-      camera.position.set(0, -1.2, 15.5);
-      look.set(-0.6, -1.5, 0);
-    }
-    camera.lookAt(look);
+    const narrow = window.innerWidth <= 760;
+    const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
+    const d = Math.max((3.7 * 0.5) / ((narrow ? 0.28 : 0.27) * tanH), 9);
+    const el = THREE.MathUtils.degToRad(-11);
+    camera.position.set(0, d * Math.sin(el), d * Math.cos(el));
+    camera.lookAt(0, 0, 0);
+    camera.setViewOffset(w, h * 1.4, 0, h * (narrow ? 0.46 : 0.42), w, h);
   });
 
   stage.onFrame((_dt, t) => {

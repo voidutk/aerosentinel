@@ -2,7 +2,8 @@
 
 Serves the built site (``site/dist``, from ``npm run build``) with ``vite preview`` on a free
 port, or uses ``--url``. With headless Chromium (Playwright) it writes
-``reports/figures/site/<section>_<device>.png``, reduced-motion shots of the hero and engine,
+``reports/figures/site/<section>_<device>.png`` (with ``?gl``, so the live WebGL scenes
+render even on this GPU-less software rasteriser), reduced-motion shots of the hero and engine,
 and with ``--gif`` (ffmpeg on PATH) ``reports/figures/site/scroll.gif``.
 
 Usage::
@@ -93,7 +94,7 @@ def shoot(base: str, browser_args: list[str]) -> list[Path]:
         for device, (w, h) in DEVICES.items():
             ctx = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=1)
             page = ctx.new_page()
-            page.goto(base, wait_until="networkidle")
+            page.goto(base + "?gl", wait_until="networkidle")
             page.wait_for_timeout(2500)
             # Walk down once so lazy scenes mount and one-shot reveals fire, then shoot.
             for name, y in shots(page):
@@ -106,7 +107,7 @@ def shoot(base: str, browser_args: list[str]) -> list[Path]:
             ctx.close()
         ctx = browser.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
         page = ctx.new_page()
-        page.goto(base, wait_until="networkidle")
+        page.goto(base + "?gl", wait_until="networkidle")
         page.wait_for_timeout(2000)
         for name, sel in (("rm-hero", None), ("rm-engine", ".engine")):
             go(page, 0.0 if sel is None else top_of(page, sel))
@@ -130,7 +131,7 @@ def scroll_gif(base: str, browser_args: list[str], seconds: float = 22.0) -> Pat
             record_video_size={"width": 1280, "height": 800},
         )
         page = ctx.new_page()
-        page.goto(base, wait_until="networkidle")
+        page.goto(base + "?gl", wait_until="networkidle")
         page.wait_for_timeout(2500)
         total = float(page.evaluate("document.documentElement.scrollHeight - innerHeight"))
         steps = int(seconds * 10)
@@ -145,18 +146,52 @@ def scroll_gif(base: str, browser_args: list[str], seconds: float = 22.0) -> Pat
         assert video is not None
         src = Path(video.path())
         gif = OUT / "scroll.gif"
+        mp4 = OUT / "scroll.mp4"
         vf = (
-            "fps=10,scale=640:-1:flags=lanczos,split[a][b];"
-            "[a]palettegen=max_colors=64:stats_mode=diff[p];"
-            "[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle"
+            "fps=6,scale=440:-1:flags=lanczos,split[a][b];"
+            "[a]palettegen=max_colors=32:stats_mode=diff[p];"
+            "[b][p]paletteuse=dither=none:diff_mode=rectangle"
         )
         subprocess.run(
             ["ffmpeg", "-y", "-loglevel", "error", "-ss", "2.2", "-i", str(src), "-vf", vf,
              str(gif)],
             check=True,
         )  # fmt: skip
-    print(f"{gif.relative_to(ROOT)} ({gif.stat().st_size / 1e6:.1f} MB)")
+        subprocess.run(
+            ["ffmpeg", "-y", "-loglevel", "error", "-ss", "2.2", "-i", str(src), "-vf",
+             "scale=960:-2", "-c:v", "libx264", "-crf", "30", "-preset", "slow", "-pix_fmt",
+             "yuv420p", "-movflags", "+faststart", "-an", str(mp4)],
+            check=True,
+        )  # fmt: skip
+    for f in (gif, mp4):
+        print(f"{f.relative_to(ROOT)} ({f.stat().st_size / 1e6:.1f} MB)")
     return gif
+
+
+def poster(base: str, browser_args: list[str]) -> Path:
+    """Render the live fan (forced with ?gl) and save it as the hero's static poster.
+
+    The page shows this image first, and keeps it where WebGL is software-rendered.
+    """
+    from PIL import Image
+
+    out = SITE / "public" / "hero-poster.webp"
+    with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
+        browser = pw.chromium.launch(args=browser_args)
+        page = browser.new_page(viewport={"width": 1600, "height": 1000})
+        page.goto(base + "?gl", wait_until="networkidle")
+        page.wait_for_selector(".hero__canvas canvas", timeout=30_000)
+        page.wait_for_timeout(3500)
+        page.add_style_tag(
+            content=".hero__title,.hero__meta,.hero__scroll,.hero__shade,.nav"
+            "{visibility:hidden!important}.hero__canvas{background:#0a0a0b!important}"
+        )
+        png = Path(tmp) / "poster.png"
+        page.locator(".hero__canvas").screenshot(path=str(png))
+        browser.close()
+        Image.open(png).convert("RGB").save(out, "WEBP", quality=72, method=6)
+    print(f"{out.relative_to(ROOT)} ({out.stat().st_size / 1e3:.0f} KB)")
+    return out
 
 
 def main() -> int:
@@ -167,6 +202,9 @@ def main() -> int:
         "--gif", action="store_true", help="also record reports/figures/site/scroll.gif"
     )
     ap.add_argument("--gif-only", action="store_true", help="record the GIF, skip screenshots")
+    ap.add_argument(
+        "--poster", action="store_true", help="only re-render site/public/hero-poster.webp"
+    )
     args = ap.parse_args()
     if not (SITE / "dist" / "index.html").exists() and args.url is None:
         raise SystemExit("site/dist missing: run (cd site && npm run build) first")
@@ -189,6 +227,9 @@ def main() -> int:
         base = f"http://127.0.0.1:{port}/aerosentinel/"
     try:
         wait_http(base)
+        if args.poster:
+            poster(base, browser_args)
+            return 0
         if not args.gif_only:
             shoot(base, browser_args)
         if args.gif or args.gif_only:

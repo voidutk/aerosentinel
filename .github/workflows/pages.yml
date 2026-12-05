@@ -1,0 +1,68 @@
+name: Landing page
+
+# Builds site/ (numbers generated from reports/results by scripts/make_site_data.py) on every
+# PR that touches it; deploys to GitHub Pages on pushes to main.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "reports/results/**"
+      - "reports/figures/**"
+      - "scripts/make_site_data.py"
+      - ".github/workflows/pages.yml"
+  pull_request:
+    paths:
+      - "site/**"
+      - "reports/results/**"
+      - "reports/figures/**"
+      - "scripts/make_site_data.py"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      # The committed data.json must match the results files; the build regenerates it anyway.
+      - name: Site data is current
+        run: python3 scripts/make_site_data.py --check
+      - name: Install
+        working-directory: site
+        run: npm ci
+      - name: Build (type-check, bundle, 3 MB page-weight check)
+        working-directory: site
+        run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/dist
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

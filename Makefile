@@ -1,6 +1,7 @@
 # AeroSentinel — common tasks. Every target runs through uv (never pip).
 .PHONY: setup data-cmapss data-ncmapss test test-all lint train report app api \
-	export package-models fetch-models bench bundle docker-build docker-run space screenshots
+	export package-models fetch-models bench bundle docker-build docker-run space screenshots \
+	site-data site site-dev site-screens
 
 setup:
 	uv sync
@@ -75,3 +76,18 @@ space:
 # Playwright screenshots of every dashboard view (+ replay GIF with ffmpeg).
 screenshots:
 	uv run python scripts/screenshot_dashboard.py --gif
+
+# --- Phase 6b: landing page (site/) --------------------------------------------
+# Every number on the page: reports/results -> site/data.json.
+site-data:
+	python3 scripts/make_site_data.py
+
+site:
+	cd site && npm ci && npm run build
+
+site-dev:
+	cd site && npm run dev
+
+# Playwright screenshots of every section (+ scroll GIF) into reports/figures/site/.
+site-screens:
+	uv run python scripts/screenshot_site.py --gif
