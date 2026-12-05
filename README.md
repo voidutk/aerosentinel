@@ -1094,7 +1094,7 @@ Replay: [`reports/figures/dashboard/replay.gif`](reports/figures/dashboard/repla
 
 ### Run the API and the dashboard
 
-The exported model (`models/serve/`, about 110 MB, gitignored) is published as an asset of the [v0.6 release](https://github.com/voidutk/aerosentinel/releases/tag/v0.6). `make fetch-models` downloads it and checks its SHA-256 against `configs/serve_models.json`. It then checks every file against the model's manifest and installs it to `models/serve/`. No data, training or torch is needed.
+The exported model (`models/serve/`, about 110 MB, gitignored) is published as an asset of the model release [`models-2026.12`](https://github.com/voidutk/aerosentinel/releases/tag/models-2026.12). Model releases (`models-YYYY.MM`) are tagged separately from code releases (`vX.Y`), so a code release does not re-upload an unchanged model. `make fetch-models` downloads it and checks its SHA-256 against `configs/serve_models.json`. It then checks every file against the model's manifest and installs it to `models/serve/`. No data, training or torch is needed.
 
 ```bash
 git clone https://github.com/voidutk/aerosentinel && cd aerosentinel
@@ -1144,7 +1144,7 @@ The Space builds the image and serves the dashboard on CPU basic hardware. To te
 - **Inputs.** `/predict` takes `[B, 64, 18]`, the windows of one flight, rather than one `[T, 18]` window. B = 1 is accepted, but intervals are calibrated on the per-flight median of all windows.
 - **Attribution.** Attributions are occlusion against the healthy baseline, not the Phase 4 TreeSHAP; the image has no LightGBM.
 - **One run.** The service and the dashboard use one seed and one calibration draw (seed 0, draw 0). Every Phase 4/5 table averages 3 seeds and 20 draws.
-- **Client-fitted baselines.** These are not bit-identical to the training fit (H28). They also take a minute or more of CPU per engine, so `POST /baseline` is a one-off per engine, not a per-request call.
+- **Client-fitted baselines.** These are not bit-identical to the training fit (H28). `POST /baseline` currently takes about 2 minutes per engine: the benchmark's median was 138 s over 8 engines, measured while other jobs loaded the machine. That is acceptable for a demo, where the client calls it once per engine and keeps the artifact. It is not acceptable for production, which would need a faster fit, such as fewer steps, early stopping or a subsample of rows, or an asynchronous job queue.
 - **Validation.** Inputs outside the training range (dev data ± 25 %) are rejected with 422. Inputs inside it can still be unlike anything in training.
 - **Data.** Simulated degradation and illustrative costs; not for operational use.
 

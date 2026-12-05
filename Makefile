@@ -42,7 +42,7 @@ api:
 
 # --- Phase 6: serving ---------------------------------------------------------
 IMAGE ?= aerosentinel-api:0.6
-MODEL_VERSION ?= v0.6
+MODEL_VERSION ?= models-2026.12
 
 # Download + verify the exported model from the GitHub release (no data or training needed).
 fetch-models:

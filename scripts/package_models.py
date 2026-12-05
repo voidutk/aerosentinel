@@ -3,7 +3,7 @@
 Usage::
 
     uv run python -m aerosentinel.serve.export_onnx     # writes models/serve
-    python3 scripts/package_models.py --version v0.6    # dist/<asset> + configs/serve_models.json
+    python3 scripts/package_models.py --version models-2026.12  # dist/ + configs/serve_models.json
 
 Then upload ``dist/<asset>`` to the GitHub release ``<version>`` (README, "Serving and demo").
 The tarball is deterministic (sorted members, zero mtimes and owners), so re-packing the
@@ -55,11 +55,13 @@ def pack(src: Path, dest: Path) -> None:
 def main() -> int:
     """CLI."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--version", required=True, help="release tag, e.g. v0.6")
+    ap.add_argument(
+        "--version", required=True, help="model release tag, e.g. models-2026.12 (not a vX.Y tag)"
+    )
     ap.add_argument("--src", type=Path, default=ROOT / "models" / "serve")
     args = ap.parse_args()
     manifest = json.loads((args.src / "manifest.json").read_text())
-    asset = f"aerosentinel-serve-models-{args.version}.tar.gz"
+    asset = f"aerosentinel-serve-{args.version}.tar.gz"
     dest = ROOT / "dist" / asset
     pack(args.src, dest)
     digest = _sha256(dest)

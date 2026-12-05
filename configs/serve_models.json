@@ -1,7 +1,7 @@
 {
- "version": "v0.6",
- "asset": "aerosentinel-serve-models-v0.6.tar.gz",
- "url": "https://github.com/voidutk/aerosentinel/releases/download/v0.6/aerosentinel-serve-models-v0.6.tar.gz",
+ "version": "models-2026.12",
+ "asset": "aerosentinel-serve-models-2026.12.tar.gz",
+ "url": "https://github.com/voidutk/aerosentinel/releases/download/models-2026.12/aerosentinel-serve-models-2026.12.tar.gz",
  "sha256": "4ceea019e8086677c51881f93dd60cbb610c8cb0551a547e62df2295456cb2b3",
  "size_bytes": 25200560,
  "model_id": "df87a4d86bf68616",
