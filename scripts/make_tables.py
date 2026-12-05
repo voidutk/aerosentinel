@@ -1700,8 +1700,8 @@ def render_serve(results: list[Result]) -> str:
         f"{sv['calibration_draw']}, α = 0.10), {rep['n_engines']} test engines, "
         f"{rep['n_cycles']:,} cycles | max abs diff lower {md['lower']:.1e}, "
         f"median {md['median']:.1e}, upper "
-        f"{md['upper']:.1e} cycles; same decision on {100 * rep['decision_agreement']:.1f} % of "
-        "cycles |",
+        f"{md['upper']:.1e} cycles ({rep['rows_over_1e-4']} cycles differ by > 1e-4); same "
+        f"decision on {100 * rep['decision_agreement']:.1f} % of cycles |",
         f"| Numpy-refit baseline (`POST /baseline`) vs training baseline, {len(ref['engines'])} "
         f"test engines | median RUL moves {ref['mean_abs_diff_median']:.2f} cycles on average "
         f"(max {ref['max_abs_diff_median']:.2f}); lower bound {ref['mean_abs_diff_lower']:.2f}; "
@@ -1715,8 +1715,52 @@ def render_serve(results: list[Result]) -> str:
         f"{_ms(lat['full_cycle_predict'])} ms |",
         f"| Latency, batch 1 `POST /predict` over HTTP to the Docker container, p50 / p95 | "
         f"{_ms(http.get('batch1_predict'))} ms |",
-        f"| API image size (`docker image inspect`) | "
-        f"{'not measured' if not img else str(img['size_mb']) + ' MB'} |",
+        "| API image size, compressed (pull) / unpacked | "
+        + (
+            f"{img['compressed_mb']:.0f} MB / {img['unpacked_mb']:.0f} MB |"
+            if img
+            else "not measured |"
+        ),
+    ]
+    tol = 0.01
+    rep_ok = max(md.values()) <= tol and rep["decision_agreement"] == 1.0
+    par_ok = par["boosters_pass"] and par["baselines_pass"]
+    ref_ok = ref["mean_abs_diff_median"] < 1 and ref["decision_cycle_changes"] <= 1
+    http_p95 = (http.get("batch1_predict") or {}).get("p95_ms")
+    if not img or http_p95 is None:
+        h29, h29_size = "not measured", ""
+    else:
+        fast = lat["batch1_predict"]["p95_ms"] < 50 and http_p95 < 50
+        h29 = "supported" if fast and img["unpacked_mb"] < 500 else "partly supported"
+        h29_size = (
+            f" over HTTP to the container; the image is {img['unpacked_mb']:.0f} MB unpacked "
+            f"({img['compressed_mb']:.0f} MB compressed)"
+        )
+    rep_gap = (
+        ""
+        if rep_ok
+        else f", but the median differs by up to {md['median']:.3f} cycles, above that "
+        f"tolerance ({rep['rows_over_1e-4']} of {rep['n_cycles']:,} cycles differ by more than "
+        "1e-4). The most likely cause, not verified: residuals that differ from the Phase 4 "
+        "ones by float32 rounding put a window feature on the other side of a split threshold "
+        "in a few trees"
+    )
+    findings = [
+        f"- **H26 (parity): {'supported' if par_ok else 'not supported'}.** Max abs diff "
+        f"{par['boosters_max']:.1e} cycles over the 15 boosters and {par['baselines_max']:.1e} "
+        f"over the baselines, against a tolerance of {par['tolerance']:g}.",
+        f"- **H27 (reproduction): {'supported' if rep_ok else 'partly supported'}.** The bounds "
+        f"stay within the {tol:g} tolerance (largest gap {max(md['lower'], md['upper']):.1e} "
+        "cycles) and the decision is the "
+        f"same on {100 * rep['decision_agreement']:.1f} % of cycles{rep_gap}.",
+        f"- **H28 (client-fitted baselines): {'supported' if ref_ok else 'not supported'}.** The "
+        f"numpy refit moves the per-cycle median by {ref['mean_abs_diff_median']:.2f} cycles on "
+        f"average (largest single cycle {ref['max_abs_diff_median']:.1f}) and changes the "
+        f"decision cycle on {ref['decision_cycle_changes']} of {len(ref['engines'])} engines.",
+        f"- **H29 (latency and size): {h29}.** p95 at batch 1 is "
+        f"{lat['batch1_predict']['p95_ms']:.0f} ms in process"
+        + (f" and {http_p95:.0f} ms" if http_p95 is not None else "")
+        + f"{h29_size}.",
     ]
     note = (
         f"Model `{sv['model_id']}`: {sv['n_folds']} fold models x 3 quantile boosters. Windows "
@@ -1724,7 +1768,7 @@ def render_serve(results: list[Result]) -> str:
         f"CPU: {doc['machine']['platform']}; latency over {lat['batch1_predict']['n']} calls after "
         "warm-up. Written by `scripts/benchmark_serving.py`."
     )
-    return "\n".join(rows) + "\n\n" + note
+    return "\n".join(findings) + "\n\n" + "\n".join(rows) + "\n\n" + note
 
 
 TABLES: dict[str, Callable[[list[Result]], str]] = {

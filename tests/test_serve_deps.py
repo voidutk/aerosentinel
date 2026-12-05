@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.metadata
 import subprocess
 import sys
 import tomllib
@@ -25,13 +26,22 @@ def _pins(path: Path) -> dict[str, str]:
 
 @pytest.mark.parametrize("req", ["serve.txt", "space.txt"])
 def test_requirements_match_lock_and_exclude_training_stack(req: str) -> None:
+    """Pins equal the lock's resolution for this interpreter (the images use Python 3.11).
+
+    uv.lock can hold several versions of a package split by Python version (numpy has one
+    for >= 3.12), so the pin must be a locked version *and* the one installed here.
+    """
     lock = tomllib.loads((ROOT / "uv.lock").read_text())
-    locked = {p["name"].lower(): p["version"] for p in lock["package"]}
+    locked: dict[str, set[str]] = {}
+    for p in lock["package"]:
+        locked.setdefault(p["name"].lower(), set()).add(p["version"])
     pins = _pins(ROOT / "requirements" / req)
     assert pins, req
+    assert sys.version_info[:2] == (3, 11), "pins are checked on the image's Python (3.11)"
     for name, version in pins.items():
-        assert locked.get(name) == version, (
-            f"{req}: {name}=={version}, uv.lock has {locked.get(name)}"
+        assert version in locked.get(name, set()), f"{req}: {name}=={version} not in uv.lock"
+        assert importlib.metadata.version(name) == version, (
+            f"{req}: {name}=={version}, but {importlib.metadata.version(name)} is locked for 3.11"
         )
     assert not BANNED & set(pins), f"{req} pulls the training stack: {BANNED & set(pins)}"
 

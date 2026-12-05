@@ -100,3 +100,15 @@ def test_baseline_round_trip(client: TestClient) -> None:
     assert both.status_code == 422
     few = {k: v[:100] for k, v in req.items()}  # rows of one cycle only
     assert client.post("/baseline", json=few).status_code == 422
+
+
+def test_readme_example_request_is_valid() -> None:
+    """The README's curl example (one real DS02-11 window) passes request validation."""
+    import json
+    from pathlib import Path
+
+    from aerosentinel.serve.schemas import PredictRequest
+
+    path = Path(__file__).resolve().parents[1] / "examples" / "predict_ds02-11_cycle40.json"
+    req = PredictRequest.model_validate(json.loads(path.read_text()))
+    assert req.engine_id == "DS02-11" and len(req.windows) == 1

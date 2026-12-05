@@ -231,15 +231,25 @@ def latency_http(url: str, m: ServingModel, cfg: Any, reps: int) -> dict[str, An
 
 
 def image_info(image: str) -> dict[str, Any]:
-    """Size of a local Docker image."""
-    out = subprocess.run(
-        ["docker", "image", "inspect", image, "--format", "{{.Size}}"],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    size = int(out.stdout.strip())
-    return {"image": image, "size_bytes": size, "size_mb": round(size / 1e6, 1)}
+    """Size of a local Docker image: compressed (what a pull downloads) and unpacked.
+
+    ``docker image inspect .Size`` is the compressed content size under the containerd image
+    store; the unpacked size is ``du`` of the container's root filesystem (run as root).
+    """
+
+    def run(*cmd: str) -> str:
+        return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout.strip()
+
+    packed = int(run("docker", "image", "inspect", image, "--format", "{{.Size}}"))
+    du = run("docker", "run", "--rm", "--user", "0", "--entrypoint", "du", image, "-sxb", "/")
+    unpacked = int(du.split()[0])
+    return {
+        "image": image,
+        "compressed_bytes": packed,
+        "compressed_mb": round(packed / 1e6, 1),
+        "unpacked_bytes": unpacked,
+        "unpacked_mb": round(unpacked / 1e6, 1),
+    }
 
 
 def main() -> int:

@@ -92,6 +92,7 @@ dev = [
     "httpx>=0.29.0",
     "mypy>=2.4.1",
     "pandas-stubs>=3.1.0.261029",
+    "playwright>=1.65.3",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]

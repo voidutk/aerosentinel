@@ -1,6 +1,6 @@
 # API image (Dockerfile): onnxruntime only, no torch, no lightgbm.
 # Pins must equal uv.lock (checked by tests/test_serve_deps.py).
-numpy==2.5.5
+numpy==2.4.6
 onnx==1.23.2
 onnxruntime==1.32.0
 fastapi==0.165.0

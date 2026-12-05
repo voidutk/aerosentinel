@@ -1,5 +1,6 @@
 # AeroSentinel — common tasks. Every target runs through uv (never pip).
-.PHONY: setup data-cmapss data-ncmapss test test-all lint train report app api
+.PHONY: setup data-cmapss data-ncmapss test test-all lint train report app api \
+	export package-models fetch-models bench bundle docker-build docker-run space screenshots
 
 setup:
 	uv sync
@@ -38,3 +39,39 @@ app:
 
 api:
 	uv run uvicorn aerosentinel.serve.api:app --reload
+
+# --- Phase 6: serving ---------------------------------------------------------
+IMAGE ?= aerosentinel-api:0.6
+MODEL_VERSION ?= v0.6
+
+# Download + verify the exported model from the GitHub release (no data or training needed).
+fetch-models:
+	python3 scripts/fetch_models.py
+
+# Re-export models/serve from the trained Phase 4 run (needs data + outputs/).
+export:
+	uv run python -m aerosentinel.serve.export_onnx
+
+package-models:
+	python3 scripts/package_models.py --version $(MODEL_VERSION)
+
+bench:
+	uv run python scripts/benchmark_serving.py
+
+bundle:
+	uv run python scripts/build_demo_bundle.py
+
+docker-build:
+	@test -f models/serve/manifest.json || { echo "models/serve missing: run make fetch-models"; exit 2; }
+	docker build -t $(IMAGE) .
+
+docker-run:
+	docker run --rm -p 8000:8000 $(IMAGE)
+
+# Stage the Hugging Face Space (Docker SDK) into build/hf-space/.
+space:
+	python3 scripts/stage_space.py
+
+# Playwright screenshots of every dashboard view (+ replay GIF with ffmpeg).
+screenshots:
+	uv run python scripts/screenshot_dashboard.py --gif

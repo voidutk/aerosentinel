@@ -1,0 +1,62 @@
+{
+ "built_at": "2026-12-05T13:56:44+00:00",
+ "built_by": "scripts/build_demo_bundle.py",
+ "git": {
+  "sha": "a23a9a59bde07a20bc6bafcb369c0bc0d216dbcc",
+  "dirty": true,
+  "paths": [
+   "src",
+   "configs",
+   "pyproject.toml",
+   "uv.lock"
+  ]
+ },
+ "model_id": "df87a4d86bf68616",
+ "experiment": "ncmapss-pooled_lgbm_cqr-single-full-res-caphs-ds10-a10",
+ "seed": 0,
+ "calibration_draw": 0,
+ "lead_time": 5,
+ "plan_horizon": 10,
+ "first_decision_cycle": 6,
+ "alphas": [
+  0.05,
+  0.1,
+  0.2
+ ],
+ "n_engines": 29,
+ "n_cycles": 2173,
+ "attribution": "Occlusion against the healthy baseline: each residual sensor reset to 0 and the fold-mean median re-predicted, on up to 16 evenly spaced windows of the cycle. delta = RUL cycles the sensor's deviation costs.",
+ "intervals": "Unit-level CQR (CV+ over 5 fold models, 45 calibration engines, alpha split 50/50), seed 0 and calibration draw 0 of the Phase 4 pooled run; the README's Phase 4 tables average 3 seeds x 20 draws.",
+ "benchmark": {
+  "n_engines": 29,
+  "n_cycles": 2173,
+  "windows_per_cycle": {
+   "median": 72.0,
+   "min": 4,
+   "max": 197
+  },
+  "max_abs_diff": {
+   "lower": 0.004604912628096258,
+   "median": 0.02066693238168682,
+   "upper": 1.9071120576086287e-06
+  },
+  "rows_over_1e-4": 31,
+  "decision_agreement": 1.0
+ },
+ "sensors": [
+  "T24",
+  "T30",
+  "T48",
+  "T50",
+  "P15",
+  "P2",
+  "P21",
+  "P24",
+  "Ps30",
+  "P40",
+  "P50",
+  "Nf",
+  "Nc",
+  "Wf"
+ ]
+}
