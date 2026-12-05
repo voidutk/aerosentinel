@@ -1667,6 +1667,66 @@ def render_policy_ds02(results: list[Result]) -> str:
     return "\n".join(out)
 
 
+def is_serve(r: Result) -> bool:
+    """True for Phase 6 serving documents; only the serving table reads them."""
+    return str(r.get("setting", "")).startswith("serve")
+
+
+def _ms(stat: dict[str, Any] | None) -> str:
+    return "not measured" if not stat else f"{stat['p50_ms']:.1f} / {stat['p95_ms']:.1f}"
+
+
+def render_serve(results: list[Result]) -> str:
+    """Phase 6: ONNX parity, Phase 4 reproduction, baseline refit, latency, image size."""
+    doc = next((r for r in results if r.get("setting") == "serve-benchmark"), None)
+    if doc is None:
+        return "_Not run yet: `uv run python scripts/benchmark_serving.py`._"
+    par, rep, ref = doc["parity"], doc["phase4_reproduction"], doc["baseline_refit_effect"]
+    lat, http = doc["latency_inprocess"], doc.get("latency_http", {})
+    img = doc.get("image")
+    sv = doc["served"]
+    wpc = rep["windows_per_cycle"]
+    md = rep["max_abs_diff"]
+    rows = [
+        "| Check | Result |",
+        "|---|---|",
+        f"| ONNX vs LightGBM, 15 quantile boosters (max abs diff, {par['n_dev_windows']:,} dev "
+        f"windows) | {par['boosters_max']:.1e} cycles ({'pass' if par['boosters_pass'] else 'FAIL'}"
+        f", tolerance {par['tolerance']:g}) |",
+        f"| ONNX vs torch, {len(par['baseline_max_abs_diff'])} engine baselines (max abs diff "
+        f"of residuals) | {par['baselines_max']:.1e} "
+        f"({'pass' if par['baselines_pass'] else 'FAIL'}) |",
+        f"| Served intervals vs Phase 4 `cqr_unit` (seed {sv['seed']}, draw "
+        f"{sv['calibration_draw']}, α = 0.10), {rep['n_engines']} test engines, "
+        f"{rep['n_cycles']:,} cycles | max abs diff lower {md['lower']:.1e}, "
+        f"median {md['median']:.1e}, upper "
+        f"{md['upper']:.1e} cycles; same decision on {100 * rep['decision_agreement']:.1f} % of "
+        "cycles |",
+        f"| Numpy-refit baseline (`POST /baseline`) vs training baseline, {len(ref['engines'])} "
+        f"test engines | median RUL moves {ref['mean_abs_diff_median']:.2f} cycles on average "
+        f"(max {ref['max_abs_diff_median']:.2f}); lower bound {ref['mean_abs_diff_lower']:.2f}; "
+        f"decision cycle changed on {ref['decision_cycle_changes']} of {len(ref['engines'])}; "
+        f"fit takes {ref['fit_seconds_median']:.0f} s (median) |",
+        f"| Latency, batch 1 (one window + 14-row occlusion attribution), in process, p50 / p95 "
+        f"| {_ms(lat['batch1_predict'])} ms |",
+        f"| Latency, batch 1 without attribution, in process | "
+        f"{_ms(lat['batch1_no_attribution'])} ms |",
+        f"| Latency, one full cycle ({lat['cycle_windows']} windows), in process | "
+        f"{_ms(lat['full_cycle_predict'])} ms |",
+        f"| Latency, batch 1 `POST /predict` over HTTP to the Docker container, p50 / p95 | "
+        f"{_ms(http.get('batch1_predict'))} ms |",
+        f"| API image size (`docker image inspect`) | "
+        f"{'not measured' if not img else str(img['size_mb']) + ' MB'} |",
+    ]
+    note = (
+        f"Model `{sv['model_id']}`: {sv['n_folds']} fold models x 3 quantile boosters. Windows "
+        f"per test cycle: median {wpc['median']:.0f} (min {wpc['min']}, max {wpc['max']}). "
+        f"CPU: {doc['machine']['platform']}; latency over {lat['batch1_predict']['n']} calls after "
+        "warm-up. Written by `scripts/benchmark_serving.py`."
+    )
+    return "\n".join(rows) + "\n\n" + note
+
+
 TABLES: dict[str, Callable[[list[Result]], str]] = {
     "cmapss": render_cmapss_table,
     "cmapss-targets": render_cmapss_targets,
@@ -1693,6 +1753,7 @@ TABLES: dict[str, Callable[[list[Result]], str]] = {
     "policy-ds02": render_policy_ds02,
     "policy-censoring": render_policy_censoring,
     "policy-diag": render_policy_diag,
+    "serve": render_serve,
 }
 
 
@@ -1734,12 +1795,21 @@ def render_readme(
     Phase 4 documents have a different schema; earlier tables never see them. Superseded
     documents feed only the bug-note table.
     """
+    serve = [r for r in results if is_serve(r)]
     policy = [r for r in results if is_policy(r)]
-    results = [r for r in results if not is_policy(r)]
+    results = [r for r in results if not is_policy(r) and not is_serve(r)]
     earlier = [r for r in results if not is_phase4(r)]
     for key, build in TABLES.items():
         phase4 = key.startswith("conformal") or key == "attributions"
-        docs = policy if key.startswith("policy") else results if phase4 else earlier
+        docs = (
+            serve
+            if key == "serve"
+            else policy
+            if key.startswith("policy")
+            else results
+            if phase4
+            else earlier
+        )
         readme = replace_between_markers(readme, key, build(docs))
     if superseded is not None:
         readme = replace_between_markers(

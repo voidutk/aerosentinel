@@ -1015,6 +1015,39 @@ The tuning grids landed on the same values at every cost ratio:
 - The dev OOF intervals (`cqr_unit`) are calibrated leave-unit-out. The other engines' scores come from fold models that may have trained on the engine being scored, so dev is not fully out of sample for calibration.
 - C-MAPSS is excluded (censored test trajectories, see above). DS02 is illustrative (3 engines, no coverage guarantee).
 
+## Serving and demo (Phase 6)
+
+Phase 6 (SPEC §9) ships the Phase 4 pooled model: an ONNX graph of the quantile LightGBM with its unit-level conformal calibration, a stateless FastAPI service in a torch-free Docker image, and a Streamlit "Fleet Control Room" that replays the pooled test engines from a precomputed bundle.
+
+**Phase 6 pre-registered hypotheses.** These were written and committed before `scripts/benchmark_serving.py` ran (see the commit that adds this paragraph). One observation came before them: the parity gate on 2 boosters, and a spot check of the served intervals on 2 test engines (bounds within 2e-6 cycles, median within 1.9e-3). Each hypothesis is checked in the Findings, whatever the result.
+- **H26 (parity).** Each of the 15 exported quantile boosters matches `Booster.predict`, and each of the 29 exported engine baselines matches the torch residuals, with max abs diff < 1e-4.
+- **H27 (reproduction).** On every cycle ≥ 6 of the 29 pooled test engines, the served lower bound, median and upper bound equal the Phase 4 `cqr_unit` intervals (seed 0, draw 0, α = 0.10) to within 0.01 cycles, and the removal decision (lower ≤ L) is the same on every cycle.
+- **H28 (client-fitted baselines).** A baseline refit without torch (`POST /baseline`) instead of the training-time torch fit moves the per-cycle median by less than 1 cycle on average (mean abs over cycles and engines, 8 test engines). It changes the conformal decision cycle on at most 1 of the 8.
+- **H29 (latency and size).** One `/predict` at batch 1 (one window, with attributions) has p95 < 50 ms in process and over HTTP to the container on this CPU. The API image is < 500 MB.
+
+**What is served.**
+- **Model:** seed 0 of `ncmapss-pooled_lgbm_cqr-single-full-res-caphs-ds10-a10`: 5 fold models × 3 quantile boosters (0.05 / 0.5 / 0.95), one ONNX graph `features [N, 192] → [N, 5, 3]`.
+  - The Phase 4 tables average 3 seeds and 20 calibration draws. The service is one seed and one draw (draw 0), so its intervals equal those of one Phase 4 run, not the averaged numbers.
+- **Calibration:** the 45 dev engines' out-of-fold, cycle-level CQR scores of draw 0 (one random cycle per engine). Test bounds are CV+ over the 5 fold models, exactly as in Phase 4. α ∈ {0.05, 0.10, 0.20} is split per the SPEC §6 rule: 45 < 60 engines, so α/2 per tail.
+- **Inputs:** the windows of one flight, `[B, 64, 18]`. The 18 channels are the 4 flight descriptors W then the 14 sensors X_s, one sample per 10 s (the 1 Hz data downsampled by 10).
+  - The service computes the residual channels from the engine's healthy baseline, then the 192 window features, then the per-cycle median of every fold model's window quantiles.
+  - Intervals are calibrated per cycle. Sending every window of the flight (stride 10) is the calibrated use; a single window is accepted, but its median is noisier.
+- **Decision:** `remove` iff the lower bound ≤ L = 5, the Phase 5 conformal policy. The status chip is `pull_now` (remove), `plan` (lower bound ≤ L + 10) or `ok`. The `plan` margin is for display only; it was not tuned.
+- **Top sensors:** occlusion against the healthy baseline. Each residual channel is reset to 0, its healthy value, and the change in the median prediction is measured: 14 extra rows per window in the same ONNX call.
+  - This is not the Phase 4 TreeSHAP; the service has no LightGBM.
+  - The reported `delta_cycles` is how many cycles of predicted RUL that sensor's deviation costs.
+
+**Why a custom LightGBM → ONNX converter.** onnxmltools 1.16 stores thresholds and leaf values in float32 and sums 15 000+ trees in float32. On the largest pooled booster (19 998 trees) that gave a max abs diff of 0.06 cycles, against 3.6e-6 on a 108-tree booster. `aerosentinel.serve.lgbm_onnx` instead writes an `ai.onnx.ml` opset-3 `TreeEnsembleRegressor` with float64 thresholds, leaf values and input, so every comparison is the one LightGBM makes. All 15 boosters share one operator, with one output column per booster. Unsupported features (categorical splits, `zero_as_missing`, non-identity objectives) raise instead of converting silently.
+
+**Statelessness and engine baselines.** The residual channels need each engine's healthy baseline, a small MLP fit on its own first 5 cycles. The service keeps no state:
+- `POST /baseline` takes rows of an engine's first 5 flights (≤ 20 000 rows, any rate) and returns a JSON artifact (weights and standardization, about 110 kB). The client stores it and sends it with every `POST /predict` for that engine; the service builds the ONNX graph from it, with a cache.
+- The fit is a numpy port of the training fit, with the same rows, architecture, optimizer and schedule, so the image needs no torch. It is not bit-identical (H28 measures the effect).
+- The 29 bundled demo engines can be named by `engine_id` (`GET /engines`); their training-time baselines ship as ONNX. An unknown id returns 404.
+
+<!-- results:serve:start -->
+_Not run yet: `uv run python scripts/benchmark_serving.py`._
+<!-- results:serve:end -->
+
 ## Protocol (C-MAPSS)
 
 - **Data:** NASA C-MAPSS (Saxena & Goebel 2008), downloaded from the primary NASA S3 URL by `scripts/download_data.py cmapss`. SHA256 checksums are in `configs/data_checksums.txt`.

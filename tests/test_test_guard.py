@@ -78,6 +78,14 @@ TEST_OPENERS = {
         "the committed pre-registration check"
     ),
     "src/aerosentinel/data/ncmapss.py": "W-only accessor for the EDA altitude figure",
+    "src/aerosentinel/serve/export_onnx.py": (
+        "Phase 6 export of the demo engines' (pooled test engines') training-time healthy "
+        "baselines, plus their ONNX parity on W/X_s rows; never Y or hs"
+    ),
+    "src/aerosentinel/serve/replay.py": (
+        "Phase 6 replay of the already-evaluated pooled test engines (W/X_s windows, flight "
+        "profiles) for the demo bundle, the serving benchmark and the reproduction test"
+    ),
     "scripts/prepare_ncmapss.py": (
         "label-free per-unit derivations: cruise runs (W) and healthy-baseline residuals "
         "(W, X_s and the unit's own cycles 1-5); never Y or hs"

@@ -27,3 +27,6 @@ multirun/
 # Local secrets / settings
 .env
 .claude/settings.local.json
+
+# Exported serving model (published as a GitHub release asset; `make fetch-models`)
+/models/
