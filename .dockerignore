@@ -1,0 +1,7 @@
+# Allowlist: the API image needs the serve requirements, the package source and the model.
+*
+!requirements/serve.txt
+!src/aerosentinel/**
+!models/serve/**
+**/__pycache__
+**/*.pyc

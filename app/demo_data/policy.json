@@ -1,0 +1,431 @@
+{
+ "5": {
+  "rows": [
+   {
+    "key": "fixed_subset",
+    "policy": "Fixed interval, T* per subset",
+    "cost": 1.4571175950486295,
+    "cost_std_seeds": 0.0,
+    "cost_ci": [
+     1.1737400530503979,
+     1.8417440318302387
+    ],
+    "failure_pct": 6.896551724137931,
+    "failure_ci_pct": [
+     0.0,
+     17.24137931034483
+    ],
+    "waste": 14.137931034482758,
+    "saving_vs_subset_pct": null
+   },
+   {
+    "key": "fixed_pooled",
+    "policy": "Fixed interval, pooled T*",
+    "cost": 1.5322723253757737,
+    "cost_std_seeds": 0.0,
+    "cost_ci": [
+     1.2537466843501324,
+     1.907603890362511
+    ],
+    "failure_pct": 6.896551724137931,
+    "failure_ci_pct": [
+     0.0,
+     17.24137931034483
+    ],
+    "waste": 20.0,
+    "saving_vs_subset_pct": null
+   },
+   {
+    "key": "point",
+    "policy": "Point threshold, OOF-tuned margin",
+    "cost": 1.0711759504862954,
+    "cost_std_seeds": 0.007017907986908561,
+    "cost_ci": [
+     1.061450044208665,
+     1.0813439434129088
+    ],
+    "failure_pct": 0.0,
+    "failure_ci_pct": [
+     0.0,
+     0.0
+    ],
+    "waste": 5.551724137931035,
+    "saving_vs_subset_pct": {
+     "estimate": 26.48665048543688,
+     "lo": 8.846771503283932,
+     "hi": 41.73014113471258
+    }
+   },
+   {
+    "key": "conformal_a05",
+    "policy": "Conformal lower bound, \u03b1 = 0.05",
+    "cost": 1.1343796050692603,
+    "cost_std_seeds": 0.005204119150492511,
+    "cost_ci": [
+     1.1198629531388153,
+     1.1515198570586502
+    ],
+    "failure_pct": 0.22988505747126436,
+    "failure_ci_pct": [
+     0.0,
+     0.6321839080459771
+    ],
+    "waste": 9.764367816091953,
+    "saving_vs_subset_pct": {
+     "estimate": 22.14906957928802,
+     "lo": 3.362048917834435,
+     "hi": 38.55539296144503
+    }
+   },
+   {
+    "key": "conformal_a10",
+    "policy": "Conformal lower bound, \u03b1 = 0.10",
+    "cost": 1.11070586501621,
+    "cost_std_seeds": 0.007404599452335721,
+    "cost_ci": [
+     1.0677696728558796,
+     1.1697358532272328
+    ],
+    "failure_pct": 1.1494252873563218,
+    "failure_ci_pct": [
+     0.0,
+     2.7586206896551726
+    ],
+    "waste": 5.0488505747126435,
+    "saving_vs_subset_pct": {
+     "estimate": 23.773766181229774,
+     "lo": 4.444736273919636,
+     "hi": 39.974150604497204
+    }
+   },
+   {
+    "key": "conformal_a20",
+    "policy": "Conformal lower bound, \u03b1 = 0.20",
+    "cost": 1.3734748010610078,
+    "cost_std_seeds": 0.021591113203810793,
+    "cost_ci": [
+     1.1129301134689065,
+     1.693923703212496
+    ],
+    "failure_pct": 8.505747126436782,
+    "failure_ci_pct": [
+     1.8965517241379306,
+     16.612068965517224
+    ],
+    "waste": 2.593103448275862,
+    "saving_vs_subset_pct": {
+     "estimate": 5.740291262135913,
+     "lo": -30.686531007331475,
+     "hi": 31.777967768796916
+    }
+   },
+   {
+    "key": "oracle",
+    "policy": "Oracle (removal exactly at t_fail)",
+    "cost": 1.0,
+    "cost_std_seeds": 0.0,
+    "cost_ci": [
+     1.0,
+     1.0
+    ],
+    "failure_pct": 0.0,
+    "failure_ci_pct": [
+     0.0,
+     0.0
+    ],
+    "waste": 0.0,
+    "saving_vs_subset_pct": null
+   }
+  ],
+  "assumptions": "Illustrative costs: planned removal C_p = 1; unscheduled failure C_f = ratio x C_p (replaces the removal, no waste); each cycle of life thrown away costs C_p / typical life, with typical life = median dev-unit lifetime.",
+  "typical_life": 78.0,
+  "n_engines": 29,
+  "source": "reports/results/ncmapss-pooled_lgbm_policy-cqr-unit-cf5-l5.json"
+ },
+ "10": {
+  "rows": [
+   {
+    "key": "fixed_subset",
+    "policy": "Fixed interval, T* per subset",
+    "cost": 1.8019451812555258,
+    "cost_std_seeds": 0.0,
+    "cost_ci": [
+     1.1737400530503979,
+     2.70381299734748
+    ],
+    "failure_pct": 6.896551724137931,
+    "failure_ci_pct": [
+     0.0,
+     17.24137931034483
+    ],
+    "waste": 14.137931034482758,
+    "saving_vs_subset_pct": null
+   },
+   {
+    "key": "fixed_pooled",
+    "policy": "Fixed interval, pooled T*",
+    "cost": 1.8770999115826703,
+    "cost_std_seeds": 0.0,
+    "cost_ci": [
+     1.2537466843501324,
+     2.7696728558797523
+    ],
+    "failure_pct": 6.896551724137931,
+    "failure_ci_pct": [
+     0.0,
+     17.24137931034483
+    ],
+    "waste": 20.0,
+    "saving_vs_subset_pct": null
+   },
+   {
+    "key": "point",
+    "policy": "Point threshold, OOF-tuned margin",
+    "cost": 1.0711759504862954,
+    "cost_std_seeds": 0.007017907986908561,
+    "cost_ci": [
+     1.061450044208665,
+     1.0813439434129088
+    ],
+    "failure_pct": 0.0,
+    "failure_ci_pct": [
+     0.0,
+     0.0
+    ],
+    "waste": 5.551724137931035,
+    "saving_vs_subset_pct": {
+     "estimate": 40.55446516192344,
+     "lo": 8.846771503283932,
+     "hi": 60.32667178530979
+    }
+   },
+   {
+    "key": "conformal_a05",
+    "policy": "Conformal lower bound, \u03b1 = 0.05",
+    "cost": 1.1458738579428234,
+    "cost_std_seeds": 0.010170139062839624,
+    "cost_ci": [
+     1.1222257220748602,
+     1.1792532419687591
+    ],
+    "failure_pct": 0.22988505747126436,
+    "failure_ci_pct": [
+     0.0,
+     0.6321839080459771
+    ],
+    "waste": 9.764367816091953,
+    "saving_vs_subset_pct": {
+     "estimate": 36.40906117108274,
+     "lo": 2.1521001940476765,
+     "hi": 57.83057625199997
+    }
+   },
+   {
+    "key": "conformal_a10",
+    "policy": "Conformal lower bound, \u03b1 = 0.10",
+    "cost": 1.168177129384026,
+    "cost_std_seeds": 0.017357381606057966,
+    "cost_ci": [
+     1.0707253905098735,
+     1.3055194518125555
+    ],
+    "failure_pct": 1.1494252873563218,
+    "failure_ci_pct": [
+     0.0,
+     2.7586206896551726
+    ],
+    "waste": 5.0488505747126435,
+    "saving_vs_subset_pct": {
+     "estimate": 35.171328099443876,
+     "lo": -2.875789000632936,
+     "hi": 57.05779826931587
+    }
+   },
+   {
+    "key": "conformal_a20",
+    "policy": "Conformal lower bound, \u03b1 = 0.20",
+    "cost": 1.798762157382847,
+    "cost_std_seeds": 0.04792728524398682,
+    "cost_ci": [
+     1.2077753831417624,
+     2.5192946875920996
+    ],
+    "failure_pct": 8.505747126436782,
+    "failure_ci_pct": [
+     1.8965517241379306,
+     16.612068965517224
+    ],
+    "waste": 2.593103448275862,
+    "saving_vs_subset_pct": {
+     "estimate": 0.17664376840038343,
+     "lo": -81.1605209051892,
+     "hi": 43.513151802140236
+    }
+   },
+   {
+    "key": "oracle",
+    "policy": "Oracle (removal exactly at t_fail)",
+    "cost": 1.0,
+    "cost_std_seeds": 0.0,
+    "cost_ci": [
+     1.0,
+     1.0
+    ],
+    "failure_pct": 0.0,
+    "failure_ci_pct": [
+     0.0,
+     0.0
+    ],
+    "waste": 0.0,
+    "saving_vs_subset_pct": null
+   }
+  ],
+  "assumptions": "Illustrative costs: planned removal C_p = 1; unscheduled failure C_f = ratio x C_p (replaces the removal, no waste); each cycle of life thrown away costs C_p / typical life, with typical life = median dev-unit lifetime.",
+  "typical_life": 78.0,
+  "n_engines": 29,
+  "source": "reports/results/ncmapss-pooled_lgbm_policy-cqr-unit-cf10-l5.json"
+ },
+ "50": {
+  "rows": [
+   {
+    "key": "fixed_subset",
+    "policy": "Fixed interval, T* per subset",
+    "cost": 4.560565870910699,
+    "cost_std_seeds": 0.0,
+    "cost_ci": [
+     1.1737400530503979,
+     9.60036472148541
+    ],
+    "failure_pct": 6.896551724137931,
+    "failure_ci_pct": [
+     0.0,
+     17.24137931034483
+    ],
+    "waste": 14.137931034482758,
+    "saving_vs_subset_pct": null
+   },
+   {
+    "key": "fixed_pooled",
+    "policy": "Fixed interval, pooled T*",
+    "cost": 4.635720601237842,
+    "cost_std_seeds": 0.0,
+    "cost_ci": [
+     1.2537466843501324,
+     9.666224580017685
+    ],
+    "failure_pct": 6.896551724137931,
+    "failure_ci_pct": [
+     0.0,
+     17.24137931034483
+    ],
+    "waste": 20.0,
+    "saving_vs_subset_pct": null
+   },
+   {
+    "key": "point",
+    "policy": "Point threshold, OOF-tuned margin",
+    "cost": 1.0711759504862954,
+    "cost_std_seeds": 0.007017907986908561,
+    "cost_ci": [
+     1.061450044208665,
+     1.0813439434129088
+    ],
+    "failure_pct": 0.0,
+    "failure_ci_pct": [
+     0.0,
+     0.0
+    ],
+    "waste": 5.551724137931035,
+    "saving_vs_subset_pct": {
+     "estimate": 76.51221403644824,
+     "lo": 8.846771503283932,
+     "hi": 88.82752231068427
+    }
+   },
+   {
+    "key": "conformal_a05",
+    "policy": "Conformal lower bound, \u03b1 = 0.05",
+    "cost": 1.2378278809313292,
+    "cost_std_seeds": 0.04997813192883854,
+    "cost_ci": [
+     1.1230870542292954,
+     1.4280594238137343
+    ],
+    "failure_pct": 0.22988505747126436,
+    "failure_ci_pct": [
+     0.0,
+     0.6321839080459771
+    ],
+    "waste": 9.764367816091953,
+    "saving_vs_subset_pct": {
+     "estimate": 72.85801990435569,
+     "lo": -10.236871276185058,
+     "hi": 87.15291373644506
+    }
+   },
+   {
+    "key": "conformal_a10",
+    "policy": "Conformal lower bound, \u03b1 = 0.10",
+    "cost": 1.627947244326555,
+    "cost_std_seeds": 0.09699096542526643,
+    "cost_ci": [
+     1.0707253905098735,
+     2.406099690539345
+    ],
+    "failure_pct": 1.1494252873563218,
+    "failure_ci_pct": [
+     0.0,
+     2.7586206896551726
+    ],
+    "waste": 5.0488505747126435,
+    "saving_vs_subset_pct": {
+     "estimate": 64.3038322347163,
+     "lo": -63.30194281373972,
+     "hi": 85.34993308765235
+    }
+   },
+   {
+    "key": "conformal_a20",
+    "policy": "Conformal lower bound, \u03b1 = 0.20",
+    "cost": 5.20106100795756,
+    "cost_std_seeds": 0.25862010681805697,
+    "cost_ci": [
+     1.9672275641025645,
+     9.160738653109334
+    ],
+    "failure_pct": 8.505747126436782,
+    "failure_ci_pct": [
+     1.8965517241379306,
+     16.612068965517224
+    ],
+    "waste": 2.593103448275862,
+    "saving_vs_subset_pct": {
+     "estimate": -14.044203179526955,
+     "lo": -480.36591364568113,
+     "hi": 66.79721411314301
+    }
+   },
+   {
+    "key": "oracle",
+    "policy": "Oracle (removal exactly at t_fail)",
+    "cost": 1.0,
+    "cost_std_seeds": 0.0,
+    "cost_ci": [
+     1.0,
+     1.0
+    ],
+    "failure_pct": 0.0,
+    "failure_ci_pct": [
+     0.0,
+     0.0
+    ],
+    "waste": 0.0,
+    "saving_vs_subset_pct": null
+   }
+  ],
+  "assumptions": "Illustrative costs: planned removal C_p = 1; unscheduled failure C_f = ratio x C_p (replaces the removal, no waste); each cycle of life thrown away costs C_p / typical life, with typical life = median dev-unit lifetime.",
+  "typical_life": 78.0,
+  "n_engines": 29,
+  "source": "reports/results/ncmapss-pooled_lgbm_policy-cqr-unit-cf50-l5.json"
+ }
+}

@@ -2,7 +2,9 @@
 
 > Uncertainty-aware remaining-useful-life (RUL) prediction and maintenance decision-making for turbofan engines, on NASA's N-CMAPSS dataset (simulated degradation under real recorded flight profiles), benchmarked first on the classic C-MAPSS.
 
-**Status:** Phase 5 — a maintenance-policy simulator that turns the Phase 4 intervals into removal decisions and illustrative costs on N-CMAPSS engines run to failure (Phase 1: C-MAPSS baselines; Phase 2: N-CMAPSS pipeline and LightGBM baseline; Phase 3: deep models; Phase 4: conformal intervals and sensor attributions). The API and dashboard come in later phases (see [`docs/PHASES.md`](docs/PHASES.md)).
+**Status:** Phase 6 — the Phase 4 model served: ONNX export with parity tests, a stateless FastAPI service in a torch-free Docker image, and a Streamlit "Fleet Control Room" dashboard on a precomputed demo bundle ([run and deploy](#run-the-api-and-the-dashboard)). Phase 1: C-MAPSS baselines; Phase 2: N-CMAPSS pipeline and LightGBM baseline; Phase 3: deep models; Phase 4: conformal intervals and sensor attributions; Phase 5: maintenance-policy simulator (see [`docs/PHASES.md`](docs/PHASES.md)).
+
+![Fleet Control Room: engine DS02-11 replayed flight by flight, with its 90 % RUL range narrowing toward the 5-flight lead time](reports/figures/dashboard/replay.gif)
 
 ## Results at a glance
 
@@ -1015,6 +1017,137 @@ The tuning grids landed on the same values at every cost ratio:
 - The dev OOF intervals (`cqr_unit`) are calibrated leave-unit-out. The other engines' scores come from fold models that may have trained on the engine being scored, so dev is not fully out of sample for calibration.
 - C-MAPSS is excluded (censored test trajectories, see above). DS02 is illustrative (3 engines, no coverage guarantee).
 
+## Serving and demo (Phase 6)
+
+Phase 6 (SPEC §9) ships the Phase 4 pooled model: an ONNX graph of the quantile LightGBM with its unit-level conformal calibration, a stateless FastAPI service in a torch-free Docker image, and a Streamlit "Fleet Control Room" that replays the pooled test engines from a precomputed bundle.
+
+**Phase 6 pre-registered hypotheses.** These were written and committed before `scripts/benchmark_serving.py` ran (see the commit that adds this paragraph). One observation came before them: the parity gate on 2 boosters, and a spot check of the served intervals on 2 test engines (bounds within 2e-6 cycles, median within 1.9e-3). Each hypothesis is checked in the Findings, whatever the result.
+- **H26 (parity).** Each of the 15 exported quantile boosters matches `Booster.predict`, and each of the 29 exported engine baselines matches the torch residuals, with max abs diff < 1e-4.
+- **H27 (reproduction).** On every cycle ≥ 6 of the 29 pooled test engines, the served lower bound, median and upper bound equal the Phase 4 `cqr_unit` intervals (seed 0, draw 0, α = 0.10) to within 0.01 cycles, and the removal decision (lower ≤ L) is the same on every cycle.
+- **H28 (client-fitted baselines).** A baseline refit without torch (`POST /baseline`) instead of the training-time torch fit moves the per-cycle median by less than 1 cycle on average (mean abs over cycles and engines, 8 test engines). It changes the conformal decision cycle on at most 1 of the 8.
+- **H29 (latency and size).** One `/predict` at batch 1 (one window, with attributions) has p95 < 50 ms in process and over HTTP to the container on this CPU. The API image is < 500 MB.
+
+**What is served.**
+- **Model:** seed 0 of `ncmapss-pooled_lgbm_cqr-single-full-res-caphs-ds10-a10`: 5 fold models × 3 quantile boosters (0.05 / 0.5 / 0.95), one ONNX graph `features [N, 192] → [N, 5, 3]`.
+  - The Phase 4 tables average 3 seeds and 20 calibration draws. The service is one seed and one draw (draw 0), so its intervals equal those of one Phase 4 run, not the averaged numbers.
+- **Calibration:** the 45 dev engines' out-of-fold, cycle-level CQR scores of draw 0 (one random cycle per engine). Test bounds are CV+ over the 5 fold models, exactly as in Phase 4. α ∈ {0.05, 0.10, 0.20} is split per the SPEC §6 rule: 45 < 60 engines, so α/2 per tail.
+- **Inputs:** the windows of one flight, `[B, 64, 18]`. The 18 channels are the 4 flight descriptors W then the 14 sensors X_s, one sample per 10 s (the 1 Hz data downsampled by 10).
+  - The service computes the residual channels from the engine's healthy baseline, then the 192 window features, then the per-cycle median of every fold model's window quantiles.
+  - Intervals are calibrated per cycle. Sending every window of the flight (stride 10) is the calibrated use; a single window is accepted, but its median is noisier.
+- **Decision:** `remove` iff the lower bound ≤ L = 5, the Phase 5 conformal policy. The status chip is `pull_now` (remove), `plan` (lower bound ≤ L + 10) or `ok`. The `plan` margin is for display only; it was not tuned.
+- **Top sensors:** occlusion against the healthy baseline. Each residual channel is reset to 0, its healthy value, and the change in the median prediction is measured: 14 extra rows per window in the same ONNX call.
+  - This is not the Phase 4 TreeSHAP; the service has no LightGBM.
+  - The reported `delta_cycles` is how many cycles of predicted RUL that sensor's deviation costs.
+
+**Why a custom LightGBM → ONNX converter.** onnxmltools 1.16 stores thresholds and leaf values in float32 and sums 15 000+ trees in float32. On the largest pooled booster (19 998 trees) that gave a max abs diff of 0.06 cycles, against 3.6e-6 on a 108-tree booster. `aerosentinel.serve.lgbm_onnx` instead writes an `ai.onnx.ml` opset-3 `TreeEnsembleRegressor` with float64 thresholds, leaf values and input, so every comparison is the one LightGBM makes. All 15 boosters share one operator, with one output column per booster. Unsupported features (categorical splits, `zero_as_missing`, non-identity objectives) raise instead of converting silently.
+
+**Statelessness and engine baselines.** The residual channels need each engine's healthy baseline, a small MLP fit on its own first 5 cycles. The service keeps no state:
+- `POST /baseline` takes rows of an engine's first 5 flights (≤ 20 000 rows, any rate) and returns a JSON artifact (weights and standardization, about 110 kB). The client stores it and sends it with every `POST /predict` for that engine; the service builds the ONNX graph from it, with a cache.
+- The fit is a numpy port of the training fit, with the same rows, architecture, optimizer and schedule, so the image needs no torch. It is not bit-identical (H28 measures the effect).
+- The 29 bundled demo engines can be named by `engine_id` (`GET /engines`); their training-time baselines ship as ONNX. An unknown id returns 404.
+
+<!-- results:serve:start -->
+- **H26 (parity): supported.** Max abs diff 1.9e-06 cycles over the 15 boosters and 1.2e-06 over the baselines, against a tolerance of 0.0001.
+- **H27 (reproduction): partly supported.** The bounds stay within the 0.01 tolerance (largest gap 4.6e-03 cycles) and the decision is the same on 100.0 % of cycles, but the median differs by up to 0.021 cycles, above that tolerance (31 of 2,173 cycles differ by more than 1e-4). The most likely cause, not verified: residuals that differ from the Phase 4 ones by float32 rounding put a window feature on the other side of a split threshold in a few trees.
+- **H28 (client-fitted baselines): supported.** The numpy refit moves the per-cycle median by 0.51 cycles on average (largest single cycle 5.8) and changes the decision cycle on 1 of 8 engines.
+- **H29 (latency and size): partly supported.** p95 at batch 1 is 34 ms in process and 50 ms over HTTP to the container; the image is 432 MB unpacked (139 MB compressed).
+
+| Check | Result |
+|---|---|
+| ONNX vs LightGBM, 15 quantile boosters (max abs diff, 2,800 dev windows) | 1.9e-06 cycles (pass, tolerance 0.0001) |
+| ONNX vs torch, 29 engine baselines (max abs diff of residuals) | 1.2e-06 (pass) |
+| Served intervals vs Phase 4 `cqr_unit` (seed 0, draw 0, α = 0.10), 29 test engines, 2,173 cycles | max abs diff lower 4.6e-03, median 2.1e-02, upper 1.9e-06 cycles (31 cycles differ by > 1e-4); same decision on 100.0 % of cycles |
+| Numpy-refit baseline (`POST /baseline`) vs training baseline, 8 test engines | median RUL moves 0.51 cycles on average (max 5.78); lower bound 0.54; decision cycle changed on 1 of 8; fit takes 138 s (median) |
+| Latency, batch 1 (one window + 14-row occlusion attribution), in process, p50 / p95 | 29.7 / 33.7 ms |
+| Latency, batch 1 without attribution, in process | 15.8 / 20.5 ms |
+| Latency, one full cycle (86 windows), in process | 241.8 / 312.5 ms |
+| Latency, batch 1 `POST /predict` over HTTP to the Docker container, p50 / p95 | 35.4 / 50.3 ms |
+| API image size, compressed (pull) / unpacked | 139 MB / 432 MB |
+
+Model `df87a4d86bf68616`: 5 fold models x 3 quantile boosters. Windows per test cycle: median 72 (min 4, max 197). CPU: Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39; latency over 300 calls after warm-up. Written by `scripts/benchmark_serving.py`.
+<!-- results:serve:end -->
+
+The numpy baseline fit time above was measured while the demo bundle build and the test suite ran on the same machine, so it overstates the time of a fit alone.
+
+### Fleet Control Room (dashboard)
+
+![Engine view: DS02-11 replayed to flight 52, with the 90 % RUL range, the true RUL in hindsight, the pull decision at flight 47, sensor attributions and the flight profile](reports/figures/dashboard/engine_desktop.png)
+
+The dashboard replays the 29 pooled test engines flight by flight. It reads only `app/demo_data/` (about 0.6 MB, built by `scripts/build_demo_bundle.py`). It never loads the model, the raw data or the `aerosentinel` package, so the Space installs only streamlit, plotly, pandas and pyarrow.
+- **Fleet:** every engine at one fleet flight number, with its RUL range, its true RUL in hindsight and a status chip: OK, plan, pull now, removed or failed. Each chip has an icon and a word, so the status never relies on colour alone.
+- **Engine:** a replay slider with autoplay. It shows the median and the interval against the true RUL, the lead-time line and the flight where the pull was decided. Next to the chart are the residual-sensor attribution bars and the altitude and Mach profile of that flight.
+- **Costs:** the Phase 5 simulated cost per engine for each policy, at C_f/C_p = 5, 10 or 50. The conformal row follows the coverage selected at the top of the page. The savings sentence and its interval are read from the Phase 5 results, not written by hand.
+- **Method:** data, model, decision rule, provenance and limits.
+
+The bundle uses the Phase 4 `cqr_unit` intervals of seed 0 and calibration draw 0, the run the API serves; H27 above checks that the API reproduces them. Attributions come from the served model, on up to 16 evenly spaced windows per flight. Deep links work, for example `?view=engine&engine=DS02-11&cycle=40&alpha=0.10`.
+
+Screenshots, desktop (1440 px) and phone (390 px), regenerated by `make screenshots`:
+
+| View | Desktop | Phone |
+|---|---|---|
+| Fleet | [fleet_desktop.png](reports/figures/dashboard/fleet_desktop.png) | [fleet_phone.png](reports/figures/dashboard/fleet_phone.png) |
+| Engine | [engine_desktop.png](reports/figures/dashboard/engine_desktop.png) | [engine_phone.png](reports/figures/dashboard/engine_phone.png) |
+| Costs | [costs_desktop.png](reports/figures/dashboard/costs_desktop.png) | [costs_phone.png](reports/figures/dashboard/costs_phone.png) |
+| Method | [method_desktop.png](reports/figures/dashboard/method_desktop.png) | [method_phone.png](reports/figures/dashboard/method_phone.png) |
+
+Replay: [`reports/figures/dashboard/replay.gif`](reports/figures/dashboard/replay.gif).
+
+### Run the API and the dashboard
+
+The exported model (`models/serve/`, about 110 MB, gitignored) is published as an asset of the model release [`models-2026.12`](https://github.com/voidutk/aerosentinel/releases/tag/models-2026.12). Model releases (`models-YYYY.MM`) are tagged separately from code releases (`vX.Y`), so a code release does not re-upload an unchanged model. `make fetch-models` downloads it and checks its SHA-256 against `configs/serve_models.json`. It then checks every file against the model's manifest and installs it to `models/serve/`. No data, training or torch is needed.
+
+```bash
+git clone https://github.com/voidutk/aerosentinel && cd aerosentinel
+make fetch-models                  # ~25 MB download, SHA-256 verified (Python 3 stdlib only)
+make docker-build                  # API image: onnxruntime + FastAPI, no torch, no lightgbm
+make docker-run                    # serves on http://localhost:8000 (docs at /docs)
+
+curl -s localhost:8000/health
+curl -s localhost:8000/engines     # the 29 bundled demo engines
+curl -s -X POST localhost:8000/predict -H 'Content-Type: application/json' \
+     -d @examples/predict_ds02-11_cycle40.json
+```
+
+The example sends one real window of flight 40 of engine DS02-11, which uses its bundled baseline. The response looks like this, abridged:
+
+```json
+{"rul_median": 23.5, "rul_lower": 14.6, "rul_upper": 29.4, "alpha": 0.1, "alpha_lo": 0.05,
+ "alpha_hi": 0.05, "decision": "continue", "status": "plan", "lead_time": 5,
+ "top_sensors": [{"sensor": "T50", "delta_cycles": 17.1, "share": 0.57}, ...],
+ "n_windows": 1, "baseline_source": "engine:DS02-11", "model_id": "df87a4d86bf68616"}
+```
+
+For a new engine, first `POST /baseline` with its first ≥ 5 flights, as `{"cycle": [...], "w": [[alt, Mach, TRA, T2], ...], "x_s": [[14 sensors], ...]}`. Then send the returned artifact as `"baseline"` in place of `"engine_id"`. The full schema is at `/docs`.
+
+Without Docker: `uv sync && make api` (the API) and `make app` (the dashboard; it needs only `app/demo_data/`, which is committed).
+
+### Deploy the dashboard to Hugging Face Spaces
+
+Spaces checked on 2026-12-05:
+- The built-in Streamlit SDK was deprecated on 2025-04-30; new Streamlit apps use the Docker template ([changelog](https://huggingface.co/docs/hub/en/spaces-changelog), [Streamlit page](https://huggingface.co/docs/hub/en/spaces-sdks-streamlit)).
+- The `sdk` field accepts `gradio`, `docker` or `static` ([config reference](https://huggingface.co/docs/hub/en/spaces-config-reference)).
+
+So the Space uses the Docker SDK: `deploy/hf-space/Dockerfile`, which runs as uid 1000 on port 8501 per the [Docker Spaces docs](https://huggingface.co/docs/hub/en/spaces-sdks-docker). The [pricing page](https://huggingface.co/pricing) lists Docker Spaces among the PRO features. If a free account cannot create one, deploy the same `app/` and `requirements/space.txt` on Streamlit Community Cloud instead.
+
+```bash
+make space                                         # stage build/hf-space/ (app, bundle, theme, Dockerfile)
+# create a Space at https://huggingface.co/new-space: SDK "Docker", template "Blank", then
+hf auth login
+hf upload <your-user>/aerosentinel build/hf-space . --repo-type space
+```
+
+The Space builds the image and serves the dashboard on CPU basic hardware. To test the same image locally: `docker build -t aerosentinel-space build/hf-space && docker run --rm -p 8501:8501 aerosentinel-space`.
+
+### Deviations from SPEC §9 and limitations
+
+- **Model.** The served model is the Phase 4 pooled quantile LightGBM, not a torch model. Phase 4 chose it, and it allows an image without torch.
+- **Inputs.** `/predict` takes `[B, 64, 18]`, the windows of one flight, rather than one `[T, 18]` window. B = 1 is accepted, but intervals are calibrated on the per-flight median of all windows.
+- **Attribution.** Attributions are occlusion against the healthy baseline, not the Phase 4 TreeSHAP; the image has no LightGBM.
+- **One run.** The service and the dashboard use one seed and one calibration draw (seed 0, draw 0). Every Phase 4/5 table averages 3 seeds and 20 draws.
+- **Client-fitted baselines.** These are not bit-identical to the training fit (H28). `POST /baseline` currently takes about 2 minutes per engine: the benchmark's median was 138 s over 8 engines, measured while other jobs loaded the machine. That is acceptable for a demo, where the client calls it once per engine and keeps the artifact. It is not acceptable for production, which would need a faster fit, such as fewer steps, early stopping or a subsample of rows, or an asynchronous job queue.
+- **Validation.** Inputs outside the training range (dev data ± 25 %) are rejected with 422. Inputs inside it can still be unlike anything in training.
+- **Data.** Simulated degradation and illustrative costs; not for operational use.
+
 ## Protocol (C-MAPSS)
 
 - **Data:** NASA C-MAPSS (Saxena & Goebel 2008), downloaded from the primary NASA S3 URL by `scripts/download_data.py cmapss`. SHA256 checksums are in `configs/data_checksums.txt`.
@@ -1103,6 +1236,15 @@ Generated from `reports/results/ncmapss-*_data_*.json`:
 <!-- results:ncmapss-data:end -->
 
 ## Quickstart
+
+Serve the trained model without data or training (needs Docker):
+
+```bash
+make fetch-models && make docker-build && make docker-run   # API on :8000
+make app                                                    # dashboard on :8501
+```
+
+Details in [Run the API and the dashboard](#run-the-api-and-the-dashboard). To reproduce everything from the raw data:
 
 ```bash
 make setup                                    # uv sync (CPU-only torch)

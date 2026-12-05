@@ -1,0 +1,9 @@
+{
+ "version": "models-2026.12",
+ "asset": "aerosentinel-serve-models-2026.12.tar.gz",
+ "url": "https://github.com/voidutk/aerosentinel/releases/download/models-2026.12/aerosentinel-serve-models-2026.12.tar.gz",
+ "sha256": "4ceea019e8086677c51881f93dd60cbb610c8cb0551a547e62df2295456cb2b3",
+ "size_bytes": 25200560,
+ "model_id": "df87a4d86bf68616",
+ "experiment": "ncmapss-pooled_lgbm_cqr-single-full-res-caphs-ds10-a10"
+}

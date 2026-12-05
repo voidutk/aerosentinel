@@ -1,0 +1,7 @@
+# Dashboard (Hugging Face Space / Streamlit): reads app/demo_data only.
+# Pins must equal uv.lock (checked by tests/test_serve_deps.py).
+numpy==2.4.6
+pandas==3.1.1
+pyarrow==26.0.1
+plotly==7.2.0
+streamlit==1.67.0
