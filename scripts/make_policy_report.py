@@ -88,14 +88,22 @@ def failure_vs_waste(docs: list[dict[str, Any]]) -> plt.Figure:
     """Failure rate vs mean waste, every policy and cost ratio (test engines)."""
     fig, ax = plt.subplots(figsize=(7.2, 4.6))
 
-    def point(t: dict[str, Any], key: str, color: str, marker: str, text: str, lbl: str) -> None:
+    def point(
+        t: dict[str, Any],
+        key: str,
+        color: str,
+        marker: str,
+        text: str,
+        lbl: str,
+        offset: tuple[float, float] = (5, 5),
+    ) -> None:
         p, ci = t["policies"][key], t["ci"][key]
         x, yv = p["mean_waste"]["mean"], 100 * p["failure_rate"]["mean"]
         ax.plot([ci["waste"]["lo"], ci["waste"]["hi"]], [yv, yv], color=color, lw=1.2, alpha=0.6)
         ax.plot([x, x], [100 * ci["failed"]["lo"], 100 * ci["failed"]["hi"]], color=color,
                 lw=1.2, alpha=0.6)  # fmt: skip
         ax.plot([x], [yv], marker, ms=8, color=color, mec="white", mew=2, label=lbl)
-        ax.annotate(text, (x, yv), xytext=(5, 5), textcoords="offset points", fontsize=7.5,
+        ax.annotate(text, (x, yv), xytext=offset, textcoords="offset points", fontsize=7.5,
                     color=TEXT_2)  # fmt: skip
 
     seen: set[str] = set()
@@ -106,12 +114,23 @@ def failure_vs_waste(docs: list[dict[str, Any]]) -> plt.Figure:
         seen.add(lbl)
         return lbl
 
-    for d in docs:
-        t = d["results"]["test"]
-        r = f"{float(d['assumptions']['cost_ratio']):g}"
-        point(t, "fixed_subset", FIXED, "s", f"C_f/C_p {r}", once("fixed interval, T* per subset"))
-        point(t, "fixed_pooled", FIXED, "D", f"{r}", once("fixed interval, pooled T*"))
-        point(t, "point", POINT, "^", f"{r}", once("point threshold (OOF margin)"))
+    tuned = (
+        ("fixed_subset", FIXED, "s", "fixed interval, T* per subset"),
+        ("fixed_pooled", FIXED, "D", "fixed interval, pooled T*"),
+        ("point", POINT, "^", "point threshold (OOF margin)"),
+    )
+    for key, color, marker, lbl in tuned:
+        # tuned per ratio: ratios whose tuned policy lands on the same point share one marker
+        spots: dict[tuple[float, float], list[tuple[str, dict[str, Any]]]] = {}
+        for d in docs:
+            p = d["results"]["test"]["policies"][key]
+            xy = (round(p["mean_waste"]["mean"], 6), round(p["failure_rate"]["mean"], 6))
+            spots.setdefault(xy, []).append((f"{float(d['assumptions']['cost_ratio']):g}", d))
+        for group in spots.values():
+            ratios = ", ".join(r for r, _ in group)
+            text = "every C_f/C_p" if len(group) == len(docs) else f"C_f/C_p {ratios}"
+            off = (5.0, -12.0) if key == "fixed_pooled" else (5.0, 5.0)
+            point(group[0][1]["results"]["test"], key, color, marker, text, once(lbl), off)
     t0 = docs[0]["results"]["test"]
     for a in docs[0]["alpha_grid"]:
         point(t0, _pol(float(a)), CONFORMAL, "o", f"α {float(a):.2f}",
@@ -119,7 +138,7 @@ def failure_vs_waste(docs: list[dict[str, Any]]) -> plt.Figure:
     point(t0, "oracle", NEUTRAL, "o", "oracle", once("oracle"))
     ax.set_xlabel("mean wasted cycles per engine (test)")
     ax.set_ylabel("engines failing in service (%)")
-    ax.legend(loc="upper right")
+    ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0))
     n = t0["policies"]["oracle"]["n_engines"]
     ax.set_title(f"Safety vs waste on {n} pooled N-CMAPSS test engines")
     fig.text(
