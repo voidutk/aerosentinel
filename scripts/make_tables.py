@@ -1089,6 +1089,279 @@ def render_conformal_superseded(results: list[Result], superseded: list[Result])
     return "\n".join(out)
 
 
+# --- Phase 5: maintenance policies ----------------------------------------------------------
+
+POLICY_PENDING = "_Pending: run `uv run python scripts/run_policy.py --stage simulate`._"
+POLICY_LABELS: dict[str, str] = {
+    "fixed_subset": "Fixed interval, T* per subset",
+    "fixed_pooled": "Fixed interval, pooled T*",
+    "point": "Point threshold, OOF-tuned margin",
+    "conformal_a05": "Conformal lower bound, α = 0.05",
+    "conformal_a10": "**Conformal lower bound, α = 0.10**",
+    "conformal_a20": "Conformal lower bound, α = 0.20",
+    "conformal_alpha_star": "Conformal lower bound, α* chosen on dev OOF",
+    "oracle": "Oracle (removal exactly at t_fail)",
+}
+POLICY_SETTINGS = {"ncmapss-pooled": "N-CMAPSS pooled DS01–07", "ncmapss-ds02": "N-CMAPSS DS02"}
+
+
+def is_policy(r: Result) -> bool:
+    """True for Phase 5 policy documents, which only the policy tables read."""
+    return r.get("protocol") == "policy"
+
+
+def _policy_docs(results: list[Result], dataset: str) -> list[Result]:
+    """Simulation documents of one dataset, by increasing C_f/C_p."""
+    docs = [r for r in results if is_policy(r) and r["dataset"] == dataset and "results" in r]
+    return sorted(docs, key=lambda r: float(r["assumptions"]["cost_ratio"]))
+
+
+def _num(stat: dict[str, Any], digits: int, scale: float = 1.0) -> str:
+    m, s = stat.get("mean"), stat.get("std_seeds")
+    if m is None:
+        return "—"
+    return f"{scale * m:.{digits}f} ± {scale * (s or 0.0):.{digits}f}"
+
+
+def _ci(ci: dict[str, Any] | None, digits: int, scale: float = 1.0) -> str:
+    if not ci or ci.get("lo") is None:
+        return "—"
+    return f"{scale * ci['lo']:.{digits}f}–{scale * ci['hi']:.{digits}f}"
+
+
+def _saving(sv: dict[str, Any] | None, key: str = "pct_of_base") -> str:
+    if not sv or sv[key].get("estimate") is None:
+        return "—"
+    s = sv[key]
+    return f"{s['estimate']:.1f} ({_ci(s, 1)})"
+
+
+def _ratio(r: Result) -> str:
+    return f"{float(r['assumptions']['cost_ratio']):g}"
+
+
+POLICY_CHECK = "ncmapss-pooled_lgbm_policy-interval-check"
+
+
+def render_policy_check(results: list[Result]) -> str:
+    """The alpha-grid interval verification (dev recomputation, test consistency)."""
+    r = _find(results, POLICY_CHECK)
+    if r is None:
+        return "_Pending: run `uv run python scripts/run_policy.py --stage check`._"
+    out = [
+        "| Setting | Method | Seeds passed | Dev OOF rows recomputed | Max abs. difference "
+        "(cycles) | Test rows with bounds not monotone in α | Max coverage difference vs "
+        "Phase 4 JSON |",
+        "|---|---|---:|---:|---:|---:|---:|",
+    ]
+    for ds, b in r["settings"].items():
+        ps = b["per_seed"]
+        rows = sum(int(s["dev"]["rows_compared"]) for s in ps)
+        diff = max(float(s["dev"]["max_abs_diff"]) for s in ps)
+        mono = sum(
+            int(s["test"]["rows_lower_bound_decreasing_in_alpha"])
+            + int(s["test"]["rows_upper_bound_increasing_in_alpha"])
+            for s in ps
+        )
+        cov = max(float(s["test"]["max_coverage_diff_vs_phase4_json"]) for s in ps)
+        n_ok = sum(bool(s["passed"]) for s in ps)
+        out.append(
+            f"| {POLICY_SETTINGS.get(ds, ds)} | `{b['method']}` | {n_ok} of {len(ps)} | {rows:,} "
+            f"| {diff:.1e} | {mono} | {cov:.1e} |"
+        )
+    out += [
+        "",
+        f"Overall: {'passed' if r['passed'] else 'FAILED'}. Every α ∈ {{0.05, 0.10, 0.20}} and "
+        "every calibration draw; dev bounds recomputed from `oof_per_window.npz` (saved OOF "
+        "quantiles and scores), test bounds checked, not re-predicted.",
+    ]
+    return "\n".join(out)
+
+
+def render_policy_glance(results: list[Result]) -> str:
+    """One line for Results at a glance: the headline saving of the conformal policy."""
+    docs = [r for r in _policy_docs(results, "ncmapss-pooled")]
+    head = [r for r in docs if float(r["assumptions"]["cost_ratio"]) == 10.0]
+    if not head:
+        return POLICY_PENDING
+    r = head[0]
+    t = r["results"]["test"]
+    sv = t["savings"]["conformal_a10"]
+    p = t["policies"]["conformal_a10"]
+    n = p["n_engines"]
+    ss, sp_ = sv["fixed_subset"]["pct_of_base"], sv["fixed_pooled"]["pct_of_base"]
+
+    def less(x: float) -> str:
+        return f"{abs(x):.1f} % {'less' if x >= 0 else 'more'}"
+
+    out = [
+        f"On {n} held-out pooled N-CMAPSS engines run to failure, removing an engine when its "
+        f"conformal lower bound (α = 0.10) reaches the lead time costs {less(ss['estimate'])} "
+        f"per engine than a fixed interval with T* tuned per subset (saving 95 % CI "
+        f"{_ci(ss, 1)} %), and {less(sp_['estimate'])} than one pooled T* "
+        f"({_ci(sp_, 1)} %), with {p['n_failures']['mean']:.2f} of {n} engines failing in "
+        "service on average (C_f/C_p = 10, illustrative costs).",
+        "",
+        "| Setting (C_f/C_p = 10, α = 0.10, L = 5) | Saving vs fixed interval, T* per subset "
+        "| Saving vs fixed interval, pooled T* | Failures (of engines) | Mean waste (cycles) |",
+        "|---|---:|---:|---:|---:|",
+        f"| {POLICY_SETTINGS['ncmapss-pooled']}, conformal lower-bound policy "
+        f"| {_saving(sv['fixed_subset'])} % | {_saving(sv['fixed_pooled'])} % "
+        f"| {p['n_failures']['mean']:.2f} of {n} | {_num(p['mean_waste'], 1)} |",
+        "",
+        "Saving = % of the fixed-interval policy's cost per engine, with the 95 % paired "
+        "unit-bootstrap interval in brackets (test engines resampled). Illustrative costs; "
+        "details in [From predictions to decisions](#from-predictions-to-decisions).",
+    ]
+    return "\n".join(out)
+
+
+def render_policy(results: list[Result]) -> str:
+    """Cost table: every policy x C_f/C_p on the pooled test engines (SPEC §7)."""
+    docs = _policy_docs(results, "ncmapss-pooled")
+    if not docs:
+        return POLICY_PENDING
+    out = [
+        "| C_f/C_p | Policy | Cost / engine | 95% CI | Failure % | 95% CI | Mean waste (cycles) "
+        "| Saving vs T* per subset, % | Saving vs pooled T*, % | Cost / engine, dev OOF |",
+        "|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for r in docs:
+        t, d = r["results"]["test"], r["results"]["dev_oof"]
+        for pol, lbl in POLICY_LABELS.items():
+            p, ci = t["policies"][pol], t["ci"][pol]
+            sv = t["savings"].get(pol)
+            out.append(
+                f"| {_ratio(r)} | {lbl} | {_num(p['cost_per_engine'], 3)} | {_ci(ci['cost'], 3)} "
+                f"| {_num(p['failure_rate'], 1, 100)} | {_ci(ci['failed'], 1, 100)} "
+                f"| {_num(p['mean_waste'], 1)} "
+                f"| {_saving(sv['fixed_subset']) if sv else '—'} "
+                f"| {_saving(sv['fixed_pooled']) if sv else '—'} "
+                f"| {_num(d['policies'][pol]['cost_per_engine'], 3)} |"
+            )
+    r0 = docs[0]
+    a = r0["assumptions"]
+    t0 = r0["results"]["test"]["policies"]["oracle"]
+    out += [
+        "",
+        f"{t0['n_engines']} test engines (every cycle ≥ {a['first_decision_cycle']} of DS01–DS07 "
+        f"units, run to failure), lead time L = {a['lead']}, C_p = {a['c_p']:g}, waste cost "
+        f"C_p / {a['typical_life']:g} per cycle (median dev-unit life). Mean ± seed-to-seed std "
+        f"over {len(r0['seeds'])} seeds (conformal rows: also averaged over "
+        f"{r0['n_draws']} calibration draws). CIs: 95 % unit-cluster bootstrap "
+        "(engines resampled; per-engine values averaged over seeds and draws). Savings are "
+        "paired. Dev OOF column: tuned parameters are in-sample there.",
+        "",
+        "Tuned on dev units only:",
+        "",
+        "| C_f/C_p | T* per subset | Pooled T* | Point margin (seeds) | α* (seeds) |",
+        "|---:|---|---:|---|---|",
+    ]
+    for r in docs:
+        tu = r["tuned"]
+        sub = ", ".join(f"{g} {v['t_star']}" for g, v in sorted(tu["fixed_subset"].items()))
+        pooled = next(iter(tu["fixed_pooled"].values()))["t_star"]
+        margins = ", ".join(str(s["margin"]) for s in tu["per_seed"])
+        astar = ", ".join(f"{s['alpha_star']:.2f}" for s in tu["per_seed"])
+        out.append(f"| {_ratio(r)} | {sub} | {pooled} | {margins} | {astar} |")
+    return "\n".join(out)
+
+
+def render_policy_savings(results: list[Result]) -> str:
+    """Paired savings (absolute, % of cost, % of excess over the oracle) and conformal - point."""
+    docs = _policy_docs(results, "ncmapss-pooled")
+    if not docs:
+        return POLICY_PENDING
+    out = [
+        "| C_f/C_p | Policy | Baseline | Saved / engine | % of baseline cost "
+        "| % of baseline's excess over oracle |",
+        "|---:|---|---|---:|---:|---:|",
+    ]
+    base_lbl = {"fixed_subset": "T* per subset", "fixed_pooled": "pooled T*"}
+    for r in docs:
+        sv = r["results"]["test"]["savings"]
+        for pol in ("conformal_a10", "point"):
+            for b, bl in base_lbl.items():
+                s = sv[pol][b]
+                out.append(
+                    f"| {_ratio(r)} | {POLICY_LABELS[pol].strip('*')} | {bl} "
+                    f"| {s['absolute']['estimate']:.3f} ({_ci(s['absolute'], 3)}) "
+                    f"| {_saving(s, 'pct_of_base')} | {_saving(s, 'pct_of_excess')} |"
+                )
+        d = r["results"]["test"]["conformal_a10_vs_point"]["absolute"]
+        out.append(
+            f"| {_ratio(r)} | Conformal (α = 0.10) vs point threshold | point threshold "
+            f"| {d['estimate']:.3f} ({_ci(d, 3)}) | — | — |"
+        )
+    out += [
+        "",
+        "Pooled test engines; 95 % paired unit-bootstrap intervals in brackets. A positive "
+        "saving means the policy is cheaper than the baseline.",
+    ]
+    return "\n".join(out)
+
+
+def render_policy_alpha(results: list[Result]) -> str:
+    """The conformal policy across alpha: the safety/efficiency trade-off, dev and test."""
+    docs = _policy_docs(results, "ncmapss-pooled")
+    if not docs:
+        return POLICY_PENDING
+    out = [
+        "| C_f/C_p | α | Cost / engine (test) | 95% CI | Failure % (test) | Mean waste (test) "
+        "| Cost / engine (dev OOF) | Failure % (dev OOF) | Mean waste (dev OOF) |",
+        "|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for r in docs:
+        t, d = r["results"]["test"], r["results"]["dev_oof"]
+        for a in r["alpha_grid"]:
+            pol = f"conformal_a{round(100 * float(a)):02d}"
+            p, q = t["policies"][pol], d["policies"][pol]
+            out.append(
+                f"| {_ratio(r)} | {float(a):.2f} | {_num(p['cost_per_engine'], 3)} "
+                f"| {_ci(t['ci'][pol]['cost'], 3)} | {_num(p['failure_rate'], 1, 100)} "
+                f"| {_num(p['mean_waste'], 1)} | {_num(q['cost_per_engine'], 3)} "
+                f"| {_num(q['failure_rate'], 1, 100)} | {_num(q['mean_waste'], 1)} |"
+            )
+    out += [
+        "",
+        "The conformal policy at a fixed α has no tuned parameter, so its dev OOF numbers are "
+        "out of sample. Total α is split 50/50 between the tails (45 calibration engines < 60, "
+        "SPEC §6 rule). Failure % and waste do not depend on C_f/C_p; only the cost does.",
+    ]
+    return "\n".join(out)
+
+
+def render_policy_ds02(results: list[Result]) -> str:
+    """DS02 (3 test engines, window-level intervals): illustrative only."""
+    docs = _policy_docs(results, "ncmapss-ds02")
+    if not docs:
+        return POLICY_PENDING
+    out = [
+        f"> **DS02 caveat.** {docs[0]['caveat']}",
+        "",
+        "| C_f/C_p | Policy | Cost / engine | Failures (of 3) | Mean waste (cycles) "
+        "| Cost / engine, dev OOF |",
+        "|---:|---|---:|---:|---:|---:|",
+    ]
+    for r in docs:
+        t, d = r["results"]["test"], r["results"]["dev_oof"]
+        for pol, lbl in POLICY_LABELS.items():
+            if pol == "fixed_pooled":
+                continue  # DS02 is one subset: pooled T* = per-subset T*
+            p = t["policies"][pol]
+            out.append(
+                f"| {_ratio(r)} | {lbl.replace('T* per subset', 'T*')} "
+                f"| {_num(p['cost_per_engine'], 3)} | {p['n_failures']['mean']:.2f} "
+                f"| {_num(p['mean_waste'], 1)} | {_num(d['policies'][pol]['cost_per_engine'], 3)} |"
+            )
+    out += [
+        "",
+        "Test units 11, 14, 15; tuned on the 6 DS02 dev units' out-of-fold predictions. "
+        "Window-level CQR (`cqr_split`) intervals of the DS02 quantile LightGBM.",
+    ]
+    return "\n".join(out)
+
+
 TABLES: dict[str, Callable[[list[Result]], str]] = {
     "cmapss": render_cmapss_table,
     "cmapss-targets": render_cmapss_targets,
@@ -1107,6 +1380,12 @@ TABLES: dict[str, Callable[[list[Result]], str]] = {
     "conformal-ds02": render_conformal_ds02,
     "conformal-diag": render_conformal_diag,
     "attributions": render_attributions,
+    "policy-glance": render_policy_glance,
+    "policy-check": render_policy_check,
+    "policy": render_policy,
+    "policy-savings": render_policy_savings,
+    "policy-alpha": render_policy_alpha,
+    "policy-ds02": render_policy_ds02,
 }
 
 
@@ -1148,10 +1427,13 @@ def render_readme(
     Phase 4 documents have a different schema; earlier tables never see them. Superseded
     documents feed only the bug-note table.
     """
+    policy = [r for r in results if is_policy(r)]
+    results = [r for r in results if not is_policy(r)]
     earlier = [r for r in results if not is_phase4(r)]
     for key, build in TABLES.items():
         phase4 = key.startswith("conformal") or key == "attributions"
-        readme = replace_between_markers(readme, key, build(results if phase4 else earlier))
+        docs = policy if key.startswith("policy") else results if phase4 else earlier
+        readme = replace_between_markers(readme, key, build(docs))
     if superseded is not None:
         readme = replace_between_markers(
             readme, "conformal-superseded", render_conformal_superseded(results, superseded)

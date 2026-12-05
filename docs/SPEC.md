@@ -257,15 +257,16 @@ Turn predictions into decisions and money.
   - Models with residual channels predict from cycle 6 onward (§1.3 item 5), so no removal happens before cycle 6.
   - The headline runs on the pooled N-CMAPSS test units with unit-level intervals. DS02 results are shown with the §6 window-level caveat.
 - **Costs (illustrative, configurable, stated as assumptions in README):** planned removal C_p = 1.0 unit; unscheduled in-service failure C_f = 10 × C_p; wasted remaining life cost per cycle removed early = C_p / typical_life.
-- **Lead time** L cycles (e.g., 5): a `remove` decision at cycle t takes effect at removal cycle r = t + L. Let t_fail be the engine's last cycle.
-  - If r ≥ t_fail, the engine counts as an unscheduled failure.
+- **Lead time** L cycles (e.g., 5): a `remove` decision at cycle t takes effect at removal cycle r = t + L. Let t_fail be the engine's last cycle; the RUL label is t_fail − t (0 at t_fail), the number of cycles the engine can still fly.
+  - If r > t_fail, the engine counts as an unscheduled failure.
   - Otherwise wasted life = t_fail − r.
+  - *Amended in Phase 5:* the original rule (failure if r ≥ t_fail; oracle deciding at t_fail − 2L and removing at t_fail − L, waste L) was off by one against the RUL label, and left no zero-waste removal.
 - **Tuning uses out-of-fold predictions only.** Every threshold or margin is tuned on OOF dev-unit predictions (§1.3 item 6), never on in-sample predictions or on test units. The fixed interval T* is tuned on dev-unit lifetimes.
 - **Policies:**
   1. Fixed interval (remove at cycle T*),
   2. Point-estimate threshold (remove when ŷ ≤ L + margin, margin tuned on OOF predictions),
   3. **Conformal lower-bound threshold** (remove when lower bound ≤ L),
-  4. Oracle: decides at t_fail − 2L, so removal happens **exactly at t_fail − L**. That gives zero failures and wasted life of exactly L per engine — the floor.
+  4. Oracle: decides at t_fail − L, so removal happens **exactly at t_fail** (the last safe cycle). That gives zero failures and zero wasted life — the floor.
 - **Output:**
   - A table of cost/engine, failure rate and mean wasted cycles.
   - A cost-vs-α curve showing the safety/efficiency trade-off, with α ∈ {0.05, 0.10, 0.20}, split per the §6 rule. Headline numbers are at α = 0.10.
@@ -343,7 +344,7 @@ Repo hygiene: conventional commits, small PRs per phase (even solo — merge via
   - `cqr_unit` uses exactly one cycle per calibration unit.
   - The α rule returns (0.02, 0.08) iff n_cal ≥ 60, else (0.05, 0.05).
 - `test_policy.py`:
-  - Oracle decides at t_fail − 2L and removes at t_fail − L, with zero failures and waste of exactly L per engine.
+  - Oracle decides at t_fail − L and removes at t_fail, with zero failures and zero waste (Phase 5 amendment of §7).
   - A never-remove policy fails every engine.
   - Tuning functions accept OOF predictions only.
 - `test_onnx_parity.py`, `test_api.py` (FastAPI TestClient).
