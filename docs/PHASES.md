@@ -171,13 +171,13 @@ Verify:
 Implement SPEC §7 in decision/policy.py.
 1. Walk-forward simulator per test unit, per SPEC §7:
    - Lead time L: a decision at t takes effect at t+L.
-   - Policies: fixed interval, point threshold, conformal lower-bound threshold, and oracle (decides at t_fail − 2L, removes at t_fail − L).
+   - Policies: fixed interval, point threshold, conformal lower-bound threshold, and oracle (decides at t_fail − L, removes at t_fail; failure iff removal > t_fail — the Phase 5 amendment of SPEC §7).
    - Residual-channel models start at cycle 6.
    - Headline on pooled N-CMAPSS test units; DS02 shown with the window-level caveat.
 2. Tuning: T* on dev-unit lifetimes; every threshold/margin on OUT-OF-FOLD dev-unit predictions only (saved in Phase 3), never in-sample predictions and never test units.
 3. Configurable costs (C_p, C_f, waste per cycle). Sensitivity runs for C_f/C_p in {5, 10, 50} and alpha in {0.05, 0.1, 0.2}. Headline at alpha = 0.10, with the alpha split per the SPEC §6 rule.
 4. Tests:
-   - The oracle has zero failures and waste of exactly L.
+   - The oracle has zero failures and zero waste.
    - A never-remove policy fails every engine.
    - Tuning functions reject non-OOF predictions.
 5. Cost table via scripts/make_tables.py; scripts/make_policy_report.py draws the cost-vs-alpha curve and the failure-rate-vs-waste scatter.

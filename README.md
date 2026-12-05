@@ -2,9 +2,15 @@
 
 > Uncertainty-aware remaining-useful-life (RUL) prediction and maintenance decision-making for turbofan engines, on NASA's N-CMAPSS dataset (simulated degradation under real recorded flight profiles), benchmarked first on the classic C-MAPSS.
 
-**Status:** Phase 4 — conformal prediction intervals (unit-level CV+ CQR on C-MAPSS FD002/FD004 and pooled N-CMAPSS DS01–DS07, illustrative window-level intervals on DS02) and sensor attributions mapped to engine components (Phase 1: C-MAPSS baselines; Phase 2: N-CMAPSS pipeline and LightGBM baseline; Phase 3: deep models). The maintenance policy and the API/dashboard come in later phases (see [`docs/PHASES.md`](docs/PHASES.md)).
+**Status:** Phase 5 — a maintenance-policy simulator that turns the Phase 4 intervals into removal decisions and illustrative costs on N-CMAPSS engines run to failure (Phase 1: C-MAPSS baselines; Phase 2: N-CMAPSS pipeline and LightGBM baseline; Phase 3: deep models; Phase 4: conformal intervals and sensor attributions). The API and dashboard come in later phases (see [`docs/PHASES.md`](docs/PHASES.md)).
 
 ## Results at a glance
+
+### Maintenance decisions (Phase 5)
+
+<!-- results:policy-glance:start -->
+_Pending: run `uv run python scripts/run_policy.py --stage simulate`._
+<!-- results:policy-glance:end -->
 
 ### C-MAPSS FD001–FD004 baselines (test set, last window per unit)
 
@@ -661,6 +667,85 @@ Shares among the 14 residual channels (chance 1/14 ≈ 7% per sensor, 21% for th
 - A capped RUL target still puts a point mass at the cap: 37–55 % of calibrated upper bounds sit at it on test, and coverage is lowest at RUL 30+. A cap-aware treatment was not tried.
 - Gradient boosting's default initial score can freeze a quantile booster when a point mass of the target reaches past the quantile level (here: more than α_hi of the rows at the cap). The regression test `test_upper_quantile_booster_learns_under_a_capped_target` guards the fix; the Phase 1–3 point models (L2 objective) are not affected.
 - MC dropout and deep ensembles were evaluated only on DS02 (3 test engines), because no nets were trained for C-MAPSS or pooled N-CMAPSS within the CPU budget.
+
+## From predictions to decisions
+
+Phase 5 (SPEC §7) turns the Phase 4 intervals into removal decisions and simulated costs. Engines are walked forward cycle by cycle. At each cycle a policy sees only that engine's data up to that cycle and decides `continue` or `remove`. Nothing is retrained or re-predicted: every input is a per-cycle interval file saved by Phase 4, for the test engines and out of fold for the dev engines.
+
+**Phase 5 pre-registered hypotheses.** These, and the method below, were written and committed before any policy was simulated on real data, dev or test (see the commit that adds this paragraph). `scripts/run_policy.py --stage simulate` refuses to run unless this paragraph is committed and the code is clean. Each hypothesis is checked in the Findings, whatever the result. "Conformal policy" means removal when the unit-level CQR lower bound (`cqr_unit`) is ≤ L. Everything is on the 29 pooled N-CMAPSS test engines unless stated.
+- **H20 (headline).** At C_f/C_p = 10 and α = 0.10, the conformal policy costs less per engine than each fixed-interval baseline: (a) T* tuned per subset and (b) one pooled T*. The paired unit-bootstrap 95 % interval of the saving excludes 0. The verdict is given separately for (a) and (b); (a), the stronger baseline, is the headline.
+- **H21.** The conformal policy at α = 0.10 lets at most 1 of the 29 test engines fail in service (mean over seeds and calibration draws).
+- **H22.** The conformal policy is not significantly cheaper than the point-threshold policy with its margin tuned out of fold: the paired 95 % interval of their cost difference includes 0 at every C_f/C_p. The conformal policy's practical advantage is that it has no cost-specific parameter to tune, not a lower cost.
+- **H23.** Raising α from 0.05 to 0.20 (a narrower interval, a higher lower bound) lowers the mean waste and does not lower the failure rate on test. The α* chosen on dev OOF does not decrease as C_f/C_p falls: cheaper failures tolerate a riskier bound.
+- **H24 (dev → test transfer).** Phase 4 found far fewer lower-bound violations on test than on dev (0.5 % vs 3.8 % at α = 0.10). So for both model-based policies (point and conformal at α = 0.10), the test failure rate is at most the dev OOF failure rate, and the test waste is at least the dev OOF waste.
+- **H25.** The absolute saving (cost per engine) of the conformal policy over the fixed interval grows with C_f/C_p, tested separately against (a) and (b).
+- DS02 is shown for illustration only, with no hypothesis (3 test engines, window-level intervals).
+
+**Method, fixed before simulation** (`configs/policy/ncmapss.yaml`, `src/aerosentinel/decision/policy.py`):
+- **Failure rule.** A `remove` decision at cycle t takes effect at the removal cycle r = t + L, with lead time L = 5. With t_fail the engine's last cycle (true RUL = t_fail − t, 0 at t_fail), the engine fails in service iff r > t_fail. Otherwise it wastes t_fail − r cycles. Never removing is a failure. No decision is taken before cycle 6, because the residual channels are in-sample on cycles 1–5.
+- **Costs (illustrative assumptions, not airline data).**
+  - A planned removal costs C_p = 1.
+  - An unscheduled failure costs C_f = 5, 10 or 50 × C_p. It replaces the removal and wastes nothing.
+  - Each wasted cycle costs C_p / typical life, where typical life = the median dev-engine life of the setting.
+  - Cost per engine = mean over engines.
+- **Policies.**
+  1. Fixed interval (removal at cycle T*). Two co-primary baselines: (a) T* per subset, tuned on that subset's dev-engine lifetimes (6–9 engines); (b) one pooled T* tuned on all 45 dev lifetimes. Candidates are the integer removal cycles 11 … max dev life; minimize mean dev cost; ties go to the smaller T*.
+  2. Point threshold: remove when the median prediction ≤ L + margin. The margin ∈ {−5, …, 40} is tuned per seed on dev out-of-fold medians; ties go to the larger margin.
+  3. Conformal lower bound: remove when the lower bound ≤ L, at total α ∈ {0.05, 0.10, 0.20} (headline 0.10). The α split follows the SPEC §6 rule: 45 calibration engines < 60 gives α/2 per tail. There is no tuned parameter. Secondary: α* ∈ {0.05, 0.10, 0.20} chosen per seed on dev OOF cost (ties go to the smaller α).
+  4. Oracle: decides at t_fail − L and removes exactly at t_fail. Zero failures, zero waste; its cost is C_p.
+- **Tuning guard.** Every tuning function rejects predictions that are not out-of-fold dev predictions, and any test unit (`require_oof`, tested).
+- **Aggregation.**
+  - 3 seeds; `cqr_unit` adds 20 calibration draws per seed.
+  - Each seed's numbers are averaged over its draws, then reported as mean ± seed-to-seed std.
+  - The 95 % intervals are unit-cluster bootstraps: engines resampled with replacement (B = 2000, seed 0), per-engine values averaged over seeds and draws first, and savings computed paired.
+  - Savings are reported as cost per engine, as a % of the baseline's cost, and as a % of the baseline's excess cost over the oracle.
+- **Inputs.**
+  - Pooled: `ncmapss-pooled_lgbm_cqr-single-full-res-caphs-ds10-a10`, method `cqr_unit`.
+  - DS02: `ncmapss-ds02_lgbm_cqr-single-full-res-cap48-ds10-a10`, method `cqr_split` (window-level), with the SPEC §6 caveat.
+- **Results files.** `reports/results/<dataset>_lgbm_policy-<method>-cf<ratio>-l5.json`, one per setting and C_f/C_p. They are written by the script, with no Hydra config, like the Phase 4 diagnostics.
+
+**Re-using the α = 0.10 boosters at α = 0.05 and 0.20.** The quantile boosters were trained at levels 0.05 / 0.5 / 0.95 for α = 0.10. CQR's finite-sample guarantee (Romano et al. 2019), and CV+'s 1 − 2α guarantee (Barber et al. 2021), hold for *any* fixed base quantile functions. The trained quantiles are just a score function, so recalibrating them at another α keeps the guarantee and changes only the width. Both ranks stay finite with 45 calibration engines at α = 0.05 (lower rank 1, upper rank 45). Phase 4 had already written all three α levels from the saved fold quantiles and calibration scores. `scripts/run_policy.py --stage check`, run before this pre-registration, verified them; the check reads dev data and the saved test intervals only, and no policy was simulated:
+
+<!-- results:policy-check:start -->
+| Setting | Method | Seeds passed | Dev OOF rows recomputed | Max abs. difference (cycles) | Test rows with bounds not monotone in α | Max coverage difference vs Phase 4 JSON |
+|---|---|---:|---:|---:|---:|---:|
+| N-CMAPSS pooled DS01–07 | `cqr_unit` | 3 of 3 | 608,940 | 0.0e+00 | 0 | 0.0e+00 |
+| N-CMAPSS DS02 | `cqr_split` | 3 of 3 | 3,744 | 0.0e+00 | 0 | 0.0e+00 |
+
+Overall: passed. Every α ∈ {0.05, 0.10, 0.20} and every calibration draw; dev bounds recomputed from `oof_per_window.npz` (saved OOF quantiles and scores), test bounds checked, not re-predicted.
+<!-- results:policy-check:end -->
+
+**Why C-MAPSS is not simulated.** C-MAPSS test trajectories stop at an unknown cycle before failure, and the true RUL is known only at that last observed cycle. A walk-forward needs the sensor data of every cycle up to the decision. A policy that has not triggered by the truncation point has no data for the cycles that decide its outcome, so whether it would have removed the engine in time is censored. The run-to-failure C-MAPSS training engines are dev units: they could tune a policy but not evaluate it. N-CMAPSS test units run to failure, so they can be walked forward to t_fail.
+
+#### Cost per engine, failure rate and waste (pooled test engines)
+
+<!-- results:policy:start -->
+_Pending: run `uv run python scripts/run_policy.py --stage simulate`._
+<!-- results:policy:end -->
+
+![Cost vs alpha](reports/figures/phase5_cost_vs_alpha.png)
+
+#### Savings against the fixed-interval baselines
+
+<!-- results:policy-savings:start -->
+_Pending: run `uv run python scripts/run_policy.py --stage simulate`._
+<!-- results:policy-savings:end -->
+
+#### The α trade-off
+
+<!-- results:policy-alpha:start -->
+_Pending: run `uv run python scripts/run_policy.py --stage simulate`._
+<!-- results:policy-alpha:end -->
+
+![Failure rate vs waste](reports/figures/phase5_failure_vs_waste.png)
+
+#### DS02 (illustrative)
+
+<!-- results:policy-ds02:start -->
+_Pending: run `uv run python scripts/run_policy.py --stage simulate`._
+<!-- results:policy-ds02:end -->
+
+**Findings (Phase 5).** _Pending: written after `scripts/run_policy.py --stage simulate`._
 
 ## Protocol (C-MAPSS)
 
