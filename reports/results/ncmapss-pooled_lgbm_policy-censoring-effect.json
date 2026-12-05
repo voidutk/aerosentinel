@@ -1,0 +1,1482 @@
+{
+  "experiment": "ncmapss-pooled_lgbm_policy-censoring-effect",
+  "dataset": "ncmapss-pooled",
+  "model": "lgbm",
+  "setting": "policy-censoring-effect",
+  "protocol": "policy-diag",
+  "post_hoc": true,
+  "written_by": "scripts/policy_censoring_effect.py",
+  "before_commit": "26af844",
+  "censoring": {
+    "post_hoc": true,
+    "censor_at_cycle": 100,
+    "rule": "Right-censored: a unit whose last cycle reaches the simulation cap may have been stopped by the simulation, not by failure. It is dropped from tuning and from evaluation (dev and test).",
+    "dev_units": [
+      101,
+      103,
+      403,
+      405,
+      505
+    ],
+    "test_units": [],
+    "audit": "reports/results/ncmapss-pooled_data_eol-audit.json"
+  },
+  "per_ratio": {
+    "5": {
+      "tuned": {
+        "before": {
+          "t_star_subset": {
+            "DS01": 75,
+            "DS02": 63,
+            "DS03": 60,
+            "DS04": 69,
+            "DS05": 65,
+            "DS06": 65,
+            "DS07": 67
+          },
+          "t_star_pooled": 60,
+          "margin_per_seed": [
+            18,
+            19,
+            18
+          ],
+          "alpha_star_per_seed": [
+            0.05,
+            0.05,
+            0.05
+          ],
+          "typical_life": 79.0,
+          "n_dev_units": 45,
+          "n_test_units": 29
+        },
+        "after": {
+          "t_star_subset": {
+            "DS01": 75,
+            "DS02": 63,
+            "DS03": 60,
+            "DS04": 69,
+            "DS05": 65,
+            "DS06": 65,
+            "DS07": 67
+          },
+          "t_star_pooled": 60,
+          "margin_per_seed": [
+            6,
+            7,
+            6
+          ],
+          "alpha_star_per_seed": [
+            0.05,
+            0.05,
+            0.05
+          ],
+          "typical_life": 78.0,
+          "n_dev_units": 40,
+          "n_test_units": 29
+        }
+      },
+      "dev_oof": {
+        "before": {
+          "policies": {
+            "fixed_subset": {
+              "cost": 1.1811533052039382,
+              "failure_rate": 0.0,
+              "waste": 14.311111111111112
+            },
+            "fixed_pooled": {
+              "cost": 1.2554149085794655,
+              "failure_rate": 0.0,
+              "waste": 20.177777777777777
+            },
+            "point": {
+              "cost": 1.2205344585091418,
+              "failure_rate": 0.0,
+              "waste": 17.42222222222222
+            },
+            "conformal_a05": {
+              "cost": 1.3116221284575713,
+              "failure_rate": 0.04444444444444443,
+              "waste": 10.573703703703705
+            },
+            "conformal_a10": {
+              "cost": 1.3430285982184715,
+              "failure_rate": 0.06407407407407407,
+              "waste": 6.851851851851851
+            },
+            "conformal_a20": {
+              "cost": 1.5426816690107827,
+              "failure_rate": 0.12407407407407407,
+              "waste": 3.664444444444445
+            },
+            "conformal_alpha_star": {
+              "cost": 1.3116221284575713,
+              "failure_rate": 0.04444444444444443,
+              "waste": 10.573703703703705
+            },
+            "oracle": {
+              "cost": 1.0,
+              "failure_rate": 0.0,
+              "waste": 0.0
+            }
+          },
+          "cost_difference_pct": {
+            "conformal_a10": {
+              "fixed_subset": {
+                "estimate": -13.70485036119711,
+                "lo": -36.93287940254988,
+                "hi": 3.90425057424201
+              },
+              "fixed_pooled": {
+                "estimate": -6.978863245948183,
+                "lo": -28.69544718633752,
+                "hi": 9.469085456017329
+              }
+            },
+            "point": {
+              "fixed_subset": {
+                "estimate": -3.334127173136464,
+                "lo": -6.396597742379506,
+                "hi": -0.23642966360858925
+              },
+              "fixed_pooled": {
+                "estimate": 2.778400179251606,
+                "lo": -0.3799379670097279,
+                "hi": 5.878289934524553
+              }
+            },
+            "conformal_a05": {
+              "fixed_subset": {
+                "estimate": -11.045883940620774,
+                "lo": -31.060932234963342,
+                "hi": 2.907137597862733
+              },
+              "fixed_pooled": {
+                "estimate": -4.477182761968789,
+                "lo": -22.815085668972504,
+                "hi": 8.412310274235592
+              }
+            },
+            "conformal_a20": {
+              "fixed_subset": {
+                "estimate": -30.608081289195844,
+                "lo": -61.55640858374744,
+                "hi": -4.904764161421869
+              },
+              "fixed_pooled": {
+                "estimate": -22.88221674508928,
+                "lo": -52.227589740748904,
+                "hi": 1.1086221661437412
+              }
+            },
+            "conformal_alpha_star": {
+              "fixed_subset": {
+                "estimate": -11.045883940620774,
+                "lo": -31.060932234963342,
+                "hi": 2.907137597862733
+              },
+              "fixed_pooled": {
+                "estimate": -4.477182761968789,
+                "lo": -22.815085668972504,
+                "hi": 8.412310274235592
+              }
+            }
+          }
+        },
+        "after": {
+          "policies": {
+            "fixed_subset": {
+              "cost": 1.159294871794872,
+              "failure_rate": 0.0,
+              "waste": 12.425
+            },
+            "fixed_pooled": {
+              "cost": 1.226923076923077,
+              "failure_rate": 0.0,
+              "waste": 17.7
+            },
+            "point": {
+              "cost": 1.0731837606837606,
+              "failure_rate": 0.0,
+              "waste": 5.708333333333333
+            },
+            "conformal_a05": {
+              "cost": 1.1551495726495726,
+              "failure_rate": 0.005,
+              "waste": 10.541666666666668
+            },
+            "conformal_a10": {
+              "cost": 1.1744764957264957,
+              "failure_rate": 0.022083333333333333,
+              "waste": 6.719166666666666
+            },
+            "conformal_a20": {
+              "cost": 1.40196047008547,
+              "failure_rate": 0.08958333333333333,
+              "waste": 3.4029166666666666
+            },
+            "conformal_alpha_star": {
+              "cost": 1.1551495726495726,
+              "failure_rate": 0.005,
+              "waste": 10.541666666666668
+            },
+            "oracle": {
+              "cost": 1.0,
+              "failure_rate": 0.0,
+              "waste": 0.0
+            }
+          },
+          "cost_difference_pct": {
+            "conformal_a10": {
+              "fixed_subset": {
+                "estimate": -1.3095567228826732,
+                "lo": -12.596688046269374,
+                "hi": 6.2108048848308774
+              },
+              "fixed_pooled": {
+                "estimate": 4.274642981539541,
+                "lo": -5.954596156003243,
+                "hi": 11.308893814201902
+              }
+            },
+            "point": {
+              "fixed_subset": {
+                "estimate": 7.42788683070684,
+                "lo": 4.558567930139,
+                "hi": 10.426959283044168
+              },
+              "fixed_pooled": {
+                "estimate": 12.530477185649591,
+                "lo": 9.71534275962348,
+                "hi": 15.34905757586327
+              }
+            },
+            "conformal_a05": {
+              "fixed_subset": {
+                "estimate": 0.35757073080823065,
+                "lo": -3.760086366176915,
+                "hi": 3.748595769046013
+              },
+              "fixed_pooled": {
+                "estimate": 5.849878091257409,
+                "lo": 2.1086535046712167,
+                "hi": 8.904384415288934
+              }
+            },
+            "conformal_a20": {
+              "fixed_subset": {
+                "estimate": -20.932172150032237,
+                "lo": -49.42605414121823,
+                "hi": 0.7369692632034825
+              },
+              "fixed_pooled": {
+                "estimate": -14.266370602577483,
+                "lo": -40.732437196737656,
+                "hi": 6.082907733395214
+              }
+            },
+            "conformal_alpha_star": {
+              "fixed_subset": {
+                "estimate": 0.35757073080823065,
+                "lo": -3.760086366176915,
+                "hi": 3.748595769046013
+              },
+              "fixed_pooled": {
+                "estimate": 5.849878091257409,
+                "lo": 2.1086535046712167,
+                "hi": 8.904384415288934
+              }
+            }
+          }
+        }
+      },
+      "test": {
+        "before": {
+          "policies": {
+            "fixed_subset": {
+              "cost": 1.4548232213007424,
+              "failure_rate": 0.06896551724137931,
+              "waste": 14.137931034482758
+            },
+            "fixed_pooled": {
+              "cost": 1.5290266259275427,
+              "failure_rate": 0.06896551724137931,
+              "waste": 20.0
+            },
+            "point": {
+              "cost": 1.219409282700422,
+              "failure_rate": 0.0,
+              "waste": 17.333333333333332
+            },
+            "conformal_a05": {
+              "cost": 1.1327949949076095,
+              "failure_rate": 0.0022988505747126436,
+              "waste": 9.764367816091953
+            },
+            "conformal_a10": {
+              "cost": 1.1098865124399826,
+              "failure_rate": 0.011494252873563218,
+              "waste": 5.0488505747126435
+            },
+            "conformal_a20": {
+              "cost": 1.373053979339444,
+              "failure_rate": 0.08505747126436781,
+              "waste": 2.593103448275862
+            },
+            "conformal_alpha_star": {
+              "cost": 1.1327949949076095,
+              "failure_rate": 0.0022988505747126436,
+              "waste": 9.764367816091953
+            },
+            "oracle": {
+              "cost": 1.0,
+              "failure_rate": 0.0,
+              "waste": 0.0
+            }
+          },
+          "cost_difference_pct": {
+            "conformal_a10": {
+              "fixed_subset": {
+                "estimate": 23.709870987098743,
+                "lo": 4.312685447777907,
+                "hi": 39.96020183480235
+              },
+              "fixed_pooled": {
+                "estimate": 27.4122180987725,
+                "lo": 10.39538081689444,
+                "hi": 41.92018982572501
+              }
+            },
+            "point": {
+              "fixed_subset": {
+                "estimate": 16.18161816181619,
+                "lo": -3.9815286288694027,
+                "hi": 33.80282906551232
+              },
+              "fixed_pooled": {
+                "estimate": 20.249310115139398,
+                "lo": 2.680090726282476,
+                "hi": 36.17696183043662
+              }
+            },
+            "conformal_a05": {
+              "fixed_subset": {
+                "estimate": 22.135213521352153,
+                "lo": 3.313728455531043,
+                "hi": 38.573750174224855
+              },
+              "fixed_pooled": {
+                "estimate": 25.913978494623663,
+                "lo": 9.454993037282199,
+                "hi": 40.80337125836562
+              }
+            },
+            "conformal_a20": {
+              "fixed_subset": {
+                "estimate": 5.620562056205637,
+                "lo": -30.890517835801408,
+                "hi": 31.72301954200632
+              },
+              "fixed_pooled": {
+                "estimate": 10.200780283566468,
+                "lo": -22.873788516018713,
+                "hi": 34.13549431884425
+              }
+            },
+            "conformal_alpha_star": {
+              "fixed_subset": {
+                "estimate": 22.135213521352153,
+                "lo": 3.313728455531043,
+                "hi": 38.573750174224855
+              },
+              "fixed_pooled": {
+                "estimate": 25.913978494623663,
+                "lo": 9.454993037282199,
+                "hi": 40.80337125836562
+              }
+            }
+          }
+        },
+        "after": {
+          "policies": {
+            "fixed_subset": {
+              "cost": 1.4571175950486295,
+              "failure_rate": 0.06896551724137931,
+              "waste": 14.137931034482758
+            },
+            "fixed_pooled": {
+              "cost": 1.5322723253757737,
+              "failure_rate": 0.06896551724137931,
+              "waste": 20.0
+            },
+            "point": {
+              "cost": 1.0711759504862954,
+              "failure_rate": 0.0,
+              "waste": 5.551724137931035
+            },
+            "conformal_a05": {
+              "cost": 1.1343796050692603,
+              "failure_rate": 0.0022988505747126436,
+              "waste": 9.764367816091953
+            },
+            "conformal_a10": {
+              "cost": 1.11070586501621,
+              "failure_rate": 0.011494252873563218,
+              "waste": 5.0488505747126435
+            },
+            "conformal_a20": {
+              "cost": 1.3734748010610078,
+              "failure_rate": 0.08505747126436781,
+              "waste": 2.593103448275862
+            },
+            "conformal_alpha_star": {
+              "cost": 1.1343796050692603,
+              "failure_rate": 0.0022988505747126436,
+              "waste": 9.764367816091953
+            },
+            "oracle": {
+              "cost": 1.0,
+              "failure_rate": 0.0,
+              "waste": 0.0
+            }
+          },
+          "cost_difference_pct": {
+            "conformal_a10": {
+              "fixed_subset": {
+                "estimate": 23.773766181229774,
+                "lo": 4.444736273919636,
+                "hi": 39.974150604497204
+              },
+              "fixed_pooled": {
+                "estimate": 27.512502404308528,
+                "lo": 10.575931249719186,
+                "hi": 41.95942803207221
+              }
+            },
+            "point": {
+              "fixed_subset": {
+                "estimate": 26.48665048543688,
+                "lo": 8.846771503283932,
+                "hi": 41.73014113471258
+              },
+              "fixed_pooled": {
+                "estimate": 30.092325447201382,
+                "lo": 14.734310914737618,
+                "hi": 43.89674741913872
+              }
+            },
+            "conformal_a05": {
+              "fixed_subset": {
+                "estimate": 22.14906957928802,
+                "lo": 3.362048917834435,
+                "hi": 38.55539296144503
+              },
+              "fixed_pooled": {
+                "estimate": 25.96749374879785,
+                "lo": 9.56216416710109,
+                "hi": 40.80928851064832
+              }
+            },
+            "conformal_a20": {
+              "fixed_subset": {
+                "estimate": 5.740291262135913,
+                "lo": -30.686531007331475,
+                "hi": 31.777967768796916
+              },
+              "fixed_pooled": {
+                "estimate": 10.363531448355452,
+                "lo": -22.59013372498521,
+                "hi": 34.23593369776312
+              }
+            },
+            "conformal_alpha_star": {
+              "fixed_subset": {
+                "estimate": 22.14906957928802,
+                "lo": 3.362048917834435,
+                "hi": 38.55539296144503
+              },
+              "fixed_pooled": {
+                "estimate": 25.96749374879785,
+                "lo": 9.56216416710109,
+                "hi": 40.80928851064832
+              }
+            }
+          }
+        }
+      }
+    },
+    "10": {
+      "tuned": {
+        "before": {
+          "t_star_subset": {
+            "DS01": 75,
+            "DS02": 63,
+            "DS03": 60,
+            "DS04": 69,
+            "DS05": 65,
+            "DS06": 65,
+            "DS07": 67
+          },
+          "t_star_pooled": 60,
+          "margin_per_seed": [
+            18,
+            19,
+            18
+          ],
+          "alpha_star_per_seed": [
+            0.05,
+            0.05,
+            0.05
+          ],
+          "typical_life": 79.0,
+          "n_dev_units": 45,
+          "n_test_units": 29
+        },
+        "after": {
+          "t_star_subset": {
+            "DS01": 75,
+            "DS02": 63,
+            "DS03": 60,
+            "DS04": 69,
+            "DS05": 65,
+            "DS06": 65,
+            "DS07": 67
+          },
+          "t_star_pooled": 60,
+          "margin_per_seed": [
+            6,
+            7,
+            6
+          ],
+          "alpha_star_per_seed": [
+            0.05,
+            0.05,
+            0.05
+          ],
+          "typical_life": 78.0,
+          "n_dev_units": 40,
+          "n_test_units": 29
+        }
+      },
+      "dev_oof": {
+        "before": {
+          "policies": {
+            "fixed_subset": {
+              "cost": 1.1811533052039382,
+              "failure_rate": 0.0,
+              "waste": 14.311111111111112
+            },
+            "fixed_pooled": {
+              "cost": 1.2554149085794655,
+              "failure_rate": 0.0,
+              "waste": 20.177777777777777
+            },
+            "point": {
+              "cost": 1.2205344585091418,
+              "failure_rate": 0.0,
+              "waste": 17.42222222222222
+            },
+            "conformal_a05": {
+              "cost": 1.5338443506797936,
+              "failure_rate": 0.04444444444444443,
+              "waste": 10.573703703703705
+            },
+            "conformal_a10": {
+              "cost": 1.663398968588842,
+              "failure_rate": 0.06407407407407407,
+              "waste": 6.851851851851851
+            },
+            "conformal_a20": {
+              "cost": 2.163052039381153,
+              "failure_rate": 0.12407407407407407,
+              "waste": 3.664444444444445
+            },
+            "conformal_alpha_star": {
+              "cost": 1.5338443506797936,
+              "failure_rate": 0.04444444444444443,
+              "waste": 10.573703703703705
+            },
+            "oracle": {
+              "cost": 1.0,
+              "failure_rate": 0.0,
+              "waste": 0.0
+            }
+          },
+          "cost_difference_pct": {
+            "conformal_a10": {
+              "fixed_subset": {
+                "estimate": -40.828371834563804,
+                "lo": -94.09726875837652,
+                "hi": -0.5596749142668228
+              },
+              "fixed_pooled": {
+                "estimate": -32.49794607513634,
+                "lo": -82.9372090494422,
+                "hi": 5.538990615814454
+              }
+            },
+            "point": {
+              "fixed_subset": {
+                "estimate": -3.334127173136464,
+                "lo": -6.396597742379506,
+                "hi": -0.23642966360858925
+              },
+              "fixed_pooled": {
+                "estimate": 2.778400179251606,
+                "lo": -0.3799379670097279,
+                "hi": 5.878289934524553
+              }
+            },
+            "conformal_a05": {
+              "fixed_subset": {
+                "estimate": -29.859887274747955,
+                "lo": -76.85553032067705,
+                "hi": 2.051387032098478
+              },
+              "fixed_pooled": {
+                "estimate": -22.178280678168665,
+                "lo": -65.67406100777401,
+                "hi": 7.399735869408067
+              }
+            },
+            "conformal_a20": {
+              "fixed_subset": {
+                "estimate": -83.13050726363414,
+                "lo": -153.93856424097166,
+                "hi": -25.18837544500907
+              },
+              "fixed_pooled": {
+                "estimate": -72.29778176114719,
+                "lo": -138.79619404785487,
+                "hi": -18.719269174477986
+              }
+            },
+            "conformal_alpha_star": {
+              "fixed_subset": {
+                "estimate": -29.859887274747955,
+                "lo": -76.85553032067705,
+                "hi": 2.051387032098478
+              },
+              "fixed_pooled": {
+                "estimate": -22.178280678168665,
+                "lo": -65.67406100777401,
+                "hi": 7.399735869408067
+              }
+            }
+          }
+        },
+        "after": {
+          "policies": {
+            "fixed_subset": {
+              "cost": 1.159294871794872,
+              "failure_rate": 0.0,
+              "waste": 12.425
+            },
+            "fixed_pooled": {
+              "cost": 1.226923076923077,
+              "failure_rate": 0.0,
+              "waste": 17.7
+            },
+            "point": {
+              "cost": 1.0731837606837606,
+              "failure_rate": 0.0,
+              "waste": 5.708333333333333
+            },
+            "conformal_a05": {
+              "cost": 1.1801495726495725,
+              "failure_rate": 0.005,
+              "waste": 10.541666666666668
+            },
+            "conformal_a10": {
+              "cost": 1.2848931623931623,
+              "failure_rate": 0.022083333333333333,
+              "waste": 6.719166666666666
+            },
+            "conformal_a20": {
+              "cost": 1.8498771367521367,
+              "failure_rate": 0.08958333333333333,
+              "waste": 3.4029166666666666
+            },
+            "conformal_alpha_star": {
+              "cost": 1.1801495726495725,
+              "failure_rate": 0.005,
+              "waste": 10.541666666666668
+            },
+            "oracle": {
+              "cost": 1.0,
+              "failure_rate": 0.0,
+              "waste": 0.0
+            }
+          },
+          "cost_difference_pct": {
+            "conformal_a10": {
+              "fixed_subset": {
+                "estimate": -10.834024513869673,
+                "lo": -35.85362145298968,
+                "hi": 5.3083681558024605
+              },
+              "fixed_pooled": {
+                "estimate": -4.724834552420746,
+                "lo": -28.051221295988093,
+                "hi": 10.387334474903122
+              }
+            },
+            "point": {
+              "fixed_subset": {
+                "estimate": 7.42788683070684,
+                "lo": 4.558567930139,
+                "hi": 10.426959283044168
+              },
+              "fixed_pooled": {
+                "estimate": 12.530477185649591,
+                "lo": 9.71534275962348,
+                "hi": 15.34905757586327
+              }
+            },
+            "conformal_a05": {
+              "fixed_subset": {
+                "estimate": -1.7989125426228008,
+                "lo": -9.574398000309778,
+                "hi": 3.301757937442569
+              },
+              "fixed_pooled": {
+                "estimate": 3.8122605363984645,
+                "lo": -3.1269312506047897,
+                "hi": 8.456290442598322
+              }
+            },
+            "conformal_a20": {
+              "fixed_subset": {
+                "estimate": -59.569164132338024,
+                "lo": -123.59214867326116,
+                "hi": -11.384644492570189
+              },
+              "fixed_pooled": {
+                "estimate": -50.77368512713339,
+                "lo": -109.49140862902588,
+                "hi": -5.30091252586562
+              }
+            },
+            "conformal_alpha_star": {
+              "fixed_subset": {
+                "estimate": -1.7989125426228008,
+                "lo": -9.574398000309778,
+                "hi": 3.301757937442569
+              },
+              "fixed_pooled": {
+                "estimate": 3.8122605363984645,
+                "lo": -3.1269312506047897,
+                "hi": 8.456290442598322
+              }
+            }
+          }
+        }
+      },
+      "test": {
+        "before": {
+          "policies": {
+            "fixed_subset": {
+              "cost": 1.7996508075076387,
+              "failure_rate": 0.06896551724137931,
+              "waste": 14.137931034482758
+            },
+            "fixed_pooled": {
+              "cost": 1.8738542121344388,
+              "failure_rate": 0.06896551724137931,
+              "waste": 20.0
+            },
+            "point": {
+              "cost": 1.219409282700422,
+              "failure_rate": 0.0,
+              "waste": 17.333333333333332
+            },
+            "conformal_a05": {
+              "cost": 1.1442892477811726,
+              "failure_rate": 0.0022988505747126436,
+              "waste": 9.764367816091953
+            },
+            "conformal_a10": {
+              "cost": 1.1673577768077985,
+              "failure_rate": 0.011494252873563218,
+              "waste": 5.0488505747126435
+            },
+            "conformal_a20": {
+              "cost": 1.7983413356612832,
+              "failure_rate": 0.08505747126436781,
+              "waste": 2.593103448275862
+            },
+            "conformal_alpha_star": {
+              "cost": 1.1442892477811726,
+              "failure_rate": 0.0022988505747126436,
+              "waste": 9.764367816091953
+            },
+            "oracle": {
+              "cost": 1.0,
+              "failure_rate": 0.0,
+              "waste": 0.0
+            }
+          },
+          "cost_difference_pct": {
+            "conformal_a10": {
+              "fixed_subset": {
+                "estimate": 35.13420648395183,
+                "lo": -3.0167601571214817,
+                "hi": 57.0543911024134
+              },
+              "fixed_pooled": {
+                "estimate": 37.70284960012423,
+                "lo": 3.3890571922203407,
+                "hi": 58.009990698473935
+              }
+            },
+            "point": {
+              "fixed_subset": {
+                "estimate": 32.241895060231215,
+                "lo": -3.9815286288694027,
+                "hi": 54.95368910303732
+              },
+              "fixed_pooled": {
+                "estimate": 34.92507182234644,
+                "lo": 2.680090726282476,
+                "hi": 56.01852701447771
+              }
+            },
+            "conformal_a05": {
+              "fixed_subset": {
+                "estimate": 36.41604010025063,
+                "lo": 2.0925915788050773,
+                "hi": 57.851416947346834
+              },
+              "fixed_pooled": {
+                "estimate": 38.933923441260966,
+                "lo": 8.444637446493449,
+                "hi": 58.8044434429583
+              }
+            },
+            "conformal_a20": {
+              "fixed_subset": {
+                "estimate": 0.07276255154012957,
+                "lo": -81.47276028256373,
+                "hi": 43.47410810857318
+              },
+              "fixed_pooled": {
+                "estimate": 4.029815979501481,
+                "lo": -70.6602796249232,
+                "hi": 45.11850342586277
+              }
+            },
+            "conformal_alpha_star": {
+              "fixed_subset": {
+                "estimate": 36.41604010025063,
+                "lo": 2.0925915788050773,
+                "hi": 57.851416947346834
+              },
+              "fixed_pooled": {
+                "estimate": 38.933923441260966,
+                "lo": 8.444637446493449,
+                "hi": 58.8044434429583
+              }
+            }
+          }
+        },
+        "after": {
+          "policies": {
+            "fixed_subset": {
+              "cost": 1.8019451812555258,
+              "failure_rate": 0.06896551724137931,
+              "waste": 14.137931034482758
+            },
+            "fixed_pooled": {
+              "cost": 1.8770999115826703,
+              "failure_rate": 0.06896551724137931,
+              "waste": 20.0
+            },
+            "point": {
+              "cost": 1.0711759504862954,
+              "failure_rate": 0.0,
+              "waste": 5.551724137931035
+            },
+            "conformal_a05": {
+              "cost": 1.1458738579428234,
+              "failure_rate": 0.0022988505747126436,
+              "waste": 9.764367816091953
+            },
+            "conformal_a10": {
+              "cost": 1.168177129384026,
+              "failure_rate": 0.011494252873563218,
+              "waste": 5.0488505747126435
+            },
+            "conformal_a20": {
+              "cost": 1.798762157382847,
+              "failure_rate": 0.08505747126436781,
+              "waste": 2.593103448275862
+            },
+            "conformal_alpha_star": {
+              "cost": 1.1458738579428234,
+              "failure_rate": 0.0022988505747126436,
+              "waste": 9.764367816091953
+            },
+            "oracle": {
+              "cost": 1.0,
+              "failure_rate": 0.0,
+              "waste": 0.0
+            }
+          },
+          "cost_difference_pct": {
+            "conformal_a10": {
+              "fixed_subset": {
+                "estimate": 35.171328099443876,
+                "lo": -2.875789000632936,
+                "hi": 57.05779826931587
+              },
+              "fixed_pooled": {
+                "estimate": 37.76691788349818,
+                "lo": 3.5800363266965927,
+                "hi": 58.01765635414204
+              }
+            },
+            "point": {
+              "fixed_subset": {
+                "estimate": 40.55446516192344,
+                "lo": 8.846771503283932,
+                "hi": 60.32667178530979
+              },
+              "fixed_pooled": {
+                "estimate": 42.93452661328309,
+                "lo": 14.734310914737618,
+                "hi": 61.32358209130373
+              }
+            },
+            "conformal_a05": {
+              "fixed_subset": {
+                "estimate": 36.40906117108274,
+                "lo": 2.1521001940476765,
+                "hi": 57.83057625199997
+              },
+              "fixed_pooled": {
+                "estimate": 38.95509499136442,
+                "lo": 8.555109345962183,
+                "hi": 58.79037451791641
+              }
+            },
+            "conformal_a20": {
+              "fixed_subset": {
+                "estimate": 0.17664376840038343,
+                "lo": -81.1605209051892,
+                "hi": 43.513151802140236
+              },
+              "fixed_pooled": {
+                "estimate": 4.173339613754131,
+                "lo": -70.22237649485837,
+                "hi": 45.16797638320836
+              }
+            },
+            "conformal_alpha_star": {
+              "fixed_subset": {
+                "estimate": 36.40906117108274,
+                "lo": 2.1521001940476765,
+                "hi": 57.83057625199997
+              },
+              "fixed_pooled": {
+                "estimate": 38.95509499136442,
+                "lo": 8.555109345962183,
+                "hi": 58.79037451791641
+              }
+            }
+          }
+        }
+      }
+    },
+    "50": {
+      "tuned": {
+        "before": {
+          "t_star_subset": {
+            "DS01": 75,
+            "DS02": 63,
+            "DS03": 60,
+            "DS04": 69,
+            "DS05": 65,
+            "DS06": 65,
+            "DS07": 67
+          },
+          "t_star_pooled": 60,
+          "margin_per_seed": [
+            18,
+            19,
+            18
+          ],
+          "alpha_star_per_seed": [
+            0.05,
+            0.05,
+            0.05
+          ],
+          "typical_life": 79.0,
+          "n_dev_units": 45,
+          "n_test_units": 29
+        },
+        "after": {
+          "t_star_subset": {
+            "DS01": 75,
+            "DS02": 63,
+            "DS03": 60,
+            "DS04": 69,
+            "DS05": 65,
+            "DS06": 65,
+            "DS07": 67
+          },
+          "t_star_pooled": 60,
+          "margin_per_seed": [
+            6,
+            7,
+            6
+          ],
+          "alpha_star_per_seed": [
+            0.05,
+            0.05,
+            0.05
+          ],
+          "typical_life": 78.0,
+          "n_dev_units": 40,
+          "n_test_units": 29
+        }
+      },
+      "dev_oof": {
+        "before": {
+          "policies": {
+            "fixed_subset": {
+              "cost": 1.1811533052039382,
+              "failure_rate": 0.0,
+              "waste": 14.311111111111112
+            },
+            "fixed_pooled": {
+              "cost": 1.2554149085794655,
+              "failure_rate": 0.0,
+              "waste": 20.177777777777777
+            },
+            "point": {
+              "cost": 1.2205344585091418,
+              "failure_rate": 0.0,
+              "waste": 17.42222222222222
+            },
+            "conformal_a05": {
+              "cost": 3.311622128457571,
+              "failure_rate": 0.04444444444444443,
+              "waste": 10.573703703703705
+            },
+            "conformal_a10": {
+              "cost": 4.226361931551804,
+              "failure_rate": 0.06407407407407407,
+              "waste": 6.851851851851851
+            },
+            "conformal_a20": {
+              "cost": 7.126015002344116,
+              "failure_rate": 0.12407407407407407,
+              "waste": 3.664444444444445
+            },
+            "conformal_alpha_star": {
+              "cost": 3.311622128457571,
+              "failure_rate": 0.04444444444444443,
+              "waste": 10.573703703703705
+            },
+            "oracle": {
+              "cost": 1.0,
+              "failure_rate": 0.0,
+              "waste": 0.0
+            }
+          },
+          "cost_difference_pct": {
+            "conformal_a10": {
+              "fixed_subset": {
+                "estimate": -257.81654362149715,
+                "lo": -554.5100825616967,
+                "hi": -38.0959323685281
+              },
+              "fixed_pooled": {
+                "estimate": -236.65060870864147,
+                "lo": -518.4567425516484,
+                "hi": -29.068023277648802
+              }
+            },
+            "point": {
+              "fixed_subset": {
+                "estimate": -3.334127173136464,
+                "lo": -6.396597742379506,
+                "hi": -0.23642966360858925
+              },
+              "fixed_pooled": {
+                "estimate": 2.778400179251606,
+                "lo": -0.3799379670097279,
+                "hi": 5.878289934524553
+              }
+            },
+            "conformal_a05": {
+              "fixed_subset": {
+                "estimate": -180.37191394776536,
+                "lo": -441.89432908369884,
+                "hi": -2.367443647182944
+              },
+              "fixed_pooled": {
+                "estimate": -163.7870640077676,
+                "lo": -406.49344399381556,
+                "hi": 3.2468853177180548
+              }
+            },
+            "conformal_a20": {
+              "fixed_subset": {
+                "estimate": -503.309915059141,
+                "lo": -891.5243452293884,
+                "hi": -185.11452476994435
+              },
+              "fixed_pooled": {
+                "estimate": -467.6223018896109,
+                "lo": -829.8714919289969,
+                "hi": -169.9667925191937
+              }
+            },
+            "conformal_alpha_star": {
+              "fixed_subset": {
+                "estimate": -180.37191394776536,
+                "lo": -441.89432908369884,
+                "hi": -2.367443647182944
+              },
+              "fixed_pooled": {
+                "estimate": -163.7870640077676,
+                "lo": -406.49344399381556,
+                "hi": 3.2468853177180548
+              }
+            }
+          }
+        },
+        "after": {
+          "policies": {
+            "fixed_subset": {
+              "cost": 1.159294871794872,
+              "failure_rate": 0.0,
+              "waste": 12.425
+            },
+            "fixed_pooled": {
+              "cost": 1.226923076923077,
+              "failure_rate": 0.0,
+              "waste": 17.7
+            },
+            "point": {
+              "cost": 1.0731837606837606,
+              "failure_rate": 0.0,
+              "waste": 5.708333333333333
+            },
+            "conformal_a05": {
+              "cost": 1.3801495726495725,
+              "failure_rate": 0.005,
+              "waste": 10.541666666666668
+            },
+            "conformal_a10": {
+              "cost": 2.1682264957264956,
+              "failure_rate": 0.022083333333333333,
+              "waste": 6.719166666666666
+            },
+            "conformal_a20": {
+              "cost": 5.43321047008547,
+              "failure_rate": 0.08958333333333333,
+              "waste": 3.4029166666666666
+            },
+            "conformal_alpha_star": {
+              "cost": 1.3801495726495725,
+              "failure_rate": 0.005,
+              "waste": 10.541666666666668
+            },
+            "oracle": {
+              "cost": 1.0,
+              "failure_rate": 0.0,
+              "waste": 0.0
+            }
+          },
+          "cost_difference_pct": {
+            "conformal_a10": {
+              "fixed_subset": {
+                "estimate": -87.0297668417657,
+                "lo": -221.48050752503767,
+                "hi": 1.5687045724719086
+              },
+              "fixed_pooled": {
+                "estimate": -76.72065482410308,
+                "lo": -203.93432501106233,
+                "hi": 6.978623762758383
+              }
+            },
+            "point": {
+              "fixed_subset": {
+                "estimate": 7.42788683070684,
+                "lo": 4.558567930139,
+                "hi": 10.426959283044168
+              },
+              "fixed_pooled": {
+                "estimate": 12.530477185649591,
+                "lo": 9.71534275962348,
+                "hi": 15.34905757586327
+              }
+            },
+            "conformal_a05": {
+              "fixed_subset": {
+                "estimate": -19.050778730070977,
+                "lo": -59.29560250151102,
+                "hi": 2.773892869559972
+              },
+              "fixed_pooled": {
+                "estimate": -12.488679902473022,
+                "lo": -49.794322484206205,
+                "hi": 8.074221500836165
+              }
+            },
+            "conformal_a20": {
+              "fixed_subset": {
+                "estimate": -368.6650999907842,
+                "lo": -712.374826777101,
+                "hi": -102.94061051219714
+              },
+              "fixed_pooled": {
+                "estimate": -342.8322013235806,
+                "lo": -668.0309744067273,
+                "hi": -92.86070703226542
+              }
+            },
+            "conformal_alpha_star": {
+              "fixed_subset": {
+                "estimate": -19.050778730070977,
+                "lo": -59.29560250151102,
+                "hi": 2.773892869559972
+              },
+              "fixed_pooled": {
+                "estimate": -12.488679902473022,
+                "lo": -49.794322484206205,
+                "hi": 8.074221500836165
+              }
+            }
+          }
+        }
+      },
+      "test": {
+        "before": {
+          "policies": {
+            "fixed_subset": {
+              "cost": 4.558271497162811,
+              "failure_rate": 0.06896551724137931,
+              "waste": 14.137931034482758
+            },
+            "fixed_pooled": {
+              "cost": 4.632474901789612,
+              "failure_rate": 0.06896551724137931,
+              "waste": 20.0
+            },
+            "point": {
+              "cost": 1.219409282700422,
+              "failure_rate": 0.0,
+              "waste": 17.333333333333332
+            },
+            "conformal_a05": {
+              "cost": 1.2362432707696784,
+              "failure_rate": 0.0022988505747126436,
+              "waste": 9.764367816091953
+            },
+            "conformal_a10": {
+              "cost": 1.6271278917503273,
+              "failure_rate": 0.011494252873563218,
+              "waste": 5.0488505747126435
+            },
+            "conformal_a20": {
+              "cost": 5.200640186235995,
+              "failure_rate": 0.08505747126436781,
+              "waste": 2.593103448275862
+            },
+            "conformal_alpha_star": {
+              "cost": 1.2362432707696784,
+              "failure_rate": 0.0022988505747126436,
+              "waste": 9.764367816091953
+            },
+            "oracle": {
+              "cost": 1.0,
+              "failure_rate": 0.0,
+              "waste": 0.0
+            }
+          },
+          "cost_difference_pct": {
+            "conformal_a10": {
+              "fixed_subset": {
+                "estimate": 64.30383989275114,
+                "lo": -63.60818717268491,
+                "hi": 85.35830548650335
+              },
+              "fixed_pooled": {
+                "estimate": 64.87562423442948,
+                "lo": -53.18445016124888,
+                "hi": 85.47665210904596
+              }
+            },
+            "point": {
+              "fixed_subset": {
+                "estimate": 73.24842797408152,
+                "lo": -3.9815286288694027,
+                "hi": 87.308040936384
+              },
+              "fixed_pooled": {
+                "estimate": 73.67693708973273,
+                "lo": 2.680090726282476,
+                "hi": 87.38662475423338
+              }
+            },
+            "conformal_a05": {
+              "fixed_subset": {
+                "estimate": 72.87912158064412,
+                "lo": -10.337836925498491,
+                "hi": 87.16625813875049
+              },
+              "fixed_pooled": {
+                "estimate": 73.31354627971983,
+                "lo": -2.9710844711136137,
+                "hi": 87.26089705533725
+              }
+            },
+            "conformal_a20": {
+              "fixed_subset": {
+                "estimate": -14.092374477321323,
+                "lo": -481.47012923609407,
+                "hi": 66.79269652579364
+              },
+              "fixed_pooled": {
+                "estimate": -12.264832438204694,
+                "lo": -447.99706791982624,
+                "hi": 67.08825110166563
+              }
+            },
+            "conformal_alpha_star": {
+              "fixed_subset": {
+                "estimate": 72.87912158064412,
+                "lo": -10.337836925498491,
+                "hi": 87.16625813875049
+              },
+              "fixed_pooled": {
+                "estimate": 73.31354627971983,
+                "lo": -2.9710844711136137,
+                "hi": 87.26089705533725
+              }
+            }
+          }
+        },
+        "after": {
+          "policies": {
+            "fixed_subset": {
+              "cost": 4.560565870910699,
+              "failure_rate": 0.06896551724137931,
+              "waste": 14.137931034482758
+            },
+            "fixed_pooled": {
+              "cost": 4.635720601237842,
+              "failure_rate": 0.06896551724137931,
+              "waste": 20.0
+            },
+            "point": {
+              "cost": 1.0711759504862954,
+              "failure_rate": 0.0,
+              "waste": 5.551724137931035
+            },
+            "conformal_a05": {
+              "cost": 1.2378278809313292,
+              "failure_rate": 0.0022988505747126436,
+              "waste": 9.764367816091953
+            },
+            "conformal_a10": {
+              "cost": 1.627947244326555,
+              "failure_rate": 0.011494252873563218,
+              "waste": 5.0488505747126435
+            },
+            "conformal_a20": {
+              "cost": 5.20106100795756,
+              "failure_rate": 0.08505747126436781,
+              "waste": 2.593103448275862
+            },
+            "conformal_alpha_star": {
+              "cost": 1.2378278809313292,
+              "failure_rate": 0.0022988505747126436,
+              "waste": 9.764367816091953
+            },
+            "oracle": {
+              "cost": 1.0,
+              "failure_rate": 0.0,
+              "waste": 0.0
+            }
+          },
+          "cost_difference_pct": {
+            "conformal_a10": {
+              "fixed_subset": {
+                "estimate": 64.3038322347163,
+                "lo": -63.30194281373972,
+                "hi": 85.34993308765235
+              },
+              "fixed_pooled": {
+                "estimate": 64.88254180176743,
+                "lo": -52.816859332332065,
+                "hi": 85.46982842683424
+              }
+            },
+            "point": {
+              "fixed_subset": {
+                "estimate": 76.51221403644824,
+                "lo": 8.846771503283932,
+                "hi": 88.82752231068427
+              },
+              "fixed_pooled": {
+                "estimate": 76.89300019073049,
+                "lo": 14.734310914737618,
+                "hi": 88.91193530907293
+              }
+            },
+            "conformal_a05": {
+              "fixed_subset": {
+                "estimate": 72.85801990435569,
+                "lo": -10.236871276185058,
+                "hi": 87.15291373644506
+              },
+              "fixed_pooled": {
+                "estimate": 73.2980481912391,
+                "lo": -2.830202703185782,
+                "hi": 87.24883102546364
+              }
+            },
+            "conformal_a20": {
+              "fixed_subset": {
+                "estimate": -14.044203179526955,
+                "lo": -480.36591364568113,
+                "hi": 66.79721411314301
+              },
+              "fixed_pooled": {
+                "estimate": -12.195308029753987,
+                "lo": -446.5939855443296,
+                "hi": 67.09716853351145
+              }
+            },
+            "conformal_alpha_star": {
+              "fixed_subset": {
+                "estimate": 72.85801990435569,
+                "lo": -10.236871276185058,
+                "hi": 87.15291373644506
+              },
+              "fixed_pooled": {
+                "estimate": 73.2980481912391,
+                "lo": -2.830202703185782,
+                "hi": 87.24883102546364
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "git": {
+    "sha": "cb52a24120eccbcbc2967a1af5fda523d205e348",
+    "dirty": false,
+    "paths": [
+      "src",
+      "configs",
+      "pyproject.toml",
+      "uv.lock"
+    ]
+  }
+}

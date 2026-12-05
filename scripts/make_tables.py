@@ -1106,8 +1106,14 @@ POLICY_SETTINGS = {"ncmapss-pooled": "N-CMAPSS pooled DS01–07", "ncmapss-ds02"
 
 
 def is_policy(r: Result) -> bool:
-    """True for Phase 5 policy documents, which only the policy tables read."""
-    return r.get("protocol") == "policy"
+    """True for Phase 5 documents (simulations, diagnostics); only policy tables read them."""
+    return str(r.get("protocol", "")).startswith("policy")
+
+
+def _setting_doc(results: list[Result], prefix: str) -> Result | None:
+    """The one document whose setting starts with ``prefix``, or None."""
+    docs = [r for r in results if str(r.get("setting", "")).startswith(prefix)]
+    return docs[0] if docs else None
 
 
 def _policy_docs(results: list[Result], dataset: str) -> list[Result]:
@@ -1178,41 +1184,324 @@ def render_policy_check(results: list[Result]) -> str:
     return "\n".join(out)
 
 
+def _short_lived(t: dict[str, Any]) -> list[int]:
+    """Test engines that the per-subset fixed interval let fail in every run."""
+    return sorted(
+        int(u["unit_key"]) for u in t["per_unit"]["fixed_subset"] if float(u["failed"]) == 1.0
+    )
+
+
+def _unit(t: dict[str, Any], pol: str, key: int) -> dict[str, Any]:
+    return next(u for u in t["per_unit"][pol] if int(u["unit_key"]) == key)
+
+
+def _within(ci: dict[str, Any]) -> bool:
+    return bool(ci["lo"] <= 0.0 <= ci["hi"])
+
+
+def _runs_line(h: dict[str, Any]) -> str:
+    """``46 of 60 runs had no failure, at most 3 in one run`` from a failure histogram."""
+    zero = int(h["failures_per_run"].get("0", 0))
+    return f"{zero} of {h['runs']} runs had no failure; at most {h['max']} failed in one run"
+
+
 def render_policy_glance(results: list[Result]) -> str:
-    """One line for Results at a glance: the headline saving of the conformal policy."""
-    docs = [r for r in _policy_docs(results, "ncmapss-pooled")]
+    """Results at a glance: the conformal policy against the fixed intervals, no general claim.
+
+    The text is generated: whether each cost difference is within bootstrap uncertainty, which
+    engines the per-subset fixed interval let fail, what each policy did with them, and the
+    per-run failure counts are read from the results and diagnostics JSONs.
+    """
+    docs = _policy_docs(results, "ncmapss-pooled")
     head = [r for r in docs if float(r["assumptions"]["cost_ratio"]) == 10.0]
     if not head:
         return POLICY_PENDING
     r = head[0]
     t = r["results"]["test"]
     sv = t["savings"]["conformal_a10"]
-    p = t["policies"]["conformal_a10"]
-    n = p["n_engines"]
+    pc, pp = t["policies"]["conformal_a10"], t["policies"]["point"]
+    fs, fp = t["policies"]["fixed_subset"], t["policies"]["fixed_pooled"]
+    n = pc["n_engines"]
     ss, sp_ = sv["fixed_subset"]["pct_of_base"], sv["fixed_pooled"]["pct_of_base"]
+    t_sub = {g: v["t_star"] for g, v in r["tuned"]["fixed_subset"].items()}
+    t_pool = next(iter(r["tuned"]["fixed_pooled"].values()))["t_star"]
+    cost = "{:.3f}".format
 
-    def less(x: float) -> str:
-        return f"{abs(x):.1f} % {'less' if x >= 0 else 'more'}"
+    def diff(stat: dict[str, Any]) -> str:
+        return f"{stat['estimate']:.1f} % of its cost, 95 % CI {_ci(stat, 1)} %"
 
+    rel_sub = (
+        "within bootstrap uncertainty of"
+        if _within(ss)
+        else ("below" if ss["estimate"] > 0 else "above")
+    )
+    rel_pool = (
+        "its cost is within bootstrap uncertainty"
+        if _within(sp_)
+        else f"its cost is {'lower' if sp_['estimate'] > 0 else 'higher'}, interval excluding 0"
+    )
+    short = _short_lived(t)
+    parts = []
+    for u in short:
+        ds = f"DS{u // 100:02d}"
+        c, q = _unit(t, "conformal_a10", u), _unit(t, "point", u)
+        both = float(_unit(t, "fixed_pooled", u)["failed"]) == 1.0
+        who = "both fixed intervals let it fail" if both else "the per-subset T* let it fail"
+        safe = (
+            "in every seed and draw"
+            if float(c["failed"]) == 0
+            else f"failing in {100 * float(c['failed']):.0f} % of runs"
+        )
+        p_safe = (
+            "in every seed"
+            if float(q["failed"]) == 0
+            else f"failing in {100 * float(q['failed']):.0f} % of seeds"
+        )
+        parts.append(
+            f"unit {u % 100} of {ds} (`{u}`) ended before its subset's "
+            f"T* = {t_sub[ds]} (pooled T* = {t_pool}), so {who} in service; the conformal "
+            f"policy removed it in time {safe}, wasting {float(c['waste']):.1f} cycles on "
+            f"average, and the point-threshold policy removed it {p_safe}, wasting "
+            f"{float(q['waste']):.1f}"
+        )
+    diag = _setting_doc(results, "policy-diag")
+    runs = ""
+    if diag is not None:
+        h = diag["per_ratio"][_ratio(r)]["test"]["failure_counts"]["conformal_a10"]
+        runs = f" ({_runs_line(h)})"
+    vp = t["conformal_a10_vs_point"]["absolute"]  # point minus conformal
+    d_est, d_lo, d_hi = -vp["estimate"], -vp["hi"], -vp["lo"]
+    if d_lo <= 0.0 <= d_hi:
+        rel_point = (
+            f"{'higher' if d_est > 0 else 'lower'} on the point estimate but within bootstrap "
+            "uncertainty"
+        )
+    else:
+        rel_point = f"{'higher' if d_est > 0 else 'lower'}, interval excluding 0"
+    margins = sorted({int(x["margin"]) for x in r["tuned"]["per_seed"]})
     out = [
-        f"On {n} held-out pooled N-CMAPSS engines run to failure, removing an engine when its "
-        f"conformal lower bound (α = 0.10) reaches the lead time costs {less(ss['estimate'])} "
-        f"per engine than a fixed interval with T* tuned per subset (saving 95 % CI "
-        f"{_ci(ss, 1)} %), and {less(sp_['estimate'])} than one pooled T* "
-        f"({_ci(sp_, 1)} %), with {p['n_failures']['mean']:.2f} of {n} engines failing in "
-        "service on average (C_f/C_p = 10, illustrative costs).",
+        f"This is not a general cost saving. On {n} held-out pooled N-CMAPSS engines run to "
+        f"failure (C_f/C_p = 10, α = 0.10, L = 5, illustrative costs), the conformal "
+        f"lower-bound policy's cost per engine ({cost(pc['cost_per_engine']['mean'])}) is "
+        f"{rel_sub} the fixed interval with T* tuned per subset "
+        f"({cost(fs['cost_per_engine']['mean'])}; difference {diff(ss)}). Against one pooled "
+        f"T* ({cost(fp['cost_per_engine']['mean'])}), the weaker baseline, {rel_pool} "
+        f"({diff(sp_)}). Its advantage over the fixed intervals is catching atypically "
+        f"short-lived engines, the {len(short)} on which the fixed intervals' cost depends: "
+        f"{'; '.join(parts)}. It does so with {pc['n_failures']['mean']:.2f} of {n} engines "
+        f"failing on average over seeds and calibration draws{runs}, and with no "
+        "cost-specific parameter tuned.",
         "",
-        "| Setting (C_f/C_p = 10, α = 0.10, L = 5) | Saving vs fixed interval, T* per subset "
-        "| Saving vs fixed interval, pooled T* | Failures (of engines) | Mean waste (cycles) |",
-        "|---|---:|---:|---:|---:|",
-        f"| {POLICY_SETTINGS['ncmapss-pooled']}, conformal lower-bound policy "
-        f"| {_saving(sv['fixed_subset'])} % | {_saving(sv['fixed_pooled'])} % "
-        f"| {p['n_failures']['mean']:.2f} of {n} | {_num(p['mean_waste'], 1)} |",
+        f"This advantage is not specific to the conformal policy. The point-threshold policy "
+        f"(remove when the median prediction ≤ L + margin, margin "
+        f"{'–'.join(str(m) for m in (margins[0], margins[-1])) if len(margins) > 1 else margins[0]}"
+        f" cycles tuned on dev out of fold) catches the same engines, "
+        + (
+            "lets no test engine fail in any seed"
+            if pp["n_failures"]["mean"] == 0
+            else f"lets {pp['n_failures']['mean']:.2f} of {n} engines fail on average"
+        )
+        + f", and costs {cost(pp['cost_per_engine']['mean'])} per engine; the conformal "
+        f"policy's cost is {rel_point} (conformal minus point: "
+        f"{d_est:+.3f} per engine, 95 % CI {d_lo:.3f} to {d_hi:.3f}). These numbers include a "
+        "post-hoc correction: 5 dev engines that stop at the 100-cycle simulation cap are "
+        "treated as right-censored ([details](#post-hoc-correction-censored-dev-engines)).",
         "",
-        "Saving = % of the fixed-interval policy's cost per engine, with the 95 % paired "
-        "unit-bootstrap interval in brackets (test engines resampled). Illustrative costs; "
-        "details in [From predictions to decisions](#from-predictions-to-decisions).",
+        "| Policy (pooled N-CMAPSS, C_f/C_p = 10, L = 5) | Cost / engine | Difference vs "
+        "fixed interval, T* per subset | Difference vs fixed interval, pooled T* "
+        "| Failures (of engines) | Mean waste (cycles) | "
+        + " | ".join(f"Unit `{u}`" for u in short)
+        + " |",
+        "|---|---:|---:|---:|---:|---:|" + "---|" * len(short),
     ]
+
+    def outcome(pol: str, u: int) -> str:
+        x = _unit(t, pol, u)
+        f = float(x["failed"])
+        if f == 1.0:
+            return "fails"
+        tail = "" if f == 0 else f", fails in {100 * f:.0f} % of runs"
+        return f"removed, {float(x['waste']):.1f} wasted{tail}"
+
+    rows = (
+        ("conformal_a10", "Conformal lower bound, α = 0.10"),
+        ("point", "Point threshold, OOF-tuned margin"),
+        ("fixed_subset", "Fixed interval, T* per subset"),
+        ("fixed_pooled", "Fixed interval, pooled T*"),
+    )
+    for pol, lbl in rows:
+        p = t["policies"][pol]
+        s = t["savings"].get(pol)
+        out.append(
+            f"| {lbl} | {cost(p['cost_per_engine']['mean'])} "
+            f"| {_saving(s['fixed_subset']) + ' %' if s else '—'} "
+            f"| {_saving(s['fixed_pooled']) + ' %' if s else '—'} "
+            f"| {p['n_failures']['mean']:.2f} of {n} | {_num(p['mean_waste'], 1)} | "
+            + " | ".join(outcome(pol, u) for u in short)
+            + " |"
+        )
+    out += [
+        "",
+        "Difference = baseline cost minus policy cost, as % of the baseline's cost per engine "
+        "(positive = the policy is cheaper), with the 95 % paired unit-bootstrap interval in "
+        "brackets (test engines resampled). Unit outcomes are averaged over seeds and "
+        "calibration draws. Illustrative costs; details in "
+        "[From predictions to decisions](#from-predictions-to-decisions).",
+    ]
+    return "\n".join(out)
+
+
+def _change(x: dict[str, Any], y: dict[str, Any], k: str, fmt: Callable[[Any], str] = str) -> str:
+    """``x[k]`` if unchanged, else ``x[k] → y[k]``."""
+    return fmt(x[k]) if x[k] == y[k] else f"{fmt(x[k])} → {fmt(y[k])}"
+
+
+def _fmt_g(v: Any) -> str:
+    return f"{float(v):g}"
+
+
+def _fmt_tstar(v: dict[str, Any]) -> str:
+    return ", ".join(f"{g} {t}" for g, t in sorted(v.items()))
+
+
+def _fmt_list(v: list[Any]) -> str:
+    return ", ".join(str(x) for x in v)
+
+
+def _fmt_alphas(v: list[Any]) -> str:
+    return ", ".join(f"{float(a):.2f}" for a in v)
+
+
+EFFECT_POLICIES = ("fixed_subset", "fixed_pooled", "point", "conformal_a10", "conformal_alpha_star")
+
+
+def render_policy_censoring(results: list[Result]) -> str:
+    """Post-hoc censoring correction: the end-of-life audit and results before / after."""
+    audit = _setting_doc(results, "eol-audit")
+    eff = _setting_doc(results, "policy-censoring-effect")
+    if audit is None or eff is None:
+        return (
+            "_Pending: run `scripts/audit_end_of_life.py` and "
+            "`scripts/policy_censoring_effect.py`._"
+        )
+    counts = ", ".join(f"{k}: {v}" for k, v in audit["n_units_per_last_cycle_ge_90"].items())
+    out = [
+        f"Last cycle of the {audit['n_units']} DS01–DS07 engines (dev and test), from 90 up: "
+        f"{counts}. No engine runs past {audit['max_last_cycle']}.",
+        "",
+        "| Engine | Split | Degrading health parameters at the last cycle | Range at the last "
+        "cycle, the subset's other engines | Ratio to their median |",
+        "|---|---|---|---|---|",
+    ]
+    for u in audit["units_at_max_cycle"]:
+        names = list(u["theta_last"])
+        val = ", ".join(f"{n} {u['theta_last'][n]:.4f}" for n in names)
+        rng = ", ".join(
+            f"{u['peer_theta_last_range'][n][0]:.4f} to {u['peer_theta_last_range'][n][1]:.4f}"
+            for n in names
+        )
+        ratio = ", ".join(f"{u['theta_ratio_to_peer_median'][n]:.2f}" for n in names)
+        out.append(
+            f"| `{u['unit_key']}` ({u['dataset']} unit {u['unit']}) | {u['split']} | {val} "
+            f"| {rng} ({u['n_peers']} engines) | {ratio} |"
+        )
+    out += [
+        "",
+        "Health parameters (`theta`) and `hs` are labels, never model inputs; "
+        "`scripts/audit_end_of_life.py` reads them from the raw HDF5 only for this audit. Every "
+        "engine is in the abnormal state (hs = 0) at its last cycle, so hs does not separate "
+        "the cases.",
+        "",
+        "| C_f/C_p | Split | Policy | Cost / engine, before → after | Failure %, before → after "
+        "| Mean waste, before → after |",
+        "|---:|---|---|---:|---:|---:|",
+    ]
+    split_lbl = {"test": "test", "dev_oof": "dev OOF"}
+    for ratio, b in eff["per_ratio"].items():
+        for sp in ("test", "dev_oof"):
+            for pol in EFFECT_POLICIES:
+                x, y = b[sp]["before"]["policies"][pol], b[sp]["after"]["policies"][pol]
+                out.append(
+                    f"| {ratio} | {split_lbl[sp]} | {POLICY_LABELS[pol].replace('**', '')} "
+                    f"| {x['cost']:.3f} → {y['cost']:.3f} "
+                    f"| {100 * x['failure_rate']:.1f} → {100 * y['failure_rate']:.1f} "
+                    f"| {x['waste']:.1f} → {y['waste']:.1f} |"
+                )
+    out += [
+        "",
+        "| C_f/C_p | Dev engines | Typical life | T* per subset | Pooled T* | Point margin "
+        "(seeds) | α* (seeds) |",
+        "|---:|---|---:|---|---:|---|---|",
+    ]
+    for ratio, b in eff["per_ratio"].items():
+        x, y = b["tuned"]["before"], b["tuned"]["after"]
+        out.append(
+            f"| {ratio} | {x['n_dev_units']} → {y['n_dev_units']} "
+            f"| {_change(x, y, 'typical_life', _fmt_g)} "
+            f"| {_change(x, y, 't_star_subset', _fmt_tstar)} "
+            f"| {_change(x, y, 't_star_pooled')} "
+            f"| {_change(x, y, 'margin_per_seed', _fmt_list)} "
+            f"| {_change(x, y, 'alpha_star_per_seed', _fmt_alphas)} |"
+        )
+    cens = eff["censoring"]
+    out += [
+        "",
+        f"Before: the results committed at `{eff['before_commit']}` (every dev engine counted as "
+        f"run to failure). After: dev engines {', '.join(f'`{u}`' for u in cens['dev_units'])} "
+        f"dropped from tuning and evaluation as right-censored (last cycle = "
+        f"{cens['censor_at_cycle']}); "
+        + (
+            "no test engine reaches the cap"
+            if not cens["test_units"]
+            else f"test engines {cens['test_units']} dropped the same way"
+        )
+        + ". Means over seeds (and calibration draws). Written by "
+        "`scripts/policy_censoring_effect.py` from the two sets of results JSONs.",
+    ]
+    return "\n".join(out)
+
+
+def render_policy_diag(results: list[Result]) -> str:
+    """Per-run failure counts and costs without the short-lived test engines (post hoc)."""
+    diag = _setting_doc(results, "policy-diag")
+    if diag is None:
+        return "_Pending: run `uv run python scripts/policy_diagnostics.py`._"
+    b = (
+        diag["per_ratio"]["10"]
+        if "10" in diag["per_ratio"]
+        else next(iter(diag["per_ratio"].values()))
+    )
+    pols = ("point", "conformal_a05", "conformal_a10", "conformal_a20")
+    out = [
+        "| Policy | Split | Runs | Failures per run: count of runs | Runs with ≥ 2 failures "
+        "| Mean failures per run |",
+        "|---|---|---:|---|---:|---:|",
+    ]
+    for sp, lbl in (("test", "test"), ("dev_oof", "dev OOF")):
+        for pol in pols:
+            h = b[sp]["failure_counts"][pol]
+            dist = ", ".join(f"{k}: {v}" for k, v in h["failures_per_run"].items())
+            out.append(
+                f"| {POLICY_LABELS[pol].replace('**', '')} | {lbl} | {h['runs']} | {dist} "
+                f"| {100 * h['share_runs_ge_2']:.0f} % | {h['mean']:.2f} |"
+            )
+    w = b["test"]["cost_without_short_lived"]
+    out += [
+        "",
+        "A run is one seed (point threshold) or one seed × calibration draw (conformal). The "
+        "point margin is the one tuned at C_f/C_p = 10; failure counts of the conformal policy "
+        "do not depend on C_f/C_p.",
+        "",
+        f"Cost per engine at C_f/C_p = 10 on the {w['n_engines']} test engines other than "
+        f"{', '.join(f'`{u}`' for u in w['dropped_units'])} (the engines the per-subset fixed "
+        "interval let fail):",
+        "",
+        "| Policy | Cost / engine |",
+        "|---|---:|",
+    ]
+    for pol in ("fixed_subset", "fixed_pooled", "point", "conformal_a10", "conformal_alpha_star"):
+        out.append(f"| {POLICY_LABELS[pol].replace('**', '')} | {w['cost_per_engine'][pol]:.3f} |")
+    out += ["", "Post hoc, not pre-registered. Written by `scripts/policy_diagnostics.py`."]
     return "\n".join(out)
 
 
@@ -1223,7 +1512,8 @@ def render_policy(results: list[Result]) -> str:
         return POLICY_PENDING
     out = [
         "| C_f/C_p | Policy | Cost / engine | 95% CI | Failure % | 95% CI | Mean waste (cycles) "
-        "| Saving vs T* per subset, % | Saving vs pooled T*, % | Cost / engine, dev OOF |",
+        "| Cost difference vs T* per subset, % | Cost difference vs pooled T*, % "
+        "| Cost / engine, dev OOF |",
         "|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for r in docs:
@@ -1249,8 +1539,8 @@ def render_policy(results: list[Result]) -> str:
         f"C_p / {a['typical_life']:g} per cycle (median dev-unit life). Mean ± seed-to-seed std "
         f"over {len(r0['seeds'])} seeds (conformal rows: also averaged over "
         f"{r0['n_draws']} calibration draws). CIs: 95 % unit-cluster bootstrap "
-        "(engines resampled; per-engine values averaged over seeds and draws). Savings are "
-        "paired. Dev OOF column: tuned parameters are in-sample there.",
+        "(engines resampled; per-engine values averaged over seeds and draws). Cost "
+        "differences are paired. Dev OOF column: tuned parameters are in-sample there.",
         "",
         "Tuned on dev units only:",
         "",
@@ -1273,7 +1563,7 @@ def render_policy_savings(results: list[Result]) -> str:
     if not docs:
         return POLICY_PENDING
     out = [
-        "| C_f/C_p | Policy | Baseline | Saved / engine | % of baseline cost "
+        "| C_f/C_p | Policy | Baseline | Cost difference / engine | % of baseline cost "
         "| % of baseline's excess over oracle |",
         "|---:|---|---|---:|---:|---:|",
     ]
@@ -1284,7 +1574,7 @@ def render_policy_savings(results: list[Result]) -> str:
             for b, bl in base_lbl.items():
                 s = sv[pol][b]
                 out.append(
-                    f"| {_ratio(r)} | {POLICY_LABELS[pol].strip('*')} | {bl} "
+                    f"| {_ratio(r)} | {POLICY_LABELS[pol].replace('**', '')} | {bl} "
                     f"| {s['absolute']['estimate']:.3f} ({_ci(s['absolute'], 3)}) "
                     f"| {_saving(s, 'pct_of_base')} | {_saving(s, 'pct_of_excess')} |"
                 )
@@ -1295,8 +1585,9 @@ def render_policy_savings(results: list[Result]) -> str:
         )
     out += [
         "",
-        "Pooled test engines; 95 % paired unit-bootstrap intervals in brackets. A positive "
-        "saving means the policy is cheaper than the baseline.",
+        "Pooled test engines; 95 % paired unit-bootstrap intervals in brackets. Difference = "
+        "baseline cost minus policy cost (positive = the policy is cheaper); an interval that "
+        "includes 0 means no difference is shown.",
     ]
     return "\n".join(out)
 
@@ -1322,11 +1613,18 @@ def render_policy_alpha(results: list[Result]) -> str:
                 f"| {_num(p['mean_waste'], 1)} | {_num(q['cost_per_engine'], 3)} "
                 f"| {_num(q['failure_rate'], 1, 100)} | {_num(q['mean_waste'], 1)} |"
             )
+    r0 = docs[0]
+    a_lo, a_hi = (float(x) for x in r0["alpha_lo_hi_at_headline"])
+    split = (
+        "split 50/50 between the tails"
+        if abs(a_lo - a_hi) < 1e-12
+        else f"split {a_lo:g} / {a_hi:g} at α = {float(r0['alpha']):g}"
+    )
     out += [
         "",
         "The conformal policy at a fixed α has no tuned parameter, so its dev OOF numbers are "
-        "out of sample. Total α is split 50/50 between the tails (45 calibration engines < 60, "
-        "SPEC §6 rule). Failure % and waste do not depend on C_f/C_p; only the cost does.",
+        f"out of sample. Total α is {split} ({r0['n_cal_units']} calibration engines, SPEC §6 "
+        "rule). Failure % and waste do not depend on C_f/C_p; only the cost does.",
     ]
     return "\n".join(out)
 
@@ -1339,8 +1637,8 @@ def render_policy_ds02(results: list[Result]) -> str:
     out = [
         f"> **DS02 caveat.** {docs[0]['caveat']}",
         "",
-        "| C_f/C_p | Policy | Cost / engine | Failures (of 3) | Mean waste (cycles) "
-        "| Cost / engine, dev OOF |",
+        f"| C_f/C_p | Policy | Cost / engine | Failures (of {len(docs[0]['test_units'])}) "
+        "| Mean waste (cycles) | Cost / engine, dev OOF |",
         "|---:|---|---:|---:|---:|---:|",
     ]
     for r in docs:
@@ -1354,10 +1652,17 @@ def render_policy_ds02(results: list[Result]) -> str:
                 f"| {_num(p['cost_per_engine'], 3)} | {p['n_failures']['mean']:.2f} "
                 f"| {_num(p['mean_waste'], 1)} | {_num(d['policies'][pol]['cost_per_engine'], 3)} |"
             )
+    r0 = docs[0]
+    t0 = r0["results"]["test"]["per_unit"]
+    units = ", ".join(str(int(u) % 100) for u in r0["test_units"])
+    waste = ", ".join(
+        f"{int(u['unit_key']) % 100}: {float(u['waste']):.0f}" for u in t0["conformal_a10"]
+    )
     out += [
         "",
-        "Test units 11, 14, 15; tuned on the 6 DS02 dev units' out-of-fold predictions. "
-        "Window-level CQR (`cqr_split`) intervals of the DS02 quantile LightGBM.",
+        f"Test units {units}; tuned on the {len(r0['dev_units'])} DS02 dev units' out-of-fold "
+        "predictions. Window-level CQR (`cqr_split`) intervals of the DS02 quantile LightGBM. "
+        f"Wasted cycles per test unit under the conformal policy at α = 0.10: {waste}.",
     ]
     return "\n".join(out)
 
@@ -1386,6 +1691,8 @@ TABLES: dict[str, Callable[[list[Result]], str]] = {
     "policy-savings": render_policy_savings,
     "policy-alpha": render_policy_alpha,
     "policy-ds02": render_policy_ds02,
+    "policy-censoring": render_policy_censoring,
+    "policy-diag": render_policy_diag,
 }
 
 

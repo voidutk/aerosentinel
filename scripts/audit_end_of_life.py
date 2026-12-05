@@ -114,6 +114,7 @@ def main() -> int:
         "dataset": "ncmapss-pooled",
         "model": "data",
         "setting": "eol-audit",
+        "protocol": "policy-diag",
         "written_by": "scripts/audit_end_of_life.py",
         "post_hoc": True,
         "max_last_cycle": max_cycle,

@@ -73,6 +73,14 @@
     218,
     220
   ],
+  "censoring": {
+    "post_hoc": true,
+    "censor_at_cycle": 100,
+    "rule": "Right-censored: a unit whose last cycle reaches the simulation cap may have been stopped by the simulation, not by failure. It is dropped from tuning and from evaluation (dev and test).",
+    "dev_units": [],
+    "test_units": [],
+    "audit": "reports/results/ncmapss-pooled_data_eol-audit.json"
+  },
   "tuned": {
     "fixed_subset": {
       "DS02": {
@@ -1893,7 +1901,7 @@
   },
   "preregistration_commit": "e4aa45b701963682343220d99e753820cb6f9ee5",
   "eval_git": {
-    "sha": "e4aa45b701963682343220d99e753820cb6f9ee5",
+    "sha": "cb52a24120eccbcbc2967a1af5fda523d205e348",
     "dirty": false,
     "paths": [
       "src",

@@ -1,0 +1,2508 @@
+{
+  "experiment": "ncmapss-pooled_data_eol-audit",
+  "dataset": "ncmapss-pooled",
+  "model": "data",
+  "setting": "eol-audit",
+  "protocol": "policy-diag",
+  "written_by": "scripts/audit_end_of_life.py",
+  "post_hoc": true,
+  "max_last_cycle": 100,
+  "n_units": 74,
+  "n_units_per_last_cycle_ge_90": {
+    "90": 1,
+    "91": 2,
+    "93": 2,
+    "94": 1,
+    "95": 1,
+    "96": 1,
+    "99": 3,
+    "100": 5
+  },
+  "units_at_max_cycle": [
+    {
+      "dataset": "DS01",
+      "split": "dev",
+      "unit": 1,
+      "unit_key": 101,
+      "theta_last": {
+        "HPT_eff_mod": -0.017205930979031708
+      },
+      "theta_ratio_to_peer_median": {
+        "HPT_eff_mod": 0.933198570013639
+      },
+      "peer_theta_last_range": {
+        "HPT_eff_mod": [
+          -0.01880554849719919,
+          -0.017792330648203365
+        ]
+      },
+      "n_peers": 8
+    },
+    {
+      "dataset": "DS01",
+      "split": "dev",
+      "unit": 3,
+      "unit_key": 103,
+      "theta_last": {
+        "HPT_eff_mod": -0.007530949737756381
+      },
+      "theta_ratio_to_peer_median": {
+        "HPT_eff_mod": 0.40845633605548437
+      },
+      "peer_theta_last_range": {
+        "HPT_eff_mod": [
+          -0.01880554849719919,
+          -0.017792330648203365
+        ]
+      },
+      "n_peers": 8
+    },
+    {
+      "dataset": "DS04",
+      "split": "dev",
+      "unit": 3,
+      "unit_key": 403,
+      "theta_last": {
+        "fan_eff_mod": -0.031372364388271595,
+        "fan_flow_mod": -0.021886679536614724
+      },
+      "theta_ratio_to_peer_median": {
+        "fan_eff_mod": 0.5087192531487923,
+        "fan_flow_mod": 0.4371648975402339
+      },
+      "peer_theta_last_range": {
+        "fan_eff_mod": [
+          -0.22344555832739785,
+          -0.02382443276860726
+        ],
+        "fan_flow_mod": [
+          -0.12120874477290544,
+          -0.01561095659199889
+        ]
+      },
+      "n_peers": 8
+    },
+    {
+      "dataset": "DS04",
+      "split": "dev",
+      "unit": 5,
+      "unit_key": 405,
+      "theta_last": {
+        "fan_eff_mod": -0.06165001399805126,
+        "fan_flow_mod": -0.0675482704718887
+      },
+      "theta_ratio_to_peer_median": {
+        "fan_eff_mod": 0.9996871351343212,
+        "fan_flow_mod": 1.3492102669325547
+      },
+      "peer_theta_last_range": {
+        "fan_eff_mod": [
+          -0.22344555832739785,
+          -0.02382443276860726
+        ],
+        "fan_flow_mod": [
+          -0.12120874477290544,
+          -0.01561095659199889
+        ]
+      },
+      "n_peers": 8
+    },
+    {
+      "dataset": "DS05",
+      "split": "dev",
+      "unit": 5,
+      "unit_key": 505,
+      "theta_last": {
+        "HPC_eff_mod": -0.009095222046724413,
+        "HPC_flow_mod": -0.07679300844046123
+      },
+      "theta_ratio_to_peer_median": {
+        "HPC_eff_mod": 0.38866313559074006,
+        "HPC_flow_mod": 3.7549142843393
+      },
+      "peer_theta_last_range": {
+        "HPC_eff_mod": [
+          -0.024470676779174052,
+          -0.009302127004109097
+        ],
+        "HPC_flow_mod": [
+          -0.07791904348417582,
+          -0.008560342821194658
+        ]
+      },
+      "n_peers": 9
+    }
+  ],
+  "subsets": {
+    "DS01": {
+      "source": "N-CMAPSS_DS01-005.h5",
+      "degrading_theta": [
+        "HPT_eff_mod"
+      ],
+      "units": [
+        {
+          "unit": 1,
+          "split": "dev",
+          "last_cycle": 100,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 37,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.017205930979031708,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.004158971690536277,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 2,
+          "split": "dev",
+          "last_cycle": 75,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 19,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.01814488936315139,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.004928189570065241,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 3,
+          "split": "dev",
+          "last_cycle": 100,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 26,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.007530949737756381,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.0009119998655366685,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 4,
+          "split": "dev",
+          "last_cycle": 95,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 38,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.018406735406543452,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.004778305196260208,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 5,
+          "split": "dev",
+          "last_cycle": 89,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 19,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.018668333836308344,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.004490219458288919,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 6,
+          "split": "dev",
+          "last_cycle": 94,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 25,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.017792330648203365,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.004209804623142096,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 7,
+          "split": "test",
+          "last_cycle": 90,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 36,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.01880554849719919,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.005599723250385718,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 8,
+          "split": "test",
+          "last_cycle": 89,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 26,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.018468441071234982,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.004255283666248576,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 9,
+          "split": "test",
+          "last_cycle": 80,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 35,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.01871994069492679,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.006293151921139713,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 10,
+          "split": "test",
+          "last_cycle": 82,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 18,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.01813744434087834,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.00443975136471206,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        }
+      ]
+    },
+    "DS02": {
+      "source": "N-CMAPSS_DS02-006.h5",
+      "degrading_theta": [
+        "HPT_eff_mod",
+        "LPT_eff_mod",
+        "LPT_flow_mod"
+      ],
+      "units": [
+        {
+          "unit": 2,
+          "split": "dev",
+          "last_cycle": 75,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 17,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.018144889363150552,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.004928189570062514,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 5,
+          "split": "dev",
+          "last_cycle": 89,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 17,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.01866833383630921,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.004490219458288551,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 10,
+          "split": "dev",
+          "last_cycle": 82,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 17,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.01813744434087795,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.0044397513647115375,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 16,
+          "split": "dev",
+          "last_cycle": 63,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 16,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.008968376213661599,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.00550441575931402,
+            "LPT_flow_mod": -0.017671780497896743
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.002140582177429678,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.00110949479208443,
+            "LPT_flow_mod": -0.005591337524566141
+          }
+        },
+        {
+          "unit": 18,
+          "split": "dev",
+          "last_cycle": 71,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 17,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.007835707962352717,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.01776612889213422,
+            "LPT_flow_mod": -0.01113884809384711
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.0016819306895810033,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.00505676914322818,
+            "LPT_flow_mod": -0.0025764304494662136
+          }
+        },
+        {
+          "unit": 20,
+          "split": "dev",
+          "last_cycle": 66,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 17,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.007693283759370662,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.023183724929601517,
+            "LPT_flow_mod": -0.006427842064098415
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.0018354519945358028,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.008084002746336071,
+            "LPT_flow_mod": -0.0011358377125768697
+          }
+        },
+        {
+          "unit": 11,
+          "split": "test",
+          "last_cycle": 59,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 19,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.012437911877692932,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.004638161360379738,
+            "LPT_flow_mod": -0.01209383426861056
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.0042060413582035525,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.0010278452238076732,
+            "LPT_flow_mod": -0.003105023959773672
+          }
+        },
+        {
+          "unit": 14,
+          "split": "test",
+          "last_cycle": 76,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 36,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.00752641963810314,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.009515230068654274,
+            "LPT_flow_mod": -0.021429261634017104
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.001865187834463362,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.0024735517621068907,
+            "LPT_flow_mod": -0.007924999229301241
+          }
+        },
+        {
+          "unit": 15,
+          "split": "test",
+          "last_cycle": 67,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 24,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.010828703570254509,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.011414962782499965,
+            "LPT_flow_mod": -0.01091005416665758
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.0030422084594902447,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.00343667616164324,
+            "LPT_flow_mod": -0.003319947867564438
+          }
+        }
+      ]
+    },
+    "DS03": {
+      "source": "N-CMAPSS_DS03-012.h5",
+      "degrading_theta": [
+        "HPT_eff_mod",
+        "LPT_eff_mod",
+        "LPT_flow_mod"
+      ],
+      "units": [
+        {
+          "unit": 1,
+          "split": "dev",
+          "last_cycle": 72,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 37,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.0032983174760196033,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.003448299073710276,
+            "LPT_flow_mod": -0.0238911321913946
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.0004501736674681206,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.0005732513095639278,
+            "LPT_flow_mod": -0.009459100599159304
+          }
+        },
+        {
+          "unit": 2,
+          "split": "dev",
+          "last_cycle": 73,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 24,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.006705252122317887,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.007620393826536151,
+            "LPT_flow_mod": -0.022336975531778495
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.001487699383887057,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.001985969109669538,
+            "LPT_flow_mod": -0.0071429516220920305
+          }
+        },
+        {
+          "unit": 3,
+          "split": "dev",
+          "last_cycle": 67,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 25,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.004905609286081386,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.008583555320130573,
+            "LPT_flow_mod": -0.02536557443264994
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.0011540221565245587,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.001907990128980316,
+            "LPT_flow_mod": -0.00901704164869796
+          }
+        },
+        {
+          "unit": 4,
+          "split": "dev",
+          "last_cycle": 60,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 24,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.005655048598546259,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.0021658065289584553,
+            "LPT_flow_mod": -0.019706201125702618
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.0014976953068213056,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.000282543001940163,
+            "LPT_flow_mod": -0.0073011357031790396
+          }
+        },
+        {
+          "unit": 5,
+          "split": "dev",
+          "last_cycle": 93,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 38,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.0040821057465170695,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.016055272436939078,
+            "LPT_flow_mod": -0.02367293771888427
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.0004532586797655787,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.004151443662096249,
+            "LPT_flow_mod": -0.007122319130004426
+          }
+        },
+        {
+          "unit": 6,
+          "split": "dev",
+          "last_cycle": 63,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 18,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.008968376213661226,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.005504415759314633,
+            "LPT_flow_mod": -0.017671780497896136
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.0021405821774308697,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.0011094947920851682,
+            "LPT_flow_mod": -0.005591337524562109
+          }
+        },
+        {
+          "unit": 7,
+          "split": "dev",
+          "last_cycle": 80,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 25,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.008927899803016915,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.009071153307962456,
+            "LPT_flow_mod": -0.0165098748960865
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.001995337177025749,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.0020476410328564947,
+            "LPT_flow_mod": -0.003890246443487932
+          }
+        },
+        {
+          "unit": 8,
+          "split": "dev",
+          "last_cycle": 71,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 18,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.007835707962353564,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.0177661288921317,
+            "LPT_flow_mod": -0.011138848093847678
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.0016819306895818438,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.005056769143226794,
+            "LPT_flow_mod": -0.002576430449466368
+          }
+        },
+        {
+          "unit": 9,
+          "split": "dev",
+          "last_cycle": 84,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 37,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.012016504167881739,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.008660503113778336,
+            "LPT_flow_mod": -0.007744039980942517
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.0033030782607433983,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.001866396852387416,
+            "LPT_flow_mod": -0.0013377356654273786
+          }
+        },
+        {
+          "unit": 10,
+          "split": "test",
+          "last_cycle": 66,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 18,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.007693283759369555,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.023183724929599976,
+            "LPT_flow_mod": -0.006427842064098519
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.0018354519945350794,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.008084002746334551,
+            "LPT_flow_mod": -0.0011358377125759885
+          }
+        },
+        {
+          "unit": 11,
+          "split": "test",
+          "last_cycle": 59,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 19,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.012437911877693835,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.004638161360380383,
+            "LPT_flow_mod": -0.012093834268610795
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.004206041358202269,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.0010278452238079386,
+            "LPT_flow_mod": -0.003105023959774418
+          }
+        },
+        {
+          "unit": 12,
+          "split": "test",
+          "last_cycle": 93,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 37,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.012111504917969187,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.007957882316795105,
+            "LPT_flow_mod": -0.008065634809947283
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.0026383698508418083,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.001467795510319182,
+            "LPT_flow_mod": -0.001650414834289531
+          }
+        },
+        {
+          "unit": 13,
+          "split": "test",
+          "last_cycle": 77,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 19,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.008295300298287787,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.021969843861825152,
+            "LPT_flow_mod": -0.005807760146851983
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.001599397688352812,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.005618099115366253,
+            "LPT_flow_mod": -0.0006463322641814713
+          }
+        },
+        {
+          "unit": 14,
+          "split": "test",
+          "last_cycle": 76,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 36,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.007526419638103531,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.009515230068653291,
+            "LPT_flow_mod": -0.021429261634015193
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.0018651878344639553,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.0024735517621064552,
+            "LPT_flow_mod": -0.007924999229299306
+          }
+        },
+        {
+          "unit": 15,
+          "split": "test",
+          "last_cycle": 67,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 25,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.010828703570254516,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.011414962782499363,
+            "LPT_flow_mod": -0.010910054166657612
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": -0.003042208459490261,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.003436676161643344,
+            "LPT_flow_mod": -0.003319947867565249
+          }
+        }
+      ]
+    },
+    "DS04": {
+      "source": "N-CMAPSS_DS04.h5",
+      "degrading_theta": [
+        "fan_eff_mod",
+        "fan_flow_mod"
+      ],
+      "units": [
+        {
+          "unit": 1,
+          "split": "dev",
+          "last_cycle": 87,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 22,
+          "theta_last": {
+            "fan_eff_mod": -0.0882999282621535,
+            "fan_flow_mod": -0.03307230847239449,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": -0.03259086178634732,
+            "fan_flow_mod": -0.008873803157866383,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 2,
+          "split": "dev",
+          "last_cycle": 73,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 17,
+          "theta_last": {
+            "fan_eff_mod": -0.0569915293164721,
+            "fan_flow_mod": -0.06485982086633944,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": -0.02110945962414161,
+            "fan_flow_mod": -0.023477060434260684,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 3,
+          "split": "dev",
+          "last_cycle": 100,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 22,
+          "theta_last": {
+            "fan_eff_mod": -0.031372364388271595,
+            "fan_flow_mod": -0.021886679536614724,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": -0.007394622278509844,
+            "fan_flow_mod": -0.0041535588191345015,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 4,
+          "split": "dev",
+          "last_cycle": 69,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 16,
+          "theta_last": {
+            "fan_eff_mod": -0.02382443276860726,
+            "fan_flow_mod": -0.04186599906230459,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": -0.007479473564274763,
+            "fan_flow_mod": -0.015111473047915991,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 5,
+          "split": "dev",
+          "last_cycle": 100,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 17,
+          "theta_last": {
+            "fan_eff_mod": -0.06165001399805126,
+            "fan_flow_mod": -0.0675482704718887,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": -0.016538352593984208,
+            "fan_flow_mod": -0.016735138150507624,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 6,
+          "split": "dev",
+          "last_cycle": 83,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 17,
+          "theta_last": {
+            "fan_eff_mod": -0.22344555832739785,
+            "fan_flow_mod": -0.12120874477290544,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": -0.09350682118578371,
+            "fan_flow_mod": -0.04309903353449111,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 7,
+          "split": "test",
+          "last_cycle": 87,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 22,
+          "theta_last": {
+            "fan_eff_mod": -0.06634708699925707,
+            "fan_flow_mod": -0.01561095659199889,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": -0.022141411509168936,
+            "fan_flow_mod": -0.0034952393173491216,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 8,
+          "split": "test",
+          "last_cycle": 99,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 22,
+          "theta_last": {
+            "fan_eff_mod": -0.03400824203191038,
+            "fan_flow_mod": -0.0491572420624936,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": -0.007964839317587971,
+            "fan_flow_mod": -0.01247529322687222,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 9,
+          "split": "test",
+          "last_cycle": 73,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 22,
+          "theta_last": {
+            "fan_eff_mod": -0.14824444996984237,
+            "fan_flow_mod": -0.07322931628333175,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": -0.0718893348534102,
+            "fan_flow_mod": -0.02890443103095916,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 10,
+          "split": "test",
+          "last_cycle": 85,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 17,
+          "theta_last": {
+            "fan_eff_mod": -0.03453526995401995,
+            "fan_flow_mod": -0.05097284459251012,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": -0.009126015584476815,
+            "fan_flow_mod": -0.014258465600142906,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        }
+      ]
+    },
+    "DS05": {
+      "source": "N-CMAPSS_DS05.h5",
+      "degrading_theta": [
+        "HPC_eff_mod",
+        "HPC_flow_mod"
+      ],
+      "units": [
+        {
+          "unit": 1,
+          "split": "dev",
+          "last_cycle": 80,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 24,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": -0.024470676779174052,
+            "HPC_flow_mod": -0.008560342821194658,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": -0.0075682145380829985,
+            "HPC_flow_mod": -0.0015418353417495012,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 2,
+          "split": "dev",
+          "last_cycle": 80,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 19,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": -0.02416399638697852,
+            "HPC_flow_mod": -0.01759860510910846,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": -0.006548110336193753,
+            "HPC_flow_mod": -0.004006672800456685,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 3,
+          "split": "dev",
+          "last_cycle": 65,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 26,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": -0.023401298486671055,
+            "HPC_flow_mod": -0.01500802734693703,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": -0.009438075264554754,
+            "HPC_flow_mod": -0.004687020679053185,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 4,
+          "split": "dev",
+          "last_cycle": 99,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 36,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": -0.023845799655887838,
+            "HPC_flow_mod": -0.020451334604559005,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": -0.00675054866628029,
+            "HPC_flow_mod": -0.004524277851554823,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 5,
+          "split": "dev",
+          "last_cycle": 100,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 36,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": -0.009095222046724413,
+            "HPC_flow_mod": -0.07679300844046123,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": -0.001687444681755996,
+            "HPC_flow_mod": -0.025828402601865412,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 6,
+          "split": "dev",
+          "last_cycle": 67,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 18,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": -0.014420380976479743,
+            "HPC_flow_mod": -0.059308370552800325,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": -0.0040441884037896465,
+            "HPC_flow_mod": -0.023620803356207837,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 7,
+          "split": "test",
+          "last_cycle": 85,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 24,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": -0.009302127004109097,
+            "HPC_flow_mod": -0.07791904348417582,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": -0.0015363734413535194,
+            "HPC_flow_mod": -0.02737297316374216,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 8,
+          "split": "test",
+          "last_cycle": 91,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 36,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": -0.022158907410215308,
+            "HPC_flow_mod": -0.028956736367587377,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": -0.00617604012258079,
+            "HPC_flow_mod": -0.007968564684255015,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 9,
+          "split": "test",
+          "last_cycle": 69,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 19,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": -0.023800791735563386,
+            "HPC_flow_mod": -0.01363047026265183,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": -0.007814020393907366,
+            "HPC_flow_mod": -0.0040475429410196315,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 10,
+          "split": "test",
+          "last_cycle": 82,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 37,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": -0.02188211892203713,
+            "HPC_flow_mod": -0.025123877478705526,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": -0.007336628078193668,
+            "HPC_flow_mod": -0.008306491760942721,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        }
+      ]
+    },
+    "DS06": {
+      "source": "N-CMAPSS_DS06.h5",
+      "degrading_theta": [
+        "LPC_eff_mod",
+        "LPC_flow_mod",
+        "HPC_eff_mod",
+        "HPC_flow_mod"
+      ],
+      "units": [
+        {
+          "unit": 1,
+          "split": "dev",
+          "last_cycle": 78,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 23,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": -0.03555627744043485,
+            "LPC_flow_mod": -0.006251154337192031,
+            "HPC_eff_mod": -0.021066348873287732,
+            "HPC_flow_mod": -0.007549306274753661,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": -0.01175800235265696,
+            "LPC_flow_mod": -0.0009186115051438267,
+            "HPC_eff_mod": -0.006692681409630068,
+            "HPC_flow_mod": -0.0012356368319162252,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 2,
+          "split": "dev",
+          "last_cycle": 78,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 17,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": -0.03603077716941514,
+            "LPC_flow_mod": -0.00989995394795394,
+            "HPC_eff_mod": -0.021372777936998967,
+            "HPC_flow_mod": -0.016049131990278,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": -0.011134232356950269,
+            "LPC_flow_mod": -0.0017949810109338365,
+            "HPC_eff_mod": -0.005765894328392989,
+            "HPC_flow_mod": -0.003925909846452528,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 3,
+          "split": "dev",
+          "last_cycle": 65,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 24,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": -0.007697229764772847,
+            "LPC_flow_mod": -0.006259271070264556,
+            "HPC_eff_mod": -0.023401298486671055,
+            "HPC_flow_mod": -0.01500802734693703,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": -0.0018372231079467252,
+            "LPC_flow_mod": -0.0015253960890878604,
+            "HPC_eff_mod": -0.009438075264554754,
+            "HPC_flow_mod": -0.004687020679053185,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 4,
+          "split": "dev",
+          "last_cycle": 87,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 33,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": -0.13434793858443927,
+            "LPC_flow_mod": -0.04985824782832321,
+            "HPC_eff_mod": -0.011044992667967247,
+            "HPC_flow_mod": -0.010658024865662563,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": -0.06093031057140663,
+            "LPC_flow_mod": -0.016972704607280703,
+            "HPC_eff_mod": -0.002732444863328123,
+            "HPC_flow_mod": -0.0021808901263496577,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 5,
+          "split": "dev",
+          "last_cycle": 99,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 33,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": -0.029291743768208794,
+            "LPC_flow_mod": -0.023198045340175433,
+            "HPC_eff_mod": -0.008777749816345362,
+            "HPC_flow_mod": -0.07065815441106037,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": -0.00843649331914496,
+            "LPC_flow_mod": -0.005576438175221542,
+            "HPC_eff_mod": -0.0016059614643369243,
+            "HPC_flow_mod": -0.02303687249462618,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 6,
+          "split": "dev",
+          "last_cycle": 68,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 17,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": -0.004960699568252671,
+            "LPC_flow_mod": -0.026555964311733522,
+            "HPC_eff_mod": -0.015531156642450883,
+            "HPC_flow_mod": -0.06555001254761533,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": -0.0011774808345811371,
+            "LPC_flow_mod": -0.00807293371280544,
+            "HPC_eff_mod": -0.0043168114697194285,
+            "HPC_flow_mod": -0.025988844190774747,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 7,
+          "split": "test",
+          "last_cycle": 80,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 22,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": -0.025868230950173952,
+            "LPC_flow_mod": -0.15520903942071143,
+            "HPC_eff_mod": -0.007765753562755578,
+            "HPC_flow_mod": -0.05054607032043366,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": -0.007783270081433199,
+            "LPC_flow_mod": -0.06551443570199213,
+            "HPC_eff_mod": -0.0015851964556784616,
+            "HPC_flow_mod": -0.017738643491660926,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 8,
+          "split": "test",
+          "last_cycle": 91,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 32,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": -0.009365301061322275,
+            "LPC_flow_mod": -0.06598651279198922,
+            "HPC_eff_mod": -0.022158907410215308,
+            "HPC_flow_mod": -0.028956736367587377,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": -0.0017330192752859552,
+            "LPC_flow_mod": -0.02275023251784246,
+            "HPC_eff_mod": -0.00617604012258079,
+            "HPC_flow_mod": -0.007968564684255015,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 9,
+          "split": "test",
+          "last_cycle": 69,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 17,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": -0.017573851004781524,
+            "LPC_flow_mod": -0.02272534946494126,
+            "HPC_eff_mod": -0.023800791735563386,
+            "HPC_flow_mod": -0.01363047026265183,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": -0.005129710481268536,
+            "LPC_flow_mod": -0.006971253301700887,
+            "HPC_eff_mod": -0.007814020393907366,
+            "HPC_flow_mod": -0.0040475429410196315,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        },
+        {
+          "unit": 10,
+          "split": "test",
+          "last_cycle": 82,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 33,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": -0.02158566182747576,
+            "LPC_flow_mod": -0.01301881722384353,
+            "HPC_eff_mod": -0.02188211892203713,
+            "HPC_flow_mod": -0.025123877478705526,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": -0.007201703558700194,
+            "LPC_flow_mod": -0.00341806113432481,
+            "HPC_eff_mod": -0.007336628078193668,
+            "HPC_flow_mod": -0.008306491760942721,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": 0.0,
+            "LPT_flow_mod": 0.0
+          }
+        }
+      ]
+    },
+    "DS07": {
+      "source": "N-CMAPSS_DS07.h5",
+      "degrading_theta": [
+        "LPT_eff_mod",
+        "LPT_flow_mod"
+      ],
+      "units": [
+        {
+          "unit": 1,
+          "split": "dev",
+          "last_cycle": 67,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 24,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.03619392042784439,
+            "LPT_flow_mod": -0.019650527176688817
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.015502939935085152,
+            "LPT_flow_mod": -0.006556949957650469
+          }
+        },
+        {
+          "unit": 2,
+          "split": "dev",
+          "last_cycle": 85,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 19,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.028608895873329345,
+            "LPT_flow_mod": -0.02275476755763229
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.008025015696298907,
+            "LPT_flow_mod": -0.005222392691392071
+          }
+        },
+        {
+          "unit": 3,
+          "split": "dev",
+          "last_cycle": 78,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 26,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.00554792416827152,
+            "LPT_flow_mod": -0.02916623298154424
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.0011898973622147691,
+            "LPT_flow_mod": -0.009204491878141131
+          }
+        },
+        {
+          "unit": 4,
+          "split": "dev",
+          "last_cycle": 79,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 36,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.009549230024208329,
+            "LPT_flow_mod": -0.03290787070528491
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.0023919293967320215,
+            "LPT_flow_mod": -0.012615398494818516
+          }
+        },
+        {
+          "unit": 5,
+          "split": "dev",
+          "last_cycle": 85,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 36,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.005416830548232286,
+            "LPT_flow_mod": -0.028954260691097505
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.0009533737239115648,
+            "LPT_flow_mod": -0.009268256740192445
+          }
+        },
+        {
+          "unit": 6,
+          "split": "dev",
+          "last_cycle": 74,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 19,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.02136329533274922,
+            "LPT_flow_mod": -0.028757180858437658
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.006408435229383114,
+            "LPT_flow_mod": -0.008280894838503215
+          }
+        },
+        {
+          "unit": 7,
+          "split": "test",
+          "last_cycle": 78,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 24,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.03357117940737442,
+            "LPT_flow_mod": -0.017256598264055976
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.01140209260423489,
+            "LPT_flow_mod": -0.004247264415539813
+          }
+        },
+        {
+          "unit": 8,
+          "split": "test",
+          "last_cycle": 83,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 37,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.02311327875249061,
+            "LPT_flow_mod": -0.02691692206456021
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.00810334354041796,
+            "LPT_flow_mod": -0.00879700708480586
+          }
+        },
+        {
+          "unit": 9,
+          "split": "test",
+          "last_cycle": 96,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 19,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.02964414840404515,
+            "LPT_flow_mod": -0.02155752699763986
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.006774854071145125,
+            "LPT_flow_mod": -0.004293444687115906
+          }
+        },
+        {
+          "unit": 10,
+          "split": "test",
+          "last_cycle": 87,
+          "hs_last": 0.0,
+          "abnormal_onset_cycle": 37,
+          "theta_last": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.019002387139821303,
+            "LPT_flow_mod": -0.032493351052563575
+          },
+          "theta_change_last5": {
+            "fan_eff_mod": 0.0,
+            "fan_flow_mod": 0.0,
+            "LPC_eff_mod": 0.0,
+            "LPC_flow_mod": 0.0,
+            "HPC_eff_mod": 0.0,
+            "HPC_flow_mod": 0.0,
+            "HPT_eff_mod": 0.0,
+            "HPT_flow_mod": 0.0,
+            "LPT_eff_mod": -0.005686879972576787,
+            "LPT_flow_mod": -0.011151807923421044
+          }
+        }
+      ]
+    }
+  },
+  "git": {
+    "sha": "cb52a24120eccbcbc2967a1af5fda523d205e348",
+    "dirty": false,
+    "paths": [
+      "src",
+      "configs",
+      "pyproject.toml",
+      "uv.lock"
+    ]
+  }
+}

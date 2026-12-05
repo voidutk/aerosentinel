@@ -9,13 +9,18 @@
 ### Maintenance decisions (Phase 5)
 
 <!-- results:policy-glance:start -->
-On 29 held-out pooled N-CMAPSS engines run to failure, removing an engine when its conformal lower bound (α = 0.10) reaches the lead time costs 35.1 % less per engine than a fixed interval with T* tuned per subset (saving 95 % CI -3.0–57.1 %), and 37.7 % less than one pooled T* (3.4–58.0 %), with 0.33 of 29 engines failing in service on average (C_f/C_p = 10, illustrative costs).
+This is not a general cost saving. On 29 held-out pooled N-CMAPSS engines run to failure (C_f/C_p = 10, α = 0.10, L = 5, illustrative costs), the conformal lower-bound policy's cost per engine (1.168) is within bootstrap uncertainty of the fixed interval with T* tuned per subset (1.802; difference 35.2 % of its cost, 95 % CI -2.9–57.1 %). Against one pooled T* (1.877), the weaker baseline, its cost is lower, interval excluding 0 (37.8 % of its cost, 95 % CI 3.6–58.0 %). Its advantage over the fixed intervals is catching atypically short-lived engines, the 2 on which the fixed intervals' cost depends: unit 11 of DS02 (`211`) ended before its subset's T* = 63 (pooled T* = 60), so both fixed intervals let it fail in service; the conformal policy removed it in time in every seed and draw, wasting 6.2 cycles on average, and the point-threshold policy removed it in every seed, wasting 7.0; unit 11 of DS03 (`311`) ended before its subset's T* = 60 (pooled T* = 60), so both fixed intervals let it fail in service; the conformal policy removed it in time in every seed and draw, wasting 4.2 cycles on average, and the point-threshold policy removed it in every seed, wasting 5.0. It does so with 0.33 of 29 engines failing on average over seeds and calibration draws (46 of 60 runs had no failure; at most 3 failed in one run), and with no cost-specific parameter tuned.
 
-| Setting (C_f/C_p = 10, α = 0.10, L = 5) | Saving vs fixed interval, T* per subset | Saving vs fixed interval, pooled T* | Failures (of engines) | Mean waste (cycles) |
-|---|---:|---:|---:|---:|
-| N-CMAPSS pooled DS01–07, conformal lower-bound policy | 35.1 (-3.0–57.1) % | 37.7 (3.4–58.0) % | 0.33 of 29 | 5.0 ± 0.0 |
+This advantage is not specific to the conformal policy. The point-threshold policy (remove when the median prediction ≤ L + margin, margin 6–7 cycles tuned on dev out of fold) catches the same engines, lets no test engine fail in any seed, and costs 1.071 per engine; the conformal policy's cost is higher on the point estimate but within bootstrap uncertainty (conformal minus point: +0.097 per engine, 95 % CI -0.004 to 0.241). These numbers include a post-hoc correction: 5 dev engines that stop at the 100-cycle simulation cap are treated as right-censored ([details](#post-hoc-correction-censored-dev-engines)).
 
-Saving = % of the fixed-interval policy's cost per engine, with the 95 % paired unit-bootstrap interval in brackets (test engines resampled). Illustrative costs; details in [From predictions to decisions](#from-predictions-to-decisions).
+| Policy (pooled N-CMAPSS, C_f/C_p = 10, L = 5) | Cost / engine | Difference vs fixed interval, T* per subset | Difference vs fixed interval, pooled T* | Failures (of engines) | Mean waste (cycles) | Unit `211` | Unit `311` |
+|---|---:|---:|---:|---:|---:|---|---|
+| Conformal lower bound, α = 0.10 | 1.168 | 35.2 (-2.9–57.1) % | 37.8 (3.6–58.0) % | 0.33 of 29 | 5.0 ± 0.0 | removed, 6.2 wasted | removed, 4.2 wasted |
+| Point threshold, OOF-tuned margin | 1.071 | 40.6 (8.8–60.3) % | 42.9 (14.7–61.3) % | 0.00 of 29 | 5.6 ± 0.5 | removed, 7.0 wasted | removed, 5.0 wasted |
+| Fixed interval, T* per subset | 1.802 | — | — | 2.00 of 29 | 14.1 ± 0.0 | fails | fails |
+| Fixed interval, pooled T* | 1.877 | — | — | 2.00 of 29 | 20.0 ± 0.0 | fails | fails |
+
+Difference = baseline cost minus policy cost, as % of the baseline's cost per engine (positive = the policy is cheaper), with the 95 % paired unit-bootstrap interval in brackets (test engines resampled). Unit outcomes are averaged over seeds and calibration draws. Illustrative costs; details in [From predictions to decisions](#from-predictions-to-decisions).
 <!-- results:policy-glance:end -->
 
 ### C-MAPSS FD001–FD004 baselines (test set, last window per unit)
@@ -710,7 +715,7 @@ Phase 5 (SPEC §7) turns the Phase 4 intervals into removal decisions and simula
   - DS02: `ncmapss-ds02_lgbm_cqr-single-full-res-cap48-ds10-a10`, method `cqr_split` (window-level), with the SPEC §6 caveat.
 - **Results files.** `reports/results/<dataset>_lgbm_policy-<method>-cf<ratio>-l5.json`, one per setting and C_f/C_p. They are written by the script, with no Hydra config, like the Phase 4 diagnostics.
 
-**Re-using the α = 0.10 boosters at α = 0.05 and 0.20.** The quantile boosters were trained at levels 0.05 / 0.5 / 0.95 for α = 0.10. CQR's finite-sample guarantee (Romano et al. 2019), and CV+'s 1 − 2α guarantee (Barber et al. 2021), hold for *any* fixed base quantile functions. The trained quantiles are just a score function, so recalibrating them at another α keeps the guarantee and changes only the width. Both ranks stay finite with 45 calibration engines at α = 0.05 (lower rank 1, upper rank 45). Phase 4 had already written all three α levels from the saved fold quantiles and calibration scores. `scripts/run_policy.py --stage check`, run before this pre-registration, verified them; the check reads dev data and the saved test intervals only, and no policy was simulated:
+**Re-using the α = 0.10 boosters at α = 0.05 and 0.20.** The quantile boosters were trained at levels 0.05 / 0.5 / 0.95 for α = 0.10. CQR's finite-sample guarantee (Romano et al. 2019), and CV+'s 1 − 2α guarantee (Barber et al. 2021), hold for *any* fixed base quantile functions. The trained quantiles are just a score function, so recalibrating them at another α keeps the guarantee and changes only the width. Both ranks stay finite with 45 calibration engines at α = 0.05 (lower rank 1, upper rank 45). Phase 4 had already written all three α levels from the saved fold quantiles and calibration scores. `scripts/run_policy.py --stage check`, run before this pre-registration, checked that they reproduce. It recomputes the dev bounds with the same functions that wrote them, so it shows the bounds are reproducible, not that they are independently correct. On test it checks that bounds are monotone in α and that coverage matches the Phase 4 JSON. The check reads dev data and the saved test intervals only, and no policy was simulated:
 
 <!-- results:policy-check:start -->
 | Setting | Method | Seeds passed | Dev OOF rows recomputed | Max abs. difference (cycles) | Test rows with bounds not monotone in α | Max coverage difference vs Phase 4 JSON |
@@ -726,68 +731,68 @@ Overall: passed. Every α ∈ {0.05, 0.10, 0.20} and every calibration draw; dev
 #### Cost per engine, failure rate and waste (pooled test engines)
 
 <!-- results:policy:start -->
-| C_f/C_p | Policy | Cost / engine | 95% CI | Failure % | 95% CI | Mean waste (cycles) | Saving vs T* per subset, % | Saving vs pooled T*, % | Cost / engine, dev OOF |
+| C_f/C_p | Policy | Cost / engine | 95% CI | Failure % | 95% CI | Mean waste (cycles) | Cost difference vs T* per subset, % | Cost difference vs pooled T*, % | Cost / engine, dev OOF |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 5 | Fixed interval, T* per subset | 1.455 ± 0.000 | 1.172–1.840 | 6.9 ± 0.0 | 0.0–17.2 | 14.1 ± 0.0 | — | — | 1.181 ± 0.000 |
-| 5 | Fixed interval, pooled T* | 1.529 ± 0.000 | 1.251–1.905 | 6.9 ± 0.0 | 0.0–17.2 | 20.0 ± 0.0 | — | — | 1.255 ± 0.000 |
-| 5 | Point threshold, OOF-tuned margin | 1.219 ± 0.005 | 1.203–1.236 | 0.0 ± 0.0 | 0.0–0.0 | 17.3 ± 0.4 | 16.2 (-4.0–33.8) | 20.2 (2.7–36.2) | 1.221 ± 0.007 |
-| 5 | Conformal lower bound, α = 0.05 | 1.133 ± 0.005 | 1.118–1.150 | 0.2 ± 0.1 | 0.0–0.6 | 9.8 ± 0.1 | 22.1 (3.3–38.6) | 25.9 (9.5–40.8) | 1.312 ± 0.001 |
-| 5 | **Conformal lower bound, α = 0.10** | 1.110 ± 0.007 | 1.067–1.169 | 1.1 ± 0.2 | 0.0–2.8 | 5.0 ± 0.0 | 23.7 (4.3–40.0) | 27.4 (10.4–41.9) | 1.343 ± 0.005 |
-| 5 | Conformal lower bound, α = 0.20 | 1.373 ± 0.022 | 1.112–1.694 | 8.5 ± 0.5 | 1.9–16.6 | 2.6 ± 0.0 | 5.6 (-30.9–31.7) | 10.2 (-22.9–34.1) | 1.543 ± 0.023 |
-| 5 | Conformal lower bound, α* chosen on dev OOF | 1.133 ± 0.005 | 1.118–1.150 | 0.2 ± 0.1 | 0.0–0.6 | 9.8 ± 0.1 | 22.1 (3.3–38.6) | 25.9 (9.5–40.8) | 1.312 ± 0.001 |
+| 5 | Fixed interval, T* per subset | 1.457 ± 0.000 | 1.174–1.842 | 6.9 ± 0.0 | 0.0–17.2 | 14.1 ± 0.0 | — | — | 1.159 ± 0.000 |
+| 5 | Fixed interval, pooled T* | 1.532 ± 0.000 | 1.254–1.908 | 6.9 ± 0.0 | 0.0–17.2 | 20.0 ± 0.0 | — | — | 1.227 ± 0.000 |
+| 5 | Point threshold, OOF-tuned margin | 1.071 ± 0.007 | 1.061–1.081 | 0.0 ± 0.0 | 0.0–0.0 | 5.6 ± 0.5 | 26.5 (8.8–41.7) | 30.1 (14.7–43.9) | 1.073 ± 0.008 |
+| 5 | Conformal lower bound, α = 0.05 | 1.134 ± 0.005 | 1.120–1.152 | 0.2 ± 0.1 | 0.0–0.6 | 9.8 ± 0.1 | 22.1 (3.4–38.6) | 26.0 (9.6–40.8) | 1.155 ± 0.001 |
+| 5 | **Conformal lower bound, α = 0.10** | 1.111 ± 0.007 | 1.068–1.170 | 1.1 ± 0.2 | 0.0–2.8 | 5.0 ± 0.0 | 23.8 (4.4–40.0) | 27.5 (10.6–42.0) | 1.174 ± 0.006 |
+| 5 | Conformal lower bound, α = 0.20 | 1.373 ± 0.022 | 1.113–1.694 | 8.5 ± 0.5 | 1.9–16.6 | 2.6 ± 0.0 | 5.7 (-30.7–31.8) | 10.4 (-22.6–34.2) | 1.402 ± 0.026 |
+| 5 | Conformal lower bound, α* chosen on dev OOF | 1.134 ± 0.005 | 1.120–1.152 | 0.2 ± 0.1 | 0.0–0.6 | 9.8 ± 0.1 | 22.1 (3.4–38.6) | 26.0 (9.6–40.8) | 1.155 ± 0.001 |
 | 5 | Oracle (removal exactly at t_fail) | 1.000 ± 0.000 | 1.000–1.000 | 0.0 ± 0.0 | 0.0–0.0 | 0.0 ± 0.0 | — | — | 1.000 ± 0.000 |
-| 10 | Fixed interval, T* per subset | 1.800 ± 0.000 | 1.172–2.702 | 6.9 ± 0.0 | 0.0–17.2 | 14.1 ± 0.0 | — | — | 1.181 ± 0.000 |
-| 10 | Fixed interval, pooled T* | 1.874 ± 0.000 | 1.251–2.767 | 6.9 ± 0.0 | 0.0–17.2 | 20.0 ± 0.0 | — | — | 1.255 ± 0.000 |
-| 10 | Point threshold, OOF-tuned margin | 1.219 ± 0.005 | 1.203–1.236 | 0.0 ± 0.0 | 0.0–0.0 | 17.3 ± 0.4 | 32.2 (-4.0–55.0) | 34.9 (2.7–56.0) | 1.221 ± 0.007 |
-| 10 | Conformal lower bound, α = 0.05 | 1.144 ± 0.010 | 1.121–1.178 | 0.2 ± 0.1 | 0.0–0.6 | 9.8 ± 0.1 | 36.4 (2.1–57.9) | 38.9 (8.4–58.8) | 1.534 ± 0.001 |
-| 10 | **Conformal lower bound, α = 0.10** | 1.167 ± 0.017 | 1.070–1.305 | 1.1 ± 0.2 | 0.0–2.8 | 5.0 ± 0.0 | 35.1 (-3.0–57.1) | 37.7 (3.4–58.0) | 1.663 ± 0.011 |
-| 10 | Conformal lower bound, α = 0.20 | 1.798 ± 0.048 | 1.207–2.519 | 8.5 ± 0.5 | 1.9–16.6 | 2.6 ± 0.0 | 0.1 (-81.5–43.5) | 4.0 (-70.7–45.1) | 2.163 ± 0.050 |
-| 10 | Conformal lower bound, α* chosen on dev OOF | 1.144 ± 0.010 | 1.121–1.178 | 0.2 ± 0.1 | 0.0–0.6 | 9.8 ± 0.1 | 36.4 (2.1–57.9) | 38.9 (8.4–58.8) | 1.534 ± 0.001 |
+| 10 | Fixed interval, T* per subset | 1.802 ± 0.000 | 1.174–2.704 | 6.9 ± 0.0 | 0.0–17.2 | 14.1 ± 0.0 | — | — | 1.159 ± 0.000 |
+| 10 | Fixed interval, pooled T* | 1.877 ± 0.000 | 1.254–2.770 | 6.9 ± 0.0 | 0.0–17.2 | 20.0 ± 0.0 | — | — | 1.227 ± 0.000 |
+| 10 | Point threshold, OOF-tuned margin | 1.071 ± 0.007 | 1.061–1.081 | 0.0 ± 0.0 | 0.0–0.0 | 5.6 ± 0.5 | 40.6 (8.8–60.3) | 42.9 (14.7–61.3) | 1.073 ± 0.008 |
+| 10 | Conformal lower bound, α = 0.05 | 1.146 ± 0.010 | 1.122–1.179 | 0.2 ± 0.1 | 0.0–0.6 | 9.8 ± 0.1 | 36.4 (2.2–57.8) | 39.0 (8.6–58.8) | 1.180 ± 0.001 |
+| 10 | **Conformal lower bound, α = 0.10** | 1.168 ± 0.017 | 1.071–1.306 | 1.1 ± 0.2 | 0.0–2.8 | 5.0 ± 0.0 | 35.2 (-2.9–57.1) | 37.8 (3.6–58.0) | 1.285 ± 0.013 |
+| 10 | Conformal lower bound, α = 0.20 | 1.799 ± 0.048 | 1.208–2.519 | 8.5 ± 0.5 | 1.9–16.6 | 2.6 ± 0.0 | 0.2 (-81.2–43.5) | 4.2 (-70.2–45.2) | 1.850 ± 0.056 |
+| 10 | Conformal lower bound, α* chosen on dev OOF | 1.146 ± 0.010 | 1.122–1.179 | 0.2 ± 0.1 | 0.0–0.6 | 9.8 ± 0.1 | 36.4 (2.2–57.8) | 39.0 (8.6–58.8) | 1.180 ± 0.001 |
 | 10 | Oracle (removal exactly at t_fail) | 1.000 ± 0.000 | 1.000–1.000 | 0.0 ± 0.0 | 0.0–0.0 | 0.0 ± 0.0 | — | — | 1.000 ± 0.000 |
-| 50 | Fixed interval, T* per subset | 4.558 ± 0.000 | 1.172–9.598 | 6.9 ± 0.0 | 0.0–17.2 | 14.1 ± 0.0 | — | — | 1.181 ± 0.000 |
-| 50 | Fixed interval, pooled T* | 4.632 ± 0.000 | 1.251–9.663 | 6.9 ± 0.0 | 0.0–17.2 | 20.0 ± 0.0 | — | — | 1.255 ± 0.000 |
-| 50 | Point threshold, OOF-tuned margin | 1.219 ± 0.005 | 1.203–1.236 | 0.0 ± 0.0 | 0.0–0.0 | 17.3 ± 0.4 | 73.2 (-4.0–87.3) | 73.7 (2.7–87.4) | 1.221 ± 0.007 |
-| 50 | Conformal lower bound, α = 0.05 | 1.236 ± 0.050 | 1.122–1.427 | 0.2 ± 0.1 | 0.0–0.6 | 9.8 ± 0.1 | 72.9 (-10.3–87.2) | 73.3 (-3.0–87.3) | 3.312 ± 0.001 |
-| 50 | **Conformal lower bound, α = 0.10** | 1.627 ± 0.097 | 1.070–2.405 | 1.1 ± 0.2 | 0.0–2.8 | 5.0 ± 0.0 | 64.3 (-63.6–85.4) | 64.9 (-53.2–85.5) | 4.226 ± 0.063 |
-| 50 | Conformal lower bound, α = 0.20 | 5.201 ± 0.259 | 1.967–9.160 | 8.5 ± 0.5 | 1.9–16.6 | 2.6 ± 0.0 | -14.1 (-481.5–66.8) | -12.3 (-448.0–67.1) | 7.126 ± 0.270 |
-| 50 | Conformal lower bound, α* chosen on dev OOF | 1.236 ± 0.050 | 1.122–1.427 | 0.2 ± 0.1 | 0.0–0.6 | 9.8 ± 0.1 | 72.9 (-10.3–87.2) | 73.3 (-3.0–87.3) | 3.312 ± 0.001 |
+| 50 | Fixed interval, T* per subset | 4.561 ± 0.000 | 1.174–9.600 | 6.9 ± 0.0 | 0.0–17.2 | 14.1 ± 0.0 | — | — | 1.159 ± 0.000 |
+| 50 | Fixed interval, pooled T* | 4.636 ± 0.000 | 1.254–9.666 | 6.9 ± 0.0 | 0.0–17.2 | 20.0 ± 0.0 | — | — | 1.227 ± 0.000 |
+| 50 | Point threshold, OOF-tuned margin | 1.071 ± 0.007 | 1.061–1.081 | 0.0 ± 0.0 | 0.0–0.0 | 5.6 ± 0.5 | 76.5 (8.8–88.8) | 76.9 (14.7–88.9) | 1.073 ± 0.008 |
+| 50 | Conformal lower bound, α = 0.05 | 1.238 ± 0.050 | 1.123–1.428 | 0.2 ± 0.1 | 0.0–0.6 | 9.8 ± 0.1 | 72.9 (-10.2–87.2) | 73.3 (-2.8–87.2) | 1.380 ± 0.001 |
+| 50 | **Conformal lower bound, α = 0.10** | 1.628 ± 0.097 | 1.071–2.406 | 1.1 ± 0.2 | 0.0–2.8 | 5.0 ± 0.0 | 64.3 (-63.3–85.3) | 64.9 (-52.8–85.5) | 2.168 ± 0.071 |
+| 50 | Conformal lower bound, α = 0.20 | 5.201 ± 0.259 | 1.967–9.161 | 8.5 ± 0.5 | 1.9–16.6 | 2.6 ± 0.0 | -14.0 (-480.4–66.8) | -12.2 (-446.6–67.1) | 5.433 ± 0.303 |
+| 50 | Conformal lower bound, α* chosen on dev OOF | 1.238 ± 0.050 | 1.123–1.428 | 0.2 ± 0.1 | 0.0–0.6 | 9.8 ± 0.1 | 72.9 (-10.2–87.2) | 73.3 (-2.8–87.2) | 1.380 ± 0.001 |
 | 50 | Oracle (removal exactly at t_fail) | 1.000 ± 0.000 | 1.000–1.000 | 0.0 ± 0.0 | 0.0–0.0 | 0.0 ± 0.0 | — | — | 1.000 ± 0.000 |
 
-29 test engines (every cycle ≥ 6 of DS01–DS07 units, run to failure), lead time L = 5, C_p = 1, waste cost C_p / 79 per cycle (median dev-unit life). Mean ± seed-to-seed std over 3 seeds (conformal rows: also averaged over 20 calibration draws). CIs: 95 % unit-cluster bootstrap (engines resampled; per-engine values averaged over seeds and draws). Savings are paired. Dev OOF column: tuned parameters are in-sample there.
+29 test engines (every cycle ≥ 6 of DS01–DS07 units, run to failure), lead time L = 5, C_p = 1, waste cost C_p / 78 per cycle (median dev-unit life). Mean ± seed-to-seed std over 3 seeds (conformal rows: also averaged over 20 calibration draws). CIs: 95 % unit-cluster bootstrap (engines resampled; per-engine values averaged over seeds and draws). Cost differences are paired. Dev OOF column: tuned parameters are in-sample there.
 
 Tuned on dev units only:
 
 | C_f/C_p | T* per subset | Pooled T* | Point margin (seeds) | α* (seeds) |
 |---:|---|---:|---|---|
-| 5 | DS01 75, DS02 63, DS03 60, DS04 69, DS05 65, DS06 65, DS07 67 | 60 | 18, 19, 18 | 0.05, 0.05, 0.05 |
-| 10 | DS01 75, DS02 63, DS03 60, DS04 69, DS05 65, DS06 65, DS07 67 | 60 | 18, 19, 18 | 0.05, 0.05, 0.05 |
-| 50 | DS01 75, DS02 63, DS03 60, DS04 69, DS05 65, DS06 65, DS07 67 | 60 | 18, 19, 18 | 0.05, 0.05, 0.05 |
+| 5 | DS01 75, DS02 63, DS03 60, DS04 69, DS05 65, DS06 65, DS07 67 | 60 | 6, 7, 6 | 0.05, 0.05, 0.05 |
+| 10 | DS01 75, DS02 63, DS03 60, DS04 69, DS05 65, DS06 65, DS07 67 | 60 | 6, 7, 6 | 0.05, 0.05, 0.05 |
+| 50 | DS01 75, DS02 63, DS03 60, DS04 69, DS05 65, DS06 65, DS07 67 | 60 | 6, 7, 6 | 0.05, 0.05, 0.05 |
 <!-- results:policy:end -->
 
 ![Cost vs alpha](reports/figures/phase5_cost_vs_alpha.png)
 
-#### Savings against the fixed-interval baselines
+#### Cost differences against the fixed-interval baselines
 
 <!-- results:policy-savings:start -->
-| C_f/C_p | Policy | Baseline | Saved / engine | % of baseline cost | % of baseline's excess over oracle |
+| C_f/C_p | Policy | Baseline | Cost difference / engine | % of baseline cost | % of baseline's excess over oracle |
 |---:|---|---|---:|---:|---:|
-| 5 | Conformal lower bound, α = 0.10 | T* per subset | 0.345 (0.052–0.739) | 23.7 (4.3–40.0) | 75.8 (26.6–89.5) |
-| 5 | Conformal lower bound, α = 0.10 | pooled T* | 0.419 (0.130–0.806) | 27.4 (10.4–41.9) | 79.2 (49.3–90.3) |
-| 5 | Point threshold, OOF-tuned margin | T* per subset | 0.235 (-0.047–0.620) | 16.2 (-4.0–33.8) | 51.8 (-26.9–74.1) |
-| 5 | Point threshold, OOF-tuned margin | pooled T* | 0.310 (0.033–0.693) | 20.2 (2.7–36.2) | 58.5 (13.1–75.8) |
-| 5 | Conformal (α = 0.10) vs point threshold | point threshold | 0.110 (0.039–0.158) | — | — |
-| 10 | Conformal lower bound, α = 0.10 | T* per subset | 0.632 (-0.036–1.546) | 35.1 (-3.0–57.1) | 79.1 (-19.5–93.6) |
-| 10 | Conformal lower bound, α = 0.10 | pooled T* | 0.706 (0.043–1.607) | 37.7 (3.4–58.0) | 80.8 (16.2–93.9) |
-| 10 | Point threshold, OOF-tuned margin | T* per subset | 0.580 (-0.047–1.482) | 32.2 (-4.0–55.0) | 72.6 (-26.9–87.2) |
-| 10 | Point threshold, OOF-tuned margin | pooled T* | 0.654 (0.033–1.555) | 34.9 (2.7–56.0) | 74.9 (13.1–87.6) |
-| 10 | Conformal (α = 0.10) vs point threshold | point threshold | 0.052 (-0.096–0.154) | — | — |
-| 50 | Conformal lower bound, α = 0.10 | T* per subset | 2.931 (-0.759–8.035) | 64.3 (-63.6–85.4) | 82.4 (-395.9–98.0) |
-| 50 | Conformal lower bound, α = 0.10 | pooled T* | 3.005 (-0.683–8.101) | 64.9 (-53.2–85.5) | 82.7 (-249.0–98.0) |
-| 50 | Point threshold, OOF-tuned margin | T* per subset | 3.339 (-0.047–8.378) | 73.2 (-4.0–87.3) | 93.8 (-26.9–97.5) |
-| 50 | Point threshold, OOF-tuned margin | pooled T* | 3.413 (0.033–8.451) | 73.7 (2.7–87.4) | 94.0 (13.1–97.5) |
-| 50 | Conformal (α = 0.10) vs point threshold | point threshold | -0.408 (-1.189–0.153) | — | — |
+| 5 | Conformal lower bound, α = 0.10 | T* per subset | 0.346 (0.053–0.740) | 23.8 (4.4–40.0) | 75.8 (27.2–89.4) |
+| 5 | Conformal lower bound, α = 0.10 | pooled T* | 0.422 (0.132–0.808) | 27.5 (10.6–42.0) | 79.2 (49.5–90.2) |
+| 5 | Point threshold, OOF-tuned margin | T* per subset | 0.386 (0.104–0.770) | 26.5 (8.8–41.7) | 84.4 (59.5–91.5) |
+| 5 | Point threshold, OOF-tuned margin | pooled T* | 0.461 (0.185–0.838) | 30.1 (14.7–43.9) | 86.6 (72.3–92.2) |
+| 5 | Conformal (α = 0.10) vs point threshold | point threshold | -0.040 (-0.104–0.004) | — | — |
+| 10 | Conformal lower bound, α = 0.10 | T* per subset | 0.634 (-0.034–1.547) | 35.2 (-2.9–57.1) | 79.0 (-18.4–93.6) |
+| 10 | Conformal lower bound, α = 0.10 | pooled T* | 0.709 (0.045–1.609) | 37.8 (3.6–58.0) | 80.8 (17.0–93.9) |
+| 10 | Point threshold, OOF-tuned margin | T* per subset | 0.731 (0.104–1.632) | 40.6 (8.8–60.3) | 91.1 (59.5–95.8) |
+| 10 | Point threshold, OOF-tuned margin | pooled T* | 0.806 (0.185–1.700) | 42.9 (14.7–61.3) | 91.9 (72.3–95.9) |
+| 10 | Conformal (α = 0.10) vs point threshold | point threshold | -0.097 (-0.241–0.004) | — | — |
+| 50 | Conformal lower bound, α = 0.10 | T* per subset | 2.933 (-0.758–8.035) | 64.3 (-63.3–85.3) | 82.4 (-390.1–98.0) |
+| 50 | Conformal lower bound, α = 0.10 | pooled T* | 3.008 (-0.680–8.103) | 64.9 (-52.8–85.5) | 82.7 (-244.9–98.0) |
+| 50 | Point threshold, OOF-tuned margin | T* per subset | 3.489 (0.104–8.528) | 76.5 (8.8–88.8) | 98.0 (59.5–99.2) |
+| 50 | Point threshold, OOF-tuned margin | pooled T* | 3.565 (0.185–8.597) | 76.9 (14.7–88.9) | 98.0 (72.3–99.2) |
+| 50 | Conformal (α = 0.10) vs point threshold | point threshold | -0.557 (-1.339–0.004) | — | — |
 
-Pooled test engines; 95 % paired unit-bootstrap intervals in brackets. A positive saving means the policy is cheaper than the baseline.
+Pooled test engines; 95 % paired unit-bootstrap intervals in brackets. Difference = baseline cost minus policy cost (positive = the policy is cheaper); an interval that includes 0 means no difference is shown.
 <!-- results:policy-savings:end -->
 
 #### The α trade-off
@@ -795,17 +800,17 @@ Pooled test engines; 95 % paired unit-bootstrap intervals in brackets. A positiv
 <!-- results:policy-alpha:start -->
 | C_f/C_p | α | Cost / engine (test) | 95% CI | Failure % (test) | Mean waste (test) | Cost / engine (dev OOF) | Failure % (dev OOF) | Mean waste (dev OOF) |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 5 | 0.05 | 1.133 ± 0.005 | 1.118–1.150 | 0.2 ± 0.1 | 9.8 ± 0.1 | 1.312 ± 0.001 | 4.4 ± 0.0 | 10.6 ± 0.1 |
-| 5 | 0.10 | 1.110 ± 0.007 | 1.067–1.169 | 1.1 ± 0.2 | 5.0 ± 0.0 | 1.343 ± 0.005 | 6.4 ± 0.1 | 6.9 ± 0.0 |
-| 5 | 0.20 | 1.373 ± 0.022 | 1.112–1.694 | 8.5 ± 0.5 | 2.6 ± 0.0 | 1.543 ± 0.023 | 12.4 ± 0.5 | 3.7 ± 0.1 |
-| 10 | 0.05 | 1.144 ± 0.010 | 1.121–1.178 | 0.2 ± 0.1 | 9.8 ± 0.1 | 1.534 ± 0.001 | 4.4 ± 0.0 | 10.6 ± 0.1 |
-| 10 | 0.10 | 1.167 ± 0.017 | 1.070–1.305 | 1.1 ± 0.2 | 5.0 ± 0.0 | 1.663 ± 0.011 | 6.4 ± 0.1 | 6.9 ± 0.0 |
-| 10 | 0.20 | 1.798 ± 0.048 | 1.207–2.519 | 8.5 ± 0.5 | 2.6 ± 0.0 | 2.163 ± 0.050 | 12.4 ± 0.5 | 3.7 ± 0.1 |
-| 50 | 0.05 | 1.236 ± 0.050 | 1.122–1.427 | 0.2 ± 0.1 | 9.8 ± 0.1 | 3.312 ± 0.001 | 4.4 ± 0.0 | 10.6 ± 0.1 |
-| 50 | 0.10 | 1.627 ± 0.097 | 1.070–2.405 | 1.1 ± 0.2 | 5.0 ± 0.0 | 4.226 ± 0.063 | 6.4 ± 0.1 | 6.9 ± 0.0 |
-| 50 | 0.20 | 5.201 ± 0.259 | 1.967–9.160 | 8.5 ± 0.5 | 2.6 ± 0.0 | 7.126 ± 0.270 | 12.4 ± 0.5 | 3.7 ± 0.1 |
+| 5 | 0.05 | 1.134 ± 0.005 | 1.120–1.152 | 0.2 ± 0.1 | 9.8 ± 0.1 | 1.155 ± 0.001 | 0.5 ± 0.0 | 10.5 ± 0.1 |
+| 5 | 0.10 | 1.111 ± 0.007 | 1.068–1.170 | 1.1 ± 0.2 | 5.0 ± 0.0 | 1.174 ± 0.006 | 2.2 ± 0.1 | 6.7 ± 0.0 |
+| 5 | 0.20 | 1.373 ± 0.022 | 1.113–1.694 | 8.5 ± 0.5 | 2.6 ± 0.0 | 1.402 ± 0.026 | 9.0 ± 0.6 | 3.4 ± 0.1 |
+| 10 | 0.05 | 1.146 ± 0.010 | 1.122–1.179 | 0.2 ± 0.1 | 9.8 ± 0.1 | 1.180 ± 0.001 | 0.5 ± 0.0 | 10.5 ± 0.1 |
+| 10 | 0.10 | 1.168 ± 0.017 | 1.071–1.306 | 1.1 ± 0.2 | 5.0 ± 0.0 | 1.285 ± 0.013 | 2.2 ± 0.1 | 6.7 ± 0.0 |
+| 10 | 0.20 | 1.799 ± 0.048 | 1.208–2.519 | 8.5 ± 0.5 | 2.6 ± 0.0 | 1.850 ± 0.056 | 9.0 ± 0.6 | 3.4 ± 0.1 |
+| 50 | 0.05 | 1.238 ± 0.050 | 1.123–1.428 | 0.2 ± 0.1 | 9.8 ± 0.1 | 1.380 ± 0.001 | 0.5 ± 0.0 | 10.5 ± 0.1 |
+| 50 | 0.10 | 1.628 ± 0.097 | 1.071–2.406 | 1.1 ± 0.2 | 5.0 ± 0.0 | 2.168 ± 0.071 | 2.2 ± 0.1 | 6.7 ± 0.0 |
+| 50 | 0.20 | 5.201 ± 0.259 | 1.967–9.161 | 8.5 ± 0.5 | 2.6 ± 0.0 | 5.433 ± 0.303 | 9.0 ± 0.6 | 3.4 ± 0.1 |
 
-The conformal policy at a fixed α has no tuned parameter, so its dev OOF numbers are out of sample. Total α is split 50/50 between the tails (45 calibration engines < 60, SPEC §6 rule). Failure % and waste do not depend on C_f/C_p; only the cost does.
+The conformal policy at a fixed α has no tuned parameter, so its dev OOF numbers are out of sample. Total α is split 50/50 between the tails (45 calibration engines, SPEC §6 rule). Failure % and waste do not depend on C_f/C_p; only the cost does.
 <!-- results:policy-alpha:end -->
 
 ![Failure rate vs waste](reports/figures/phase5_failure_vs_waste.png)
@@ -839,50 +844,174 @@ The conformal policy at a fixed α has no tuned parameter, so its dev OOF number
 | 50 | Conformal lower bound, α* chosen on dev OOF | 1.046 ± 0.000 | 0.00 | 3.3 ± 0.0 | 1.066 ± 0.000 |
 | 50 | Oracle (removal exactly at t_fail) | 1.000 ± 0.000 | 0.00 | 0.0 ± 0.0 | 1.000 ± 0.000 |
 
-Test units 11, 14, 15; tuned on the 6 DS02 dev units' out-of-fold predictions. Window-level CQR (`cqr_split`) intervals of the DS02 quantile LightGBM.
+Test units 11, 14, 15; tuned on the 6 DS02 dev units' out-of-fold predictions. Window-level CQR (`cqr_split`) intervals of the DS02 quantile LightGBM. Wasted cycles per test unit under the conformal policy at α = 0.10: 11: 5, 14: 4, 15: 1.
 <!-- results:policy-ds02:end -->
 
-**Findings (Phase 5).** H20–H25 and the method were committed in `e4aa45b`, before any policy was simulated on dev or test data. Every policy results JSON records that commit and the clean commit it ran from. Numbers come from the tables above and `reports/results/*policy*`. The ± is seed-to-seed std; brackets are 95 % paired unit-bootstrap intervals over the 29 test engines. The tuning grids landed on the same corner at every cost ratio:
+#### Post-hoc correction: censored dev engines
+
+The `ml-reviewer` audit of the first Phase 5 results found five dev engines that stop at exactly cycle 100, while no engine of DS01–DS07 runs longer. Two of them (`103`, `403`) still had a predicted median RUL of 15 and 19 cycles at their "last" cycle, and the conformal policy "failed" them in every dev run. A pile-up at the maximum points to a simulation limit, not to end of life; an engine stopped by the limit is right-censored, and its RUL labels are only lower bounds. The health parameters agree for some of them and not for others (table below): `103` is clearly cut off mid-degradation (its HPT efficiency loss is 41 % of its subset's end-of-life median), `101`, `405` and `505` look like end of life, and `403` is ambiguous. The rule applied treats every engine at the cap as censored, the standard survival-analysis treatment of an administrative limit, rather than judging engines one by one from labels. They are dropped from tuning and from evaluation (`censor_at_cycle: 100` in `configs/policy/ncmapss.yaml`); no test engine reaches the cap. This rule was not pre-registered: it was added after the dev and test results were in, and the numbers before it are kept below.
+
+<!-- results:policy-censoring:start -->
+Last cycle of the 74 DS01–DS07 engines (dev and test), from 90 up: 90: 1, 91: 2, 93: 2, 94: 1, 95: 1, 96: 1, 99: 3, 100: 5. No engine runs past 100.
+
+| Engine | Split | Degrading health parameters at the last cycle | Range at the last cycle, the subset's other engines | Ratio to their median |
+|---|---|---|---|---|
+| `101` (DS01 unit 1) | dev | HPT_eff_mod -0.0172 | -0.0188 to -0.0178 (8 engines) | 0.93 |
+| `103` (DS01 unit 3) | dev | HPT_eff_mod -0.0075 | -0.0188 to -0.0178 (8 engines) | 0.41 |
+| `403` (DS04 unit 3) | dev | fan_eff_mod -0.0314, fan_flow_mod -0.0219 | -0.2234 to -0.0238, -0.1212 to -0.0156 (8 engines) | 0.51, 0.44 |
+| `405` (DS04 unit 5) | dev | fan_eff_mod -0.0617, fan_flow_mod -0.0675 | -0.2234 to -0.0238, -0.1212 to -0.0156 (8 engines) | 1.00, 1.35 |
+| `505` (DS05 unit 5) | dev | HPC_eff_mod -0.0091, HPC_flow_mod -0.0768 | -0.0245 to -0.0093, -0.0779 to -0.0086 (9 engines) | 0.39, 3.75 |
+
+Health parameters (`theta`) and `hs` are labels, never model inputs; `scripts/audit_end_of_life.py` reads them from the raw HDF5 only for this audit. Every engine is in the abnormal state (hs = 0) at its last cycle, so hs does not separate the cases.
+
+| C_f/C_p | Split | Policy | Cost / engine, before → after | Failure %, before → after | Mean waste, before → after |
+|---:|---|---|---:|---:|---:|
+| 5 | test | Fixed interval, T* per subset | 1.455 → 1.457 | 6.9 → 6.9 | 14.1 → 14.1 |
+| 5 | test | Fixed interval, pooled T* | 1.529 → 1.532 | 6.9 → 6.9 | 20.0 → 20.0 |
+| 5 | test | Point threshold, OOF-tuned margin | 1.219 → 1.071 | 0.0 → 0.0 | 17.3 → 5.6 |
+| 5 | test | Conformal lower bound, α = 0.10 | 1.110 → 1.111 | 1.1 → 1.1 | 5.0 → 5.0 |
+| 5 | test | Conformal lower bound, α* chosen on dev OOF | 1.133 → 1.134 | 0.2 → 0.2 | 9.8 → 9.8 |
+| 5 | dev OOF | Fixed interval, T* per subset | 1.181 → 1.159 | 0.0 → 0.0 | 14.3 → 12.4 |
+| 5 | dev OOF | Fixed interval, pooled T* | 1.255 → 1.227 | 0.0 → 0.0 | 20.2 → 17.7 |
+| 5 | dev OOF | Point threshold, OOF-tuned margin | 1.221 → 1.073 | 0.0 → 0.0 | 17.4 → 5.7 |
+| 5 | dev OOF | Conformal lower bound, α = 0.10 | 1.343 → 1.174 | 6.4 → 2.2 | 6.9 → 6.7 |
+| 5 | dev OOF | Conformal lower bound, α* chosen on dev OOF | 1.312 → 1.155 | 4.4 → 0.5 | 10.6 → 10.5 |
+| 10 | test | Fixed interval, T* per subset | 1.800 → 1.802 | 6.9 → 6.9 | 14.1 → 14.1 |
+| 10 | test | Fixed interval, pooled T* | 1.874 → 1.877 | 6.9 → 6.9 | 20.0 → 20.0 |
+| 10 | test | Point threshold, OOF-tuned margin | 1.219 → 1.071 | 0.0 → 0.0 | 17.3 → 5.6 |
+| 10 | test | Conformal lower bound, α = 0.10 | 1.167 → 1.168 | 1.1 → 1.1 | 5.0 → 5.0 |
+| 10 | test | Conformal lower bound, α* chosen on dev OOF | 1.144 → 1.146 | 0.2 → 0.2 | 9.8 → 9.8 |
+| 10 | dev OOF | Fixed interval, T* per subset | 1.181 → 1.159 | 0.0 → 0.0 | 14.3 → 12.4 |
+| 10 | dev OOF | Fixed interval, pooled T* | 1.255 → 1.227 | 0.0 → 0.0 | 20.2 → 17.7 |
+| 10 | dev OOF | Point threshold, OOF-tuned margin | 1.221 → 1.073 | 0.0 → 0.0 | 17.4 → 5.7 |
+| 10 | dev OOF | Conformal lower bound, α = 0.10 | 1.663 → 1.285 | 6.4 → 2.2 | 6.9 → 6.7 |
+| 10 | dev OOF | Conformal lower bound, α* chosen on dev OOF | 1.534 → 1.180 | 4.4 → 0.5 | 10.6 → 10.5 |
+| 50 | test | Fixed interval, T* per subset | 4.558 → 4.561 | 6.9 → 6.9 | 14.1 → 14.1 |
+| 50 | test | Fixed interval, pooled T* | 4.632 → 4.636 | 6.9 → 6.9 | 20.0 → 20.0 |
+| 50 | test | Point threshold, OOF-tuned margin | 1.219 → 1.071 | 0.0 → 0.0 | 17.3 → 5.6 |
+| 50 | test | Conformal lower bound, α = 0.10 | 1.627 → 1.628 | 1.1 → 1.1 | 5.0 → 5.0 |
+| 50 | test | Conformal lower bound, α* chosen on dev OOF | 1.236 → 1.238 | 0.2 → 0.2 | 9.8 → 9.8 |
+| 50 | dev OOF | Fixed interval, T* per subset | 1.181 → 1.159 | 0.0 → 0.0 | 14.3 → 12.4 |
+| 50 | dev OOF | Fixed interval, pooled T* | 1.255 → 1.227 | 0.0 → 0.0 | 20.2 → 17.7 |
+| 50 | dev OOF | Point threshold, OOF-tuned margin | 1.221 → 1.073 | 0.0 → 0.0 | 17.4 → 5.7 |
+| 50 | dev OOF | Conformal lower bound, α = 0.10 | 4.226 → 2.168 | 6.4 → 2.2 | 6.9 → 6.7 |
+| 50 | dev OOF | Conformal lower bound, α* chosen on dev OOF | 3.312 → 1.380 | 4.4 → 0.5 | 10.6 → 10.5 |
+
+| C_f/C_p | Dev engines | Typical life | T* per subset | Pooled T* | Point margin (seeds) | α* (seeds) |
+|---:|---|---:|---|---:|---|---|
+| 5 | 45 → 40 | 79 → 78 | DS01 75, DS02 63, DS03 60, DS04 69, DS05 65, DS06 65, DS07 67 | 60 | 18, 19, 18 → 6, 7, 6 | 0.05, 0.05, 0.05 |
+| 10 | 45 → 40 | 79 → 78 | DS01 75, DS02 63, DS03 60, DS04 69, DS05 65, DS06 65, DS07 67 | 60 | 18, 19, 18 → 6, 7, 6 | 0.05, 0.05, 0.05 |
+| 50 | 45 → 40 | 79 → 78 | DS01 75, DS02 63, DS03 60, DS04 69, DS05 65, DS06 65, DS07 67 | 60 | 18, 19, 18 → 6, 7, 6 | 0.05, 0.05, 0.05 |
+
+Before: the results committed at `26af844` (every dev engine counted as run to failure). After: dev engines `101`, `103`, `403`, `405`, `505` dropped from tuning and evaluation as right-censored (last cycle = 100); no test engine reaches the cap. Means over seeds (and calibration draws). Written by `scripts/policy_censoring_effect.py` from the two sets of results JSONs.
+<!-- results:policy-censoring:end -->
+
+#### Per-run failures and the other 27 engines (post hoc)
+
+<!-- results:policy-diag:start -->
+| Policy | Split | Runs | Failures per run: count of runs | Runs with ≥ 2 failures | Mean failures per run |
+|---|---|---:|---|---:|---:|
+| Point threshold, OOF-tuned margin | test | 3 | 0: 3 | 0 % | 0.00 |
+| Conformal lower bound, α = 0.05 | test | 60 | 0: 57, 1: 2, 2: 1 | 2 % | 0.07 |
+| Conformal lower bound, α = 0.10 | test | 60 | 0: 46, 1: 10, 2: 2, 3: 2 | 7 % | 0.33 |
+| Conformal lower bound, α = 0.20 | test | 60 | 0: 9, 1: 9, 2: 13, 3: 15, 4: 6, 5: 6, 7: 2 | 70 % | 2.47 |
+| Point threshold, OOF-tuned margin | dev OOF | 3 | 0: 3 | 0 % | 0.00 |
+| Conformal lower bound, α = 0.05 | dev OOF | 60 | 0: 51, 1: 6, 2: 3 | 5 % | 0.20 |
+| Conformal lower bound, α = 0.10 | dev OOF | 60 | 0: 29, 1: 15, 2: 12, 3: 2, 4: 2 | 27 % | 0.88 |
+| Conformal lower bound, α = 0.20 | dev OOF | 60 | 1: 6, 2: 10, 3: 19, 4: 12, 5: 3, 6: 4, 7: 3, 8: 3 | 90 % | 3.58 |
+
+A run is one seed (point threshold) or one seed × calibration draw (conformal). The point margin is the one tuned at C_f/C_p = 10; failure counts of the conformal policy do not depend on C_f/C_p.
+
+Cost per engine at C_f/C_p = 10 on the 27 test engines other than `211`, `311` (the engines the per-subset fixed interval let fail):
+
+| Policy | Cost / engine |
+|---|---:|
+| Fixed interval, T* per subset | 1.195 |
+| Fixed interval, pooled T* | 1.275 |
+| Point threshold, OOF-tuned margin | 1.071 |
+| Conformal lower bound, α = 0.10 | 1.176 |
+| Conformal lower bound, α* chosen on dev OOF | 1.149 |
+
+Post hoc, not pre-registered. Written by `scripts/policy_diagnostics.py`.
+<!-- results:policy-diag:end -->
+
+**Findings (Phase 5).** H20–H25 and the method were committed in `e4aa45b`, before any policy was simulated on dev or test data. Every policy results JSON records that commit and the clean commit it ran from. Numbers come from the tables above and `reports/results/*policy*`. The ± is seed-to-seed std; brackets are 95 % paired unit-bootstrap intervals over the 29 test engines.
+
+> **Post-hoc correction.** Every number below comes after the censoring correction described [above](#post-hoc-correction-censored-dev-engines): the 5 dev engines that stop at the 100-cycle simulation cap are dropped from tuning and from dev evaluation. The `ml-reviewer` found the problem after the test results were in, and the correction was not pre-registered. It changes no test engine and no T*. It does change the point margin, from 18–19 cycles to 6–7, and with it the point policy's test results: 1.219 → 1.071 per engine, and 17.3 → 5.6 wasted cycles. It also changes every dev result. One verdict moved (H22); the pre-correction numbers are in the before/after table.
+
+The tuning grids landed on the same values at every cost ratio:
 - T* is the shortest dev life of each subset (DS01 75, DS02 63, DS03 60, DS04 69, DS05 65, DS06 65, DS07 67; pooled 60);
-- the point margin is 18–19 cycles;
+- the point margin is 6–7 cycles (6, 7 and 6 over the three seeds);
 - α* is 0.05 on every seed;
 - so every tuned policy makes the same decisions at C_f/C_p = 5, 10 and 50, and only the price changes.
 
-- **H20 (headline) — not supported against T* per subset; supported against pooled T*.** At C_f/C_p = 10 and α = 0.10, the conformal policy costs 1.167 ± 0.017 per engine. It saves:
-  - 35.1 % (−3.0 to 57.1 %) against the fixed interval with T* per subset (1.800). The interval includes 0.
-  - 37.7 % (3.4 to 58.0 %) against one pooled T* (1.874). The interval excludes 0.
+- **H20 (headline): not supported against T* per subset; supported against pooled T*.** The correction leaves this verdict unchanged. At C_f/C_p = 10 and α = 0.10 the conformal policy costs 1.168 ± 0.017 per engine. Against each baseline:
+  - Fixed interval with T* per subset (1.802): 35.2 % lower, 95 % interval −2.9 to 57.1 %. The interval includes 0, so the cost is within bootstrap uncertainty of this baseline: no saving is shown.
+  - One pooled T* (1.877): 37.8 % lower, 3.6 to 58.0 %. The interval excludes 0.
 
-  Both fixed-interval baselines get most of their cost from the same 2 test engines: units 211 (DS02) and 311 (DS03), each 59 cycles long. They are shorter than every dev engine of their subset, so they fail before T*. On the other 27 engines (post hoc, not pre-registered), the fixed intervals cost 1.192 (per subset) and 1.272 (pooled) per engine, against 1.175 for the conformal policy. Resamples that draw few of the two short engines, and more of the conformal policy's occasional failures, make the per-subset fixed interval the cheaper policy; that is why the interval reaches below 0. As a share of the avoidable cost (the baseline's excess over the oracle), the conformal policy removes 79 % (−20 to 94 %) of it against T* per subset.
-- **H21 — supported.** At α = 0.10 the conformal policy lets 0.33 of 29 test engines fail on average (1.1 ± 0.2 %). The failures come from three engines in a minority of calibration draws: 708 in 20 % of seed × draw runs, 607 in 8 %, 710 in 5 %. Mean waste is 5.0 cycles per engine against 14.1 and 20.0 for the two fixed intervals.
-- **H22 — supported at C_f/C_p = 10 and 50, not at 5.** The point policy has zero failures but wastes 17.3 cycles; the conformal policy wastes 5.0 and fails 1.1 % of engines. The cost difference (point − conformal) is:
-  - +0.110 per engine (0.039 to 0.158) at C_f/C_p = 5: the conformal policy is significantly cheaper there, against the hypothesis;
-  - +0.052 (−0.096 to 0.154) at 10;
-  - −0.408 (−1.189 to 0.153) at 50, where the point policy is cheaper on the point estimate.
+  Both fixed-interval baselines get most of their cost from the same 2 test engines: units 211 (DS02) and 311 (DS03), each 59 cycles long. Each is shorter than every dev engine of its subset, so both fail before T*. On the other 27 engines (post hoc, table above), the fixed intervals cost 1.195 (per subset) and 1.275 (pooled) per engine, against 1.176 for the conformal policy and 1.071 for the point threshold. Resamples that draw few of the two short engines make the per-subset fixed interval the cheaper policy, which is why its interval reaches below 0.
+- **H21: supported for the mean, as pre-registered, but not as a per-run bound.** At α = 0.10 the conformal policy lets 0.33 of 29 test engines fail on average (1.1 ± 0.2 %). Run by run (seed × calibration draw), 46 of 60 runs have no failure, 10 have 1, 2 have 2 and 2 have 3. So "at most 1 of 29" holds for the mean only. The failures come from three engines: 708 in 20 % of runs, 607 in 8 % and 710 in 5 %. Mean waste is 5.0 cycles per engine, against 14.1 and 20.0 for the two fixed intervals.
+- **H22: supported as worded, but narrowly, and only after the correction (before it, not supported).** The paired 95 % interval of the cost difference includes 0 at every C_f/C_p, but only by 0.004 per engine each time. The point policy is cheaper on the point estimate at every ratio. Point minus conformal (negative = point cheaper):
+  - −0.040 (−0.104 to 0.004) at 5;
+  - −0.097 (−0.241 to 0.004) at 10;
+  - −0.557 (−1.339 to 0.004) at 50.
 
-  The ordering flips with the price of a failure, which is what a fixed-α policy without a cost-specific parameter should do.
-- **H23 — supported for the trade-off; the α* part holds only trivially.** From α = 0.05 to 0.10 to 0.20, mean waste on test falls 9.8 → 5.0 → 2.6 cycles and the failure rate rises 0.2 → 1.1 → 8.5 %; dev shows the same pattern. α* is 0.05 at every C_f/C_p and every seed, so "non-decreasing as C_f/C_p falls" holds only because it never moves. On dev, α = 0.05 is the cheapest even at C_f/C_p = 5 because dev failure rates are high (4.4 / 6.4 / 12.4 %). On test, α = 0.10 would have been cheaper at C_f/C_p = 5 (1.110 vs 1.133); that choice was not available to a dev-only tuner.
-- **H24 — supported for failures, not for waste.**
-  - Failures: test ≤ dev OOF for both model policies. Point: 0 % on test and 0 % on dev. Conformal at α = 0.10: 1.1 % on test against 6.4 % on dev, where 2.9 of 45 engines fail on average.
-  - Waste: the test was not higher. Point: 17.3 cycles on test vs 17.4 on dev. Conformal: 5.0 vs 6.9.
+  On dev out of fold the point policy is significantly cheaper at every ratio, for example −0.212 (−0.494 to −0.029) at 10, though its margin is tuned on those same engines. It lets no engine fail, on test or on dev, and wastes 5.6 cycles per test engine. The conformal policy wastes 5.0 and fails 1.1 % of test engines.
 
-  The test engines did not just sit further along the same safety/waste trade-off: their end-of-life lower bounds were both safer and tighter than the dev engines'. This matches Phase 4, where test lower-tail violations (0.5 %) were far below dev (3.8 %).
-- **H25 — supported on point estimates.** The conformal policy's absolute saving grows from 0.345 to 0.632 to 2.931 per engine against T* per subset, and from 0.419 to 0.706 to 3.005 against pooled T*, at C_f/C_p = 5, 10 and 50. This follows almost mechanically from the fixed intervals' 2 failures being priced at C_f. At C_f/C_p = 50 the intervals include 0 (−0.759 to 8.035 against T* per subset).
-- **Dev out of fold (not a hypothesis; read it beside H20).** The conformal policy at a fixed α has no tuned parameter, so its dev OOF numbers are out of sample. There it is the *most* expensive model-based policy: 1.663 at C_f/C_p = 10, against 1.181 for T* per subset and 1.221 for the point threshold. Those two are tuned on the same dev engines; by construction the T* equals each subset's shortest dev life, so it has zero dev failures. On dev, the conformal policy's 6.4 % failure rate outweighs its lower waste. The test-set advantage over the fixed interval therefore rests on two things: 2 short-lived test engines that the lifetime-based schedule could not anticipate, and test lower bounds that were more conservative than dev's. With 29 test engines, neither can be separated from luck.
-- **DS02 (illustrative, 3 engines, window-level intervals).** The conformal policy at α = 0.05 and 0.10 removes all 3 engines safely, wasting 3.3 cycles each. The fixed interval (T* = 63) fails unit 11, which has 59 cycles. The point policy fails one engine on one seed.
+  The hypothesis gave the conformal policy's advantage as having no cost-specific parameter. That advantage did not materialize: the tuned margin is 6–7 cycles at every C_f/C_p, so the point policy needed no cost-specific value either.
 
-**Resume number** (SPEC §13; only from the tables above): at C_f/C_p = 10, the conformal lower-bound policy cut simulated maintenance cost by 35.1 % against a per-subset fixed interval (95 % CI −3.0 to 57.1 %; 37.7 % against one pooled T*), with 1.1 % of test engines failing in service. The interval includes zero against the stronger baseline, so this is not a demonstrated saving.
+  Before the correction, the two engines cut off at cycle 100 forced the margin up to 18–19 cycles, because their median prediction was still 15–19 cycles at their last row. The point policy then wasted 17.3 cycles per engine. At C_f/C_p = 5 the conformal policy was significantly cheaper (+0.110, 0.039 to 0.158), so H22 was not supported. The first write-up called that result "supported at 10 and 50", but the hypothesis needs the interval to include 0 at every ratio.
+- **H23: the trade-off is supported; the α* part holds only trivially.** The correction leaves this verdict unchanged.
+  - From α = 0.05 to 0.10 to 0.20, mean waste on test falls 9.8 → 5.0 → 2.6 cycles and the failure rate rises 0.2 → 1.1 → 8.5 %. Dev out of fold shows the same pattern: 10.5 → 6.7 → 3.4 cycles, and 0.5 → 2.2 → 9.0 %.
+  - α* is 0.05 at every C_f/C_p and every seed, so "non-decreasing as C_f/C_p falls" holds only because it never moves.
+  - On test, α = 0.10 would have been cheaper at C_f/C_p = 5 (1.111 vs 1.134). A dev-only tuner had no way to pick it.
+- **H24: supported for failures, not for waste.** The correction leaves this verdict unchanged.
+  - Failures: the test rate is at most the dev OOF rate for both model policies. The point policy has 0 % on test and 0 % on dev. The conformal policy at α = 0.10 has 1.1 % on test against 2.2 % on dev, where 0.88 of 40 engines fail on average (6.4 % before the correction).
+  - Waste: the test waste was not higher. Point: 5.6 cycles on test vs 5.7 on dev. Conformal: 5.0 vs 6.7.
+
+  The test engines' end-of-life lower bounds were both safer and tighter than the dev engines'. This matches Phase 4, where lower-tail violations were 0.5 % on test against 3.8 % on dev. The tuning and test predictors also differ (see Deviations), which may contribute.
+- **H25: supported on point estimates.** The correction leaves this verdict unchanged.
+  - The conformal policy's absolute saving over T* per subset grows from 0.346 to 0.634 to 2.933 per engine at C_f/C_p = 5, 10 and 50.
+  - Over pooled T* it grows from 0.422 to 0.709 to 3.008.
+  - This follows almost mechanically from the fixed intervals' 2 failures being priced at C_f.
+  - At C_f/C_p = 50 the intervals include 0 (−0.758 to 8.035 against T* per subset).
+- **Dev out of fold (not a hypothesis; read it beside H20).** The conformal policy at a fixed α has no tuned parameter, so its dev OOF numbers are out of sample.
+  - It is the most expensive model-based policy on dev: 1.285 at C_f/C_p = 10, against 1.159 for T* per subset and 1.073 for the point threshold.
+  - Those two are tuned on the same dev engines. T* equals each subset's shortest dev life, so it has zero dev failures by construction.
+  - The conformal policy's 2.2 % dev failure rate comes mostly from engines 404 (failing in 47 % of runs), 604 (27 %) and 701 (12 %).
+  - Before the correction it cost 1.663 with 6.4 % failures, because engines 103 and 403 (now censored) failed in every run.
+
+  Its test-set advantage over the per-subset fixed interval rests on 2 short-lived test engines that the lifetime schedule could not anticipate. With 29 test engines, that cannot be separated from luck.
+- **DS02 (illustrative, 3 engines, window-level intervals; no DS02 engine reaches the cap, so nothing changed).**
+  - The conformal policy at α = 0.05 and 0.10 removes all 3 engines safely, wasting 5, 4 and 1 cycles (units 11, 14 and 15; 3.3 on average).
+  - The fixed interval (T* = 63) fails unit 11, which has 59 cycles.
+  - The point policy fails unit 15 on one of three seeds.
+
+**Resume number** (SPEC §13; only from the tables above). There is no general cost-saving claim. At C_f/C_p = 10, the conformal lower-bound policy's simulated cost is within bootstrap uncertainty of a fixed interval tuned per subset (difference 35.2 %, 95 % CI −2.9 to 57.1 %). Its advantage over the fixed intervals is catching the atypically short-lived engines 211 and 311. Both fixed intervals let those engines fail. The conformal policy removed them in time in every run, wasting 6.2 and 4.2 cycles, with 0.33 of 29 engines failing on average over seeds and calibration draws (no failure in 46 of 60 runs, at most 3 in one) and no cost-specific tuning. A point threshold on the same model's median, with its margin tuned out of fold, also catches both engines. It lets none fail and costs less on the point estimate (1.071 vs 1.168 per engine), although the difference is within bootstrap uncertainty. So this is evidence for condition-based removal, not for conformal lower bounds specifically.
 
 **Deviations and notes.**
+- *Censored dev engines (post hoc).* See [the correction above](#post-hoc-correction-censored-dev-engines).
+  - Rule: `censor_at_cycle: 100` in `configs/policy/ncmapss.yaml`, applied in `simulate_setting`. It ran from `cb52a24`, which every results JSON records.
+  - Effect: the pre-registered method's "45 dev lifetimes" became 40, and the typical life (median dev life) became 78 instead of 79.
+  - The results committed at `26af844` are the uncorrected ones. `scripts/policy_censoring_effect.py` reproduces the before/after table from them.
 - *Failure rule and oracle (decided before pre-registration).* SPEC §7, §11 and PHASES counted a removal at r ≥ t_fail as a failure, and placed the oracle at t_fail − L with waste L. That is off by one against the RUL label, which counts the cycles the engine can still fly. Phase 5 uses failure iff r > t_fail, and an oracle that removes at t_fail with zero waste. SPEC and PHASES are amended in the pre-registration commit.
 - *Inputs.* PHASES mentions OOF predictions "saved in Phase 3". The policies use the Phase 4 quantile LightGBM instead: its dev out-of-fold median and lower bound, and its test intervals. This is the model the intervals belong to, so the point and conformal policies share one base model. The point threshold uses that model's median, not the Phase 3 point model.
-- *α grid.* No booster was retrained for α = 0.05 or 0.20; the bounds were recalibrated from saved scores (validity note and check above).
-- *Results files.* They are written by `scripts/run_policy.py` with no Hydra experiment config, like the Phase 4 diagnostics. Settings live in `configs/policy/ncmapss.yaml`.
+- *Tuning predictor vs test predictor.* The point margin and α* are tuned on dev out-of-fold rows. On those rows the median comes from the single fold model that held the engine out, and the bounds are leave-one-engine-out split-conformal bounds over the dev engines. On test, the median is the mean of the 5 fold models and the bounds are CV+. No test data enters tuning. Still, the tuned margin is applied to a different and smoother predictor than the one it was tuned on, which may partly explain why the test policies were safer and tighter than dev (H24).
+- *Tuning guard.* The pre-registered method says every tuning function rejects test units.
+  - At pre-registration, the fixed-interval tuner (`tune_fixed_interval`) had no such check. It only ever received dev lifetimes.
+  - A check was added with the correction, and it is tested.
+  - The margin and α* tuners check through `require_oof`, as stated.
+- *α grid.* No booster was retrained for α = 0.05 or 0.20; the bounds were recalibrated from saved scores (validity note and check above). The check shows the saved bounds are reproducible: it re-runs the same functions that wrote them. It is not an independent proof that they are correct.
+- *Results files.* They are written by `scripts/run_policy.py` with no Hydra experiment config, like the Phase 4 diagnostics. Settings live in `configs/policy/ncmapss.yaml`. The post-hoc diagnostics come from `scripts/policy_diagnostics.py`, `scripts/policy_censoring_effect.py` and `scripts/audit_end_of_life.py`.
+- *Pre-registration guard.* `run_policy.py --stage simulate` refuses to run unless the hypotheses paragraph is committed and `src/`, `configs/`, `pyproject.toml` and `uv.lock` are clean. It does not check `scripts/` or the README. `--allow-dirty` (meant for tests) skips both checks and is recorded in the JSONs. Every reported JSON has `allow_dirty: false`.
 - *Figures.* The failure-vs-waste scatter merges tuned policies that land on the same point at every C_f/C_p into one labelled marker. This is presentation only.
 
 **Limitations.**
-- 29 test engines, and 2 of them decide most of the fixed-interval cost. Every saving interval is wide.
-- Simulated degradation and illustrative costs. Waste is priced linearly at C_p / 79 per cycle (median dev life). There is one removal per engine: no renewal over a horizon, inspection, spares or scheduling constraints.
+- 29 test engines, and 2 of them decide most of the fixed-interval cost. Every cost-difference interval is wide.
+- Simulated degradation and illustrative costs. Waste is priced linearly at C_p / 78 per cycle (median dev life). There is one removal per engine: no renewal over a horizon, inspection, spares or scheduling constraints.
 - The fixed interval sees only lifetimes, never condition data. A schedule with a safety margin below the shortest observed life was not tried; it was not pre-registered.
+- Censoring is handled only in the policy layer. The Phase 4 models were trained and calibrated on the five censored engines' labels as if those engines had run to failure. Their final cycles carry RUL labels that are lower bounds on the truth, which biases those rows' training targets and calibration scores. Fixing this needs a refit, which is listed under Phase 7 in `docs/PHASES.md`.
+- The censoring rule drops all five engines at the cap, although the health parameters suggest that `101`, `405` and `505` reached end of life at cycle 100. Keeping those three would put back some dev failures for the conformal policy; that variant was not run.
 - The dev OOF intervals (`cqr_unit`) are calibrated leave-unit-out. The other engines' scores come from fold models that may have trained on the engine being scored, so dev is not fully out of sample for calibration.
 - C-MAPSS is excluded (censored test trajectories, see above). DS02 is illustrative (3 engines, no coverage guarantee).
 

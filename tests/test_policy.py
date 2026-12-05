@@ -292,6 +292,9 @@ def test_pipeline_end_to_end_tables_and_figures(
         text = build(docs)
         assert "Pending" not in text and "|" in text
     assert mt.render_policy([]) == mt.POLICY_PENDING
+    assert "Pending" in mt.render_policy_censoring([]) and "Pending" in mt.render_policy_diag([])
+    assert all(mt.is_policy(r) for r in docs)
+    assert mt.is_policy({"protocol": "policy-diag"}) and not mt.is_policy({"protocol": {}})
     rep = load_script("make_policy_report")
     rep.apply_style()
     rep.save(rep.cost_vs_alpha(docs), tmp_path / "a.png")

@@ -211,6 +211,7 @@ Implement SPEC §10 and §13.
 4. MODEL_CARD.md: intended use, data, metrics, limitations, ethical note (simulated data, not for real airworthiness decisions).
 5. Fresh-clone test: clone into a temp dir, run make setup && make test && make app (smoke), fix anything that breaks.
 6. Fill the resume template in SPEC §13 with real numbers and save it to reports/RESUME_BULLETS.md.
+7. Refit pooled conformal from current main; exclude censored engines' final cap-length cycles from training and calibration labels.
 Verify: fresh-clone log, rendered README check (headings, badges, GIF, tables), and the filled resume bullets.
 ```
 

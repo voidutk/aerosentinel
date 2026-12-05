@@ -77,7 +77,8 @@ def cost_vs_alpha(docs: list[dict[str, Any]]) -> plt.Figure:
     fig.text(
         0.01, 1.01,
         f"Pooled N-CMAPSS DS01–07, {n} test engines, lead time L = {docs[0]['assumptions']['lead']}"
-        "; illustrative costs. Mean over 3 seeds and 20 calibration draws.",
+        f"; illustrative costs. Mean over {len(docs[0]['seeds'])} seeds and "
+        f"{docs[0]['n_draws']} calibration draws.",
         ha="left", fontsize=8.5, color=TEXT_2,
     )  # fmt: skip
     fig.tight_layout()
@@ -129,7 +130,7 @@ def failure_vs_waste(docs: list[dict[str, Any]]) -> plt.Figure:
         for group in spots.values():
             ratios = ", ".join(r for r, _ in group)
             text = "every C_f/C_p" if len(group) == len(docs) else f"C_f/C_p {ratios}"
-            off = (5.0, -12.0) if key == "fixed_pooled" else (5.0, 5.0)
+            off = (5.0, -12.0) if key in ("fixed_pooled", "point") else (5.0, 5.0)
             point(group[0][1]["results"]["test"], key, color, marker, text, once(lbl), off)
     t0 = docs[0]["results"]["test"]
     for a in docs[0]["alpha_grid"]:

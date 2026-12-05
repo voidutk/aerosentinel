@@ -14,6 +14,7 @@ Writes ``reports/results/ncmapss-pooled_lgbm_policy-diag-l5.json`` with, for eve
 
 Policies are re-run with the decision rules and the tuned parameters recorded in the results
 JSONs (no re-tuning); the script checks that the re-run reproduces each JSON's mean cost.
+Units the results JSON lists as right-censored are dropped, as in the simulation.
 """
 
 from __future__ import annotations
@@ -72,6 +73,9 @@ def runs_of(doc: dict[str, Any], src: Source, split: str) -> dict[str, list[list
     out: dict[str, list[list[Outcome]]] = {}
     for seed in src.seeds:
         frame = src.frame(seed, method, split)
+        key = "test_units" if split == "test" else "dev_units"
+        cens = doc.get("censoring", {}).get(key, [])  # right-censored units were dropped
+        frame = frame[~frame["unit_key"].isin(cens)].reset_index(drop=True)
         sets = {al: prediction_sets(frame, src, split, al) for al in grid}
         base = trajectories(sets[float(doc["alpha"])][0].frame)
         m = int(tuned[seed]["margin"])
@@ -131,7 +135,7 @@ def main() -> int:
         "dataset": DATASET,
         "model": "lgbm",
         "setting": f"policy-diag-l{docs[0]['assumptions']['lead']}",
-        "protocol": "policy",
+        "protocol": "policy-diag",
         "post_hoc": True,
         "written_by": "scripts/policy_diagnostics.py",
         "source_results": [d["experiment"] for d in docs],
