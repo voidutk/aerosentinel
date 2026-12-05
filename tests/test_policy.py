@@ -128,6 +128,17 @@ def test_tune_fixed_interval_per_group_and_pooled() -> None:
     assert pol.tune_fixed_interval({1: 60, 2: 90}, None, cheap, LEAD)["pooled"]["t_star"] == 90
 
 
+def test_tune_fixed_interval_rejects_test_units() -> None:
+    with pytest.raises(ValueError, match="test units"):
+        pol.tune_fixed_interval({1: 60, 2: 70}, None, CM, LEAD, test_units=frozenset({2}))
+
+
+def test_censored_units_reach_the_cap() -> None:
+    frame = pd.concat([_frame(101, 60), _frame(102, 100), _frame(103, 99)])
+    assert pol.censored_units(frame, 100) == [102]
+    assert pol.censored_units(frame, None) == []
+
+
 def test_tie_breaks() -> None:
     # zero waste cost: every safe T* ties -> the smallest; every safe margin ties -> the largest
     free = pol.CostModel(1.0, 10.0, 0.0)
@@ -249,6 +260,7 @@ def test_pipeline_end_to_end_tables_and_figures(
     monkeypatch.setenv("AEROSENTINEL_ROOT", str(tmp_path))
     cfg = pp.load_policy_cfg(Path(__file__).resolve().parents[1] / "configs/policy/ncmapss.yaml")
     cfg.n_boot = 200
+    cfg.censor_at_cycle = 85  # dev unit 203 (t_fail 85) is right-censored
     st = OmegaConf.create(
         {"dataset": "ncmapss-pooled", "source": "synthetic-src", "method": "cqr_unit",
          "illustrative": False}
@@ -265,6 +277,8 @@ def test_pipeline_end_to_end_tables_and_figures(
     assert d["tuned"]["fixed_subset"]["DS01"]["t_star"] <= 60  # shortest DS01 dev life
     # tuning never saw test units
     assert not set(d["dev_units"]) & set(d["test_units"])
+    assert d["censoring"]["dev_units"] == [203] and d["censoring"]["test_units"] == []
+    assert 203 not in d["dev_units"] and d["tuned"]["fixed_subset"]["DS02"]["n_units"] == 2
     sv = test["savings"]["conformal_a10"]["fixed_subset"]["absolute"]
     assert sv["lo"] <= sv["estimate"] <= sv["hi"]
 

@@ -315,6 +315,31 @@ def trajectories(frame: pd.DataFrame, group_col: str = "dataset") -> list[Trajec
     return out
 
 
+def censored_units(frame: pd.DataFrame, cap_cycle: int | None) -> list[int]:
+    """Units whose last cycle reaches ``cap_cycle``: right-censored, not run to failure.
+
+    N-CMAPSS simulations stop at a maximum number of cycles. An engine whose last cycle equals
+    that cap may have been stopped by the simulation rather than by failure, so its RUL labels
+    (``t_fail - cycle``) are only lower bounds and a failure rule cannot be applied to it.
+
+    Parameters
+    ----------
+    frame : pandas.DataFrame
+        Columns ``unit_key, cycle, y_uncapped``.
+    cap_cycle : int or None
+        The cap; None censors nothing.
+
+    Returns
+    -------
+    list of int
+        Sorted unit keys with ``max(cycle + y_uncapped) >= cap_cycle``.
+    """
+    if cap_cycle is None or frame.empty:
+        return []
+    t_fail = (frame["cycle"] + frame["y_uncapped"]).groupby(frame["unit_key"]).max()
+    return sorted(int(str(u)) for u, v in t_fail.items() if int(round(float(v))) >= int(cap_cycle))
+
+
 # --- summaries -----------------------------------------------------------------------------
 
 
@@ -370,6 +395,7 @@ def tune_fixed_interval(
     cm: CostModel,
     lead: int,
     first_cycle: int = FIRST_DECISION_CYCLE,
+    test_units: frozenset[int] = frozenset(),
 ) -> dict[str, dict[str, Any]]:
     """Fixed removal cycle T* per group minimizing mean dev cost (ties: the smaller T*).
 
@@ -383,6 +409,8 @@ def tune_fixed_interval(
     cm : CostModel
     lead : int
     first_cycle : int, default 6
+    test_units : frozenset of int, optional
+        Official test units; a lifetime of any of them raises ``ValueError``.
 
     Returns
     -------
@@ -392,6 +420,9 @@ def tune_fixed_interval(
     """
     if not lifetimes:
         raise ValueError("no dev lifetimes")
+    leaked = sorted(set(lifetimes) & set(test_units))
+    if leaked:
+        raise ValueError(f"test units in a tuning set: {leaked}")
     by_group: dict[str, list[int]] = {}
     for u, life in lifetimes.items():
         g = POOLED if groups is None else groups[u]

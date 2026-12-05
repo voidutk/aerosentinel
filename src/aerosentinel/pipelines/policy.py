@@ -36,6 +36,7 @@ from aerosentinel.decision.policy import (
     PredictionSet,
     Trajectory,
     bootstrap_means,
+    censored_units,
     paired_saving,
     percentile_ci,
     run_fixed,
@@ -467,14 +468,23 @@ def simulate_setting(
 
     frames = {s: {sp: src.frame(s, method, sp) for sp in ("dev_oof", "test")} for s in src.seeds}
     s0 = src.seeds[0]
+    cap = cfg.get("censor_at_cycle")
+    cap = None if cap is None else int(cap)
+    censored = {sp: censored_units(frames[s0][sp], cap) for sp in ("dev_oof", "test")}
+    for s in src.seeds:
+        for sp in ("dev_oof", "test"):
+            if censored_units(frames[s][sp], cap) != censored[sp]:
+                raise RuntimeError(f"seed {s} {sp}: censored units differ across seeds")
+            f = frames[s][sp]
+            frames[s][sp] = f[~f["unit_key"].isin(censored[sp])].reset_index(drop=True)
     dev_ref = prediction_sets(frames[s0]["dev_oof"], src, "dev_oof", alpha0)[0]
     dev_trajs0 = trajectories(dev_ref.frame)
     lifetimes, groups = _lifetimes(dev_trajs0)
     typical_life = float(np.median(list(lifetimes.values())))
     cm = CostModel.from_ratio(ratio, typical_life, float(cfg.c_p))
 
-    fixed_subset = tune_fixed_interval(lifetimes, groups, cm, lead, first)
-    fixed_pooled = tune_fixed_interval(lifetimes, None, cm, lead, first)
+    fixed_subset = tune_fixed_interval(lifetimes, groups, cm, lead, first, src.test_units)
+    fixed_pooled = tune_fixed_interval(lifetimes, None, cm, lead, first, src.test_units)
     t_sub = {g: int(v["t_star"]) for g, v in fixed_subset.items()}
     t_pool = {g: int(v["t_star"]) for g, v in fixed_pooled.items()}
 
@@ -575,8 +585,20 @@ def simulate_setting(
         "n_cal_units": src.doc["n_cal_units"],
         "seeds": src.seeds,
         "n_draws": len(prediction_sets(frames[s0]["test"], src, "test", alpha0)),
-        "test_units": sorted(src.test_units),
+        "test_units": sorted(set(src.test_units) - set(censored["test"])),
         "dev_units": sorted(lifetimes),
+        "censoring": {
+            "post_hoc": True,
+            "censor_at_cycle": cap,
+            "rule": (
+                "Right-censored: a unit whose last cycle reaches the simulation cap may have "
+                "been stopped by the simulation, not by failure. It is dropped from tuning and "
+                "from evaluation (dev and test)."
+            ),
+            "dev_units": censored["dev_oof"],
+            "test_units": censored["test"],
+            "audit": "reports/results/ncmapss-pooled_data_eol-audit.json",
+        },
         "tuned": {
             "fixed_subset": fixed_subset,
             "fixed_pooled": fixed_pooled,

@@ -11,6 +11,10 @@ alpha: 0.10                  # headline total alpha
 alpha_grid: [0.05, 0.10, 0.20]
 margin_grid: {start: -5, stop: 40}   # point policy: remove when median <= L + margin
 n_boot: 2000
+# Post-hoc correction (not pre-registered): engines whose last cycle reaches the simulation
+# cap of 100 cycles are right-censored (scripts/audit_end_of_life.py) and dropped from tuning
+# and evaluation. null disables it (reproduces the pre-correction results).
+censor_at_cycle: 100
 boot_seed: 0
 boot_level: 0.95
 settings:
