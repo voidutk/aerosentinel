@@ -1,0 +1,623 @@
+{
+  "experiment": "ncmapss-pooled_lgbm_policy-diag-l5",
+  "dataset": "ncmapss-pooled",
+  "model": "lgbm",
+  "setting": "policy-diag-l5",
+  "protocol": "policy-diag",
+  "post_hoc": true,
+  "written_by": "scripts/policy_diagnostics.py",
+  "source_results": [
+    "ncmapss-pooled_lgbm_policy-cqr-unit-cf5-l5",
+    "ncmapss-pooled_lgbm_policy-cqr-unit-cf10-l5",
+    "ncmapss-pooled_lgbm_policy-cqr-unit-cf50-l5"
+  ],
+  "per_ratio": {
+    "5": {
+      "test": {
+        "failure_counts": {
+          "point": {
+            "runs": 3,
+            "failures_per_run": {
+              "0": 3
+            },
+            "max": 0,
+            "mean": 0.0,
+            "share_runs_ge_2": 0.0
+          },
+          "fixed_subset": {
+            "runs": 1,
+            "failures_per_run": {
+              "2": 1
+            },
+            "max": 2,
+            "mean": 2.0,
+            "share_runs_ge_2": 1.0
+          },
+          "fixed_pooled": {
+            "runs": 1,
+            "failures_per_run": {
+              "2": 1
+            },
+            "max": 2,
+            "mean": 2.0,
+            "share_runs_ge_2": 1.0
+          },
+          "oracle": {
+            "runs": 1,
+            "failures_per_run": {
+              "0": 1
+            },
+            "max": 0,
+            "mean": 0.0,
+            "share_runs_ge_2": 0.0
+          },
+          "conformal_a05": {
+            "runs": 60,
+            "failures_per_run": {
+              "0": 57,
+              "1": 2,
+              "2": 1
+            },
+            "max": 2,
+            "mean": 0.06666666666666667,
+            "share_runs_ge_2": 0.016666666666666666
+          },
+          "conformal_alpha_star": {
+            "runs": 60,
+            "failures_per_run": {
+              "0": 57,
+              "1": 2,
+              "2": 1
+            },
+            "max": 2,
+            "mean": 0.06666666666666667,
+            "share_runs_ge_2": 0.016666666666666666
+          },
+          "conformal_a10": {
+            "runs": 60,
+            "failures_per_run": {
+              "0": 46,
+              "1": 10,
+              "2": 2,
+              "3": 2
+            },
+            "max": 3,
+            "mean": 0.3333333333333333,
+            "share_runs_ge_2": 0.06666666666666667
+          },
+          "conformal_a20": {
+            "runs": 60,
+            "failures_per_run": {
+              "0": 9,
+              "1": 9,
+              "2": 13,
+              "3": 15,
+              "4": 6,
+              "5": 6,
+              "7": 2
+            },
+            "max": 7,
+            "mean": 2.466666666666667,
+            "share_runs_ge_2": 0.7
+          }
+        },
+        "cost_without_short_lived": {
+          "dropped_units": [
+            211,
+            311
+          ],
+          "n_engines": 27,
+          "cost_per_engine": {
+            "fixed_subset": 1.1946818613485282,
+            "fixed_pooled": 1.2754036087369423,
+            "point": 1.0707502374169042,
+            "conformal_a05": 1.1362377334599556,
+            "conformal_a10": 1.113991769547325,
+            "conformal_a20": 1.3982747704969927,
+            "conformal_alpha_star": 1.1362377334599556,
+            "oracle": 1.0
+          }
+        }
+      },
+      "dev_oof": {
+        "failure_counts": {
+          "point": {
+            "runs": 3,
+            "failures_per_run": {
+              "0": 3
+            },
+            "max": 0,
+            "mean": 0.0,
+            "share_runs_ge_2": 0.0
+          },
+          "fixed_subset": {
+            "runs": 1,
+            "failures_per_run": {
+              "0": 1
+            },
+            "max": 0,
+            "mean": 0.0,
+            "share_runs_ge_2": 0.0
+          },
+          "fixed_pooled": {
+            "runs": 1,
+            "failures_per_run": {
+              "0": 1
+            },
+            "max": 0,
+            "mean": 0.0,
+            "share_runs_ge_2": 0.0
+          },
+          "oracle": {
+            "runs": 1,
+            "failures_per_run": {
+              "0": 1
+            },
+            "max": 0,
+            "mean": 0.0,
+            "share_runs_ge_2": 0.0
+          },
+          "conformal_a05": {
+            "runs": 60,
+            "failures_per_run": {
+              "0": 51,
+              "1": 6,
+              "2": 3
+            },
+            "max": 2,
+            "mean": 0.2,
+            "share_runs_ge_2": 0.05
+          },
+          "conformal_alpha_star": {
+            "runs": 60,
+            "failures_per_run": {
+              "0": 51,
+              "1": 6,
+              "2": 3
+            },
+            "max": 2,
+            "mean": 0.2,
+            "share_runs_ge_2": 0.05
+          },
+          "conformal_a10": {
+            "runs": 60,
+            "failures_per_run": {
+              "0": 29,
+              "1": 15,
+              "2": 12,
+              "3": 2,
+              "4": 2
+            },
+            "max": 4,
+            "mean": 0.8833333333333333,
+            "share_runs_ge_2": 0.26666666666666666
+          },
+          "conformal_a20": {
+            "runs": 60,
+            "failures_per_run": {
+              "1": 6,
+              "2": 10,
+              "3": 19,
+              "4": 12,
+              "5": 3,
+              "6": 4,
+              "7": 3,
+              "8": 3
+            },
+            "max": 8,
+            "mean": 3.5833333333333335,
+            "share_runs_ge_2": 0.9
+          }
+        }
+      }
+    },
+    "10": {
+      "test": {
+        "failure_counts": {
+          "point": {
+            "runs": 3,
+            "failures_per_run": {
+              "0": 3
+            },
+            "max": 0,
+            "mean": 0.0,
+            "share_runs_ge_2": 0.0
+          },
+          "fixed_subset": {
+            "runs": 1,
+            "failures_per_run": {
+              "2": 1
+            },
+            "max": 2,
+            "mean": 2.0,
+            "share_runs_ge_2": 1.0
+          },
+          "fixed_pooled": {
+            "runs": 1,
+            "failures_per_run": {
+              "2": 1
+            },
+            "max": 2,
+            "mean": 2.0,
+            "share_runs_ge_2": 1.0
+          },
+          "oracle": {
+            "runs": 1,
+            "failures_per_run": {
+              "0": 1
+            },
+            "max": 0,
+            "mean": 0.0,
+            "share_runs_ge_2": 0.0
+          },
+          "conformal_a05": {
+            "runs": 60,
+            "failures_per_run": {
+              "0": 57,
+              "1": 2,
+              "2": 1
+            },
+            "max": 2,
+            "mean": 0.06666666666666667,
+            "share_runs_ge_2": 0.016666666666666666
+          },
+          "conformal_alpha_star": {
+            "runs": 60,
+            "failures_per_run": {
+              "0": 57,
+              "1": 2,
+              "2": 1
+            },
+            "max": 2,
+            "mean": 0.06666666666666667,
+            "share_runs_ge_2": 0.016666666666666666
+          },
+          "conformal_a10": {
+            "runs": 60,
+            "failures_per_run": {
+              "0": 46,
+              "1": 10,
+              "2": 2,
+              "3": 2
+            },
+            "max": 3,
+            "mean": 0.3333333333333333,
+            "share_runs_ge_2": 0.06666666666666667
+          },
+          "conformal_a20": {
+            "runs": 60,
+            "failures_per_run": {
+              "0": 9,
+              "1": 9,
+              "2": 13,
+              "3": 15,
+              "4": 6,
+              "5": 6,
+              "7": 2
+            },
+            "max": 7,
+            "mean": 2.466666666666667,
+            "share_runs_ge_2": 0.7
+          }
+        },
+        "cost_without_short_lived": {
+          "dropped_units": [
+            211,
+            311
+          ],
+          "n_engines": 27,
+          "cost_per_engine": {
+            "fixed_subset": 1.1946818613485282,
+            "fixed_pooled": 1.2754036087369423,
+            "point": 1.0707502374169042,
+            "conformal_a05": 1.1485834124723013,
+            "conformal_a10": 1.1757201646090534,
+            "conformal_a20": 1.8550648939537828,
+            "conformal_alpha_star": 1.1485834124723013,
+            "oracle": 1.0
+          }
+        }
+      },
+      "dev_oof": {
+        "failure_counts": {
+          "point": {
+            "runs": 3,
+            "failures_per_run": {
+              "0": 3
+            },
+            "max": 0,
+            "mean": 0.0,
+            "share_runs_ge_2": 0.0
+          },
+          "fixed_subset": {
+            "runs": 1,
+            "failures_per_run": {
+              "0": 1
+            },
+            "max": 0,
+            "mean": 0.0,
+            "share_runs_ge_2": 0.0
+          },
+          "fixed_pooled": {
+            "runs": 1,
+            "failures_per_run": {
+              "0": 1
+            },
+            "max": 0,
+            "mean": 0.0,
+            "share_runs_ge_2": 0.0
+          },
+          "oracle": {
+            "runs": 1,
+            "failures_per_run": {
+              "0": 1
+            },
+            "max": 0,
+            "mean": 0.0,
+            "share_runs_ge_2": 0.0
+          },
+          "conformal_a05": {
+            "runs": 60,
+            "failures_per_run": {
+              "0": 51,
+              "1": 6,
+              "2": 3
+            },
+            "max": 2,
+            "mean": 0.2,
+            "share_runs_ge_2": 0.05
+          },
+          "conformal_alpha_star": {
+            "runs": 60,
+            "failures_per_run": {
+              "0": 51,
+              "1": 6,
+              "2": 3
+            },
+            "max": 2,
+            "mean": 0.2,
+            "share_runs_ge_2": 0.05
+          },
+          "conformal_a10": {
+            "runs": 60,
+            "failures_per_run": {
+              "0": 29,
+              "1": 15,
+              "2": 12,
+              "3": 2,
+              "4": 2
+            },
+            "max": 4,
+            "mean": 0.8833333333333333,
+            "share_runs_ge_2": 0.26666666666666666
+          },
+          "conformal_a20": {
+            "runs": 60,
+            "failures_per_run": {
+              "1": 6,
+              "2": 10,
+              "3": 19,
+              "4": 12,
+              "5": 3,
+              "6": 4,
+              "7": 3,
+              "8": 3
+            },
+            "max": 8,
+            "mean": 3.5833333333333335,
+            "share_runs_ge_2": 0.9
+          }
+        }
+      }
+    },
+    "50": {
+      "test": {
+        "failure_counts": {
+          "point": {
+            "runs": 3,
+            "failures_per_run": {
+              "0": 3
+            },
+            "max": 0,
+            "mean": 0.0,
+            "share_runs_ge_2": 0.0
+          },
+          "fixed_subset": {
+            "runs": 1,
+            "failures_per_run": {
+              "2": 1
+            },
+            "max": 2,
+            "mean": 2.0,
+            "share_runs_ge_2": 1.0
+          },
+          "fixed_pooled": {
+            "runs": 1,
+            "failures_per_run": {
+              "2": 1
+            },
+            "max": 2,
+            "mean": 2.0,
+            "share_runs_ge_2": 1.0
+          },
+          "oracle": {
+            "runs": 1,
+            "failures_per_run": {
+              "0": 1
+            },
+            "max": 0,
+            "mean": 0.0,
+            "share_runs_ge_2": 0.0
+          },
+          "conformal_a05": {
+            "runs": 60,
+            "failures_per_run": {
+              "0": 57,
+              "1": 2,
+              "2": 1
+            },
+            "max": 2,
+            "mean": 0.06666666666666667,
+            "share_runs_ge_2": 0.016666666666666666
+          },
+          "conformal_alpha_star": {
+            "runs": 60,
+            "failures_per_run": {
+              "0": 57,
+              "1": 2,
+              "2": 1
+            },
+            "max": 2,
+            "mean": 0.06666666666666667,
+            "share_runs_ge_2": 0.016666666666666666
+          },
+          "conformal_a10": {
+            "runs": 60,
+            "failures_per_run": {
+              "0": 46,
+              "1": 10,
+              "2": 2,
+              "3": 2
+            },
+            "max": 3,
+            "mean": 0.3333333333333333,
+            "share_runs_ge_2": 0.06666666666666667
+          },
+          "conformal_a20": {
+            "runs": 60,
+            "failures_per_run": {
+              "0": 9,
+              "1": 9,
+              "2": 13,
+              "3": 15,
+              "4": 6,
+              "5": 6,
+              "7": 2
+            },
+            "max": 7,
+            "mean": 2.466666666666667,
+            "share_runs_ge_2": 0.7
+          }
+        },
+        "cost_without_short_lived": {
+          "dropped_units": [
+            211,
+            311
+          ],
+          "n_engines": 27,
+          "cost_per_engine": {
+            "fixed_subset": 1.1946818613485282,
+            "fixed_pooled": 1.2754036087369423,
+            "point": 1.0707502374169042,
+            "conformal_a05": 1.247348844571067,
+            "conformal_a10": 1.669547325102881,
+            "conformal_a20": 5.509385881608104,
+            "conformal_alpha_star": 1.247348844571067,
+            "oracle": 1.0
+          }
+        }
+      },
+      "dev_oof": {
+        "failure_counts": {
+          "point": {
+            "runs": 3,
+            "failures_per_run": {
+              "0": 3
+            },
+            "max": 0,
+            "mean": 0.0,
+            "share_runs_ge_2": 0.0
+          },
+          "fixed_subset": {
+            "runs": 1,
+            "failures_per_run": {
+              "0": 1
+            },
+            "max": 0,
+            "mean": 0.0,
+            "share_runs_ge_2": 0.0
+          },
+          "fixed_pooled": {
+            "runs": 1,
+            "failures_per_run": {
+              "0": 1
+            },
+            "max": 0,
+            "mean": 0.0,
+            "share_runs_ge_2": 0.0
+          },
+          "oracle": {
+            "runs": 1,
+            "failures_per_run": {
+              "0": 1
+            },
+            "max": 0,
+            "mean": 0.0,
+            "share_runs_ge_2": 0.0
+          },
+          "conformal_a05": {
+            "runs": 60,
+            "failures_per_run": {
+              "0": 51,
+              "1": 6,
+              "2": 3
+            },
+            "max": 2,
+            "mean": 0.2,
+            "share_runs_ge_2": 0.05
+          },
+          "conformal_alpha_star": {
+            "runs": 60,
+            "failures_per_run": {
+              "0": 51,
+              "1": 6,
+              "2": 3
+            },
+            "max": 2,
+            "mean": 0.2,
+            "share_runs_ge_2": 0.05
+          },
+          "conformal_a10": {
+            "runs": 60,
+            "failures_per_run": {
+              "0": 29,
+              "1": 15,
+              "2": 12,
+              "3": 2,
+              "4": 2
+            },
+            "max": 4,
+            "mean": 0.8833333333333333,
+            "share_runs_ge_2": 0.26666666666666666
+          },
+          "conformal_a20": {
+            "runs": 60,
+            "failures_per_run": {
+              "1": 6,
+              "2": 10,
+              "3": 19,
+              "4": 12,
+              "5": 3,
+              "6": 4,
+              "7": 3,
+              "8": 3
+            },
+            "max": 8,
+            "mean": 3.5833333333333335,
+            "share_runs_ge_2": 0.9
+          }
+        }
+      }
+    }
+  },
+  "git": {
+    "sha": "cb52a24120eccbcbc2967a1af5fda523d205e348",
+    "dirty": false,
+    "paths": [
+      "src",
+      "configs",
+      "pyproject.toml",
+      "uv.lock"
+    ]
+  }
+}

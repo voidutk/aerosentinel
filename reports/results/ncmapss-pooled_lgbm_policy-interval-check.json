@@ -1,0 +1,162 @@
+{
+  "experiment": "ncmapss-pooled_lgbm_policy-interval-check",
+  "dataset": "ncmapss-pooled",
+  "model": "lgbm",
+  "setting": "policy-interval-check",
+  "protocol": "policy",
+  "written_by": "scripts/run_policy.py --stage check",
+  "passed": true,
+  "validity_note": "CQR's finite-sample guarantee (and CV+'s 1 - 2 alpha) holds for any fixed base quantile functions, so the boosters trained at the alpha = 0.10 levels may be recalibrated at another alpha: validity is kept, only the width changes. Dev out-of-fold bounds are recomputed here from the saved OOF quantiles and calibration scores; test bounds are checked for monotonicity in alpha and against the Phase 4 coverage, not re-predicted.",
+  "settings": {
+    "ncmapss-pooled": {
+      "source": "ncmapss-pooled_lgbm_cqr-single-full-res-caphs-ds10-a10",
+      "method": "cqr_unit",
+      "source_eval_sha": "3140b925ba56b2d2a5adbcab9afb9daa6421fb46",
+      "per_seed": [
+        {
+          "seed": 0,
+          "passed": true,
+          "dev": {
+            "n_cal_units": 45,
+            "rows_compared": 202980,
+            "max_abs_diff": 0.0
+          },
+          "test": {
+            "alpha_grid": [
+              0.05,
+              0.1,
+              0.2
+            ],
+            "rows_lower_bound_decreasing_in_alpha": 0,
+            "rows_upper_bound_increasing_in_alpha": 0,
+            "max_median_diff_across_alpha_and_draws": 0.0,
+            "max_coverage_diff_vs_phase4_json": 0.0,
+            "max_lower_violation_diff_vs_phase4_json": 0.0
+          }
+        },
+        {
+          "seed": 1,
+          "passed": true,
+          "dev": {
+            "n_cal_units": 45,
+            "rows_compared": 202980,
+            "max_abs_diff": 0.0
+          },
+          "test": {
+            "alpha_grid": [
+              0.05,
+              0.1,
+              0.2
+            ],
+            "rows_lower_bound_decreasing_in_alpha": 0,
+            "rows_upper_bound_increasing_in_alpha": 0,
+            "max_median_diff_across_alpha_and_draws": 0.0,
+            "max_coverage_diff_vs_phase4_json": 0.0,
+            "max_lower_violation_diff_vs_phase4_json": 0.0
+          }
+        },
+        {
+          "seed": 2,
+          "passed": true,
+          "dev": {
+            "n_cal_units": 45,
+            "rows_compared": 202980,
+            "max_abs_diff": 0.0
+          },
+          "test": {
+            "alpha_grid": [
+              0.05,
+              0.1,
+              0.2
+            ],
+            "rows_lower_bound_decreasing_in_alpha": 0,
+            "rows_upper_bound_increasing_in_alpha": 0,
+            "max_median_diff_across_alpha_and_draws": 0.0,
+            "max_coverage_diff_vs_phase4_json": 0.0,
+            "max_lower_violation_diff_vs_phase4_json": 0.0
+          }
+        }
+      ]
+    },
+    "ncmapss-ds02": {
+      "source": "ncmapss-ds02_lgbm_cqr-single-full-res-cap48-ds10-a10",
+      "method": "cqr_split",
+      "source_eval_sha": "d19ebb91c46f65389fc3fc68303d855fd0edd8ab",
+      "per_seed": [
+        {
+          "seed": 0,
+          "passed": true,
+          "dev": {
+            "n_cal_units": 6,
+            "rows_compared": 1248,
+            "max_abs_diff": 0.0
+          },
+          "test": {
+            "alpha_grid": [
+              0.05,
+              0.1,
+              0.2
+            ],
+            "rows_lower_bound_decreasing_in_alpha": 0,
+            "rows_upper_bound_increasing_in_alpha": 0,
+            "max_median_diff_across_alpha_and_draws": 0.0,
+            "max_coverage_diff_vs_phase4_json": 0.0,
+            "max_lower_violation_diff_vs_phase4_json": 0.0
+          }
+        },
+        {
+          "seed": 1,
+          "passed": true,
+          "dev": {
+            "n_cal_units": 6,
+            "rows_compared": 1248,
+            "max_abs_diff": 0.0
+          },
+          "test": {
+            "alpha_grid": [
+              0.05,
+              0.1,
+              0.2
+            ],
+            "rows_lower_bound_decreasing_in_alpha": 0,
+            "rows_upper_bound_increasing_in_alpha": 0,
+            "max_median_diff_across_alpha_and_draws": 0.0,
+            "max_coverage_diff_vs_phase4_json": 0.0,
+            "max_lower_violation_diff_vs_phase4_json": 0.0
+          }
+        },
+        {
+          "seed": 2,
+          "passed": true,
+          "dev": {
+            "n_cal_units": 6,
+            "rows_compared": 1248,
+            "max_abs_diff": 0.0
+          },
+          "test": {
+            "alpha_grid": [
+              0.05,
+              0.1,
+              0.2
+            ],
+            "rows_lower_bound_decreasing_in_alpha": 0,
+            "rows_upper_bound_increasing_in_alpha": 0,
+            "max_median_diff_across_alpha_and_draws": 0.0,
+            "max_coverage_diff_vs_phase4_json": 0.0,
+            "max_lower_violation_diff_vs_phase4_json": 0.0
+          }
+        }
+      ]
+    }
+  },
+  "eval_git": {
+    "sha": "96129cd24f5e3d0890c5d8fa7f423b104658b36c",
+    "dirty": false,
+    "paths": [
+      "src",
+      "configs",
+      "pyproject.toml",
+      "uv.lock"
+    ]
+  }
+}

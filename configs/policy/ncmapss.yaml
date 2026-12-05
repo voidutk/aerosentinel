@@ -1,0 +1,28 @@
+# Phase 5 (SPEC §7): maintenance policy simulator on the Phase 4 per-cycle intervals.
+# Plain OmegaConf file read by scripts/run_policy.py (not a Hydra training experiment).
+# Every number here is fixed in the README pre-registration ("Phase 5 pre-registered
+# hypotheses") before any simulation on real data.
+lead: 5                      # L: a decision at cycle t removes the engine at t + L
+first_decision_cycle: 6      # residual channels are in-sample on cycles 1-5
+c_p: 1.0                     # planned removal (illustrative)
+cost_ratios: [5, 10, 50]     # C_f / C_p (illustrative)
+headline_ratio: 10
+alpha: 0.10                  # headline total alpha
+alpha_grid: [0.05, 0.10, 0.20]
+margin_grid: {start: -5, stop: 40}   # point policy: remove when median <= L + margin
+n_boot: 2000
+# Post-hoc correction (not pre-registered): engines whose last cycle reaches the simulation
+# cap of 100 cycles are right-censored (scripts/audit_end_of_life.py) and dropped from tuning
+# and evaluation. null disables it (reproduces the pre-correction results).
+censor_at_cycle: 100
+boot_seed: 0
+boot_level: 0.95
+settings:
+  - dataset: ncmapss-pooled
+    source: ncmapss-pooled_lgbm_cqr-single-full-res-caphs-ds10-a10
+    method: cqr_unit         # unit-level CV+ CQR (headline)
+    illustrative: false
+  - dataset: ncmapss-ds02
+    source: ncmapss-ds02_lgbm_cqr-single-full-res-cap48-ds10-a10
+    method: cqr_split        # window-level CQR only (SPEC §6 caveat)
+    illustrative: true

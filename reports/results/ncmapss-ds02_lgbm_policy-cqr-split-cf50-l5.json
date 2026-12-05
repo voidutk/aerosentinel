@@ -1,0 +1,1914 @@
+{
+  "experiment": "ncmapss-ds02_lgbm_policy-cqr-split-cf50-l5",
+  "dataset": "ncmapss-ds02",
+  "model": "lgbm",
+  "setting": "policy-cqr-split-cf50-l5",
+  "protocol": "policy",
+  "written_by": "scripts/run_policy.py --stage simulate",
+  "caveat": "Window-level calibration on at most 6 engines. Windows from one engine are not exchangeable, so no coverage guarantee holds \u2014 illustrative only.",
+  "source": {
+    "experiment": "ncmapss-ds02_lgbm_cqr-single-full-res-cap48-ds10-a10",
+    "method": "cqr_split",
+    "eval_sha": "d19ebb91c46f65389fc3fc68303d855fd0edd8ab",
+    "train_commit": {
+      "shas": [
+        "d19ebb91c46f65389fc3fc68303d855fd0edd8ab"
+      ],
+      "dirty": false,
+      "compute_equivalent": true
+    },
+    "interval_files": {
+      "0": {
+        "dev_oof": "outputs/runs/ncmapss-ds02_lgbm_cqr-single-full-res-cap48-ds10-a10/seed_0/intervals/cqr_split_dev_oof.parquet",
+        "test": "outputs/runs/ncmapss-ds02_lgbm_cqr-single-full-res-cap48-ds10-a10/seed_0/intervals/cqr_split_test.parquet"
+      },
+      "1": {
+        "dev_oof": "outputs/runs/ncmapss-ds02_lgbm_cqr-single-full-res-cap48-ds10-a10/seed_1/intervals/cqr_split_dev_oof.parquet",
+        "test": "outputs/runs/ncmapss-ds02_lgbm_cqr-single-full-res-cap48-ds10-a10/seed_1/intervals/cqr_split_test.parquet"
+      },
+      "2": {
+        "dev_oof": "outputs/runs/ncmapss-ds02_lgbm_cqr-single-full-res-cap48-ds10-a10/seed_2/intervals/cqr_split_dev_oof.parquet",
+        "test": "outputs/runs/ncmapss-ds02_lgbm_cqr-single-full-res-cap48-ds10-a10/seed_2/intervals/cqr_split_test.parquet"
+      }
+    }
+  },
+  "assumptions": {
+    "c_p": 1.0,
+    "c_f": 50.0,
+    "cost_ratio": 50.0,
+    "typical_life": 73.0,
+    "waste_per_cycle": 0.0136986301369863,
+    "lead": 5,
+    "first_decision_cycle": 6,
+    "failure_rule": "removal r = t + L; failure iff r > t_fail; waste = t_fail - r",
+    "text": "Illustrative costs: planned removal C_p = 1; unscheduled failure C_f = ratio x C_p (replaces the removal, no waste); each cycle of life thrown away costs C_p / typical life, with typical life = median dev-unit lifetime."
+  },
+  "alpha": 0.1,
+  "alpha_grid": [
+    0.05,
+    0.1,
+    0.2
+  ],
+  "alpha_lo_hi_at_headline": [
+    0.05,
+    0.05
+  ],
+  "n_cal_units": 6,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "n_draws": 1,
+  "test_units": [
+    211,
+    214,
+    215
+  ],
+  "dev_units": [
+    202,
+    205,
+    210,
+    216,
+    218,
+    220
+  ],
+  "censoring": {
+    "post_hoc": true,
+    "censor_at_cycle": 100,
+    "rule": "Right-censored: a unit whose last cycle reaches the simulation cap may have been stopped by the simulation, not by failure. It is dropped from tuning and from evaluation (dev and test).",
+    "dev_units": [],
+    "test_units": [],
+    "audit": "reports/results/ncmapss-pooled_data_eol-audit.json"
+  },
+  "tuned": {
+    "fixed_subset": {
+      "DS02": {
+        "t_star": 63,
+        "dev_cost": 1.1552511415525113,
+        "n_units": 6
+      }
+    },
+    "fixed_pooled": {
+      "pooled": {
+        "t_star": 63,
+        "dev_cost": 1.1552511415525113,
+        "n_units": 6
+      }
+    },
+    "per_seed": [
+      {
+        "seed": 0,
+        "margin": 4,
+        "margin_dev_cost": 1.0456621004566211,
+        "margin_curve": {
+          "-5": 50.0,
+          "-4": 50.0,
+          "-3": 50.0,
+          "-2": 50.0,
+          "-1": 33.67123287671233,
+          "0": 25.509132420091323,
+          "1": 17.34931506849315,
+          "2": 17.356164383561644,
+          "3": 9.19406392694064,
+          "4": 1.0456621004566211,
+          "5": 1.0547945205479452,
+          "6": 1.0707762557077627,
+          "7": 1.0821917808219177,
+          "8": 1.091324200913242,
+          "9": 1.1050228310502284,
+          "10": 1.1301369863013697,
+          "11": 1.132420091324201,
+          "12": 1.1484018264840181,
+          "13": 1.1666666666666667,
+          "14": 1.1735159817351597,
+          "15": 1.191780821917808,
+          "16": 1.1963470319634704,
+          "17": 1.2146118721461188,
+          "18": 1.226027397260274,
+          "19": 1.2557077625570774,
+          "20": 1.267123287671233,
+          "21": 1.273972602739726,
+          "22": 1.2899543378995435,
+          "23": 1.3036529680365296,
+          "24": 1.319634703196347,
+          "25": 1.3561643835616437,
+          "26": 1.367579908675799,
+          "27": 1.3926940639269405,
+          "28": 1.3972602739726028,
+          "29": 1.410958904109589,
+          "30": 1.4223744292237441,
+          "31": 1.4315068493150684,
+          "32": 1.4429223744292237,
+          "33": 1.454337899543379,
+          "34": 1.461187214611872,
+          "35": 1.4863013698630139,
+          "36": 1.502283105022831,
+          "37": 1.5159817351598175,
+          "38": 1.552511415525114,
+          "39": 1.5799086757990868,
+          "40": 1.6347031963470322
+        },
+        "alpha_star": 0.1,
+        "alpha_star_dev_cost": 1.0662100456621004,
+        "alpha_curve_dev_cost": {
+          "0.05": 1.0776255707762556,
+          "0.10": 1.0662100456621004,
+          "0.20": 17.376712328767123
+        }
+      },
+      {
+        "seed": 1,
+        "margin": 5,
+        "margin_dev_cost": 1.0502283105022832,
+        "margin_curve": {
+          "-5": 50.0,
+          "-4": 50.0,
+          "-3": 50.0,
+          "-2": 41.833333333333336,
+          "-1": 33.67123287671233,
+          "0": 33.67351598173516,
+          "1": 17.347031963470318,
+          "2": 17.356164383561644,
+          "3": 17.360730593607304,
+          "4": 17.37442922374429,
+          "5": 1.0502283105022832,
+          "6": 1.0684931506849316,
+          "7": 1.0776255707762556,
+          "8": 1.0890410958904109,
+          "9": 1.1004566210045663,
+          "10": 1.1232876712328768,
+          "11": 1.136986301369863,
+          "12": 1.1506849315068495,
+          "13": 1.1643835616438356,
+          "14": 1.178082191780822,
+          "15": 1.1940639269406392,
+          "16": 1.2009132420091324,
+          "17": 1.21689497716895,
+          "18": 1.2283105022831051,
+          "19": 1.2465753424657533,
+          "20": 1.264840182648402,
+          "21": 1.276255707762557,
+          "22": 1.2922374429223744,
+          "23": 1.3013698630136985,
+          "24": 1.3287671232876712,
+          "25": 1.3538812785388128,
+          "26": 1.3721461187214612,
+          "27": 1.3904109589041094,
+          "28": 1.4063926940639269,
+          "29": 1.410958904109589,
+          "30": 1.4200913242009132,
+          "31": 1.4269406392694064,
+          "32": 1.4406392694063925,
+          "33": 1.45662100456621,
+          "34": 1.463470319634703,
+          "35": 1.4840182648401825,
+          "36": 1.5068493150684932,
+          "37": 1.5251141552511414,
+          "38": 1.54337899543379,
+          "39": 1.595890410958904,
+          "40": 1.6347031963470322
+        },
+        "alpha_star": 0.1,
+        "alpha_star_dev_cost": 1.0662100456621004,
+        "alpha_curve_dev_cost": {
+          "0.05": 1.0730593607305936,
+          "0.10": 1.0662100456621004,
+          "0.20": 17.376712328767123
+        }
+      },
+      {
+        "seed": 2,
+        "margin": 4,
+        "margin_dev_cost": 1.038812785388128,
+        "margin_curve": {
+          "-5": 50.0,
+          "-4": 50.0,
+          "-3": 50.0,
+          "-2": 50.0,
+          "-1": 33.6689497716895,
+          "0": 25.509132420091323,
+          "1": 17.34931506849315,
+          "2": 17.360730593607304,
+          "3": 9.196347031963471,
+          "4": 1.038812785388128,
+          "5": 1.0593607305936075,
+          "6": 1.0707762557077625,
+          "7": 1.0776255707762556,
+          "8": 1.095890410958904,
+          "9": 1.1095890410958906,
+          "10": 1.13013698630137,
+          "11": 1.136986301369863,
+          "12": 1.1506849315068495,
+          "13": 1.1643835616438356,
+          "14": 1.1735159817351597,
+          "15": 1.1894977168949772,
+          "16": 1.1986301369863015,
+          "17": 1.2191780821917808,
+          "18": 1.226027397260274,
+          "19": 1.2442922374429222,
+          "20": 1.264840182648402,
+          "21": 1.2762557077625571,
+          "22": 1.2945205479452053,
+          "23": 1.3059360730593605,
+          "24": 1.3515981735159819,
+          "25": 1.3561643835616437,
+          "26": 1.3744292237442923,
+          "27": 1.3949771689497716,
+          "28": 1.3995433789954337,
+          "29": 1.415525114155251,
+          "30": 1.4223744292237441,
+          "31": 1.4315068493150684,
+          "32": 1.4406392694063925,
+          "33": 1.4520547945205482,
+          "34": 1.4748858447488586,
+          "35": 1.495433789954338,
+          "36": 1.502283105022831,
+          "37": 1.5159817351598175,
+          "38": 1.552511415525114,
+          "39": 1.5799086757990868,
+          "40": 1.6369863013698633
+        },
+        "alpha_star": 0.1,
+        "alpha_star_dev_cost": 1.0662100456621004,
+        "alpha_curve_dev_cost": {
+          "0.05": 1.0753424657534247,
+          "0.10": 1.0662100456621004,
+          "0.20": 9.21917808219178
+        }
+      }
+    ]
+  },
+  "results": {
+    "dev_oof": {
+      "policies": {
+        "fixed_subset": {
+          "cost_per_engine": {
+            "mean": 1.1552511415525113,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "failure_rate": {
+            "mean": 0.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "n_failures": {
+            "mean": 0.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "mean_waste": {
+            "mean": 11.333333333333334,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "mean_waste_removed": {
+            "mean": 11.333333333333334,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "n_engines": 6,
+          "n_runs": 1
+        },
+        "fixed_pooled": {
+          "cost_per_engine": {
+            "mean": 1.1552511415525113,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "failure_rate": {
+            "mean": 0.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "n_failures": {
+            "mean": 0.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "mean_waste": {
+            "mean": 11.333333333333334,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "mean_waste_removed": {
+            "mean": 11.333333333333334,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "n_engines": 6,
+          "n_runs": 1
+        },
+        "point": {
+          "cost_per_engine": {
+            "mean": 1.0449010654490107,
+            "std_seeds": 0.005745688306903147,
+            "std_draws": 0.0
+          },
+          "failure_rate": {
+            "mean": 0.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "n_failures": {
+            "mean": 0.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "mean_waste": {
+            "mean": 3.277777777777778,
+            "std_seeds": 0.41943524640393043,
+            "std_draws": 0.0
+          },
+          "mean_waste_removed": {
+            "mean": 3.277777777777778,
+            "std_seeds": 0.41943524640393043,
+            "std_draws": 0.0
+          },
+          "n_engines": 6,
+          "n_runs": 3
+        },
+        "conformal_a05": {
+          "cost_per_engine": {
+            "mean": 1.0753424657534247,
+            "std_seeds": 0.0022831050228310223,
+            "std_draws": 0.0
+          },
+          "failure_rate": {
+            "mean": 0.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "n_failures": {
+            "mean": 0.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "mean_waste": {
+            "mean": 5.5,
+            "std_seeds": 0.16666666666666696,
+            "std_draws": 0.0
+          },
+          "mean_waste_removed": {
+            "mean": 5.5,
+            "std_seeds": 0.16666666666666696,
+            "std_draws": 0.0
+          },
+          "n_engines": 6,
+          "n_runs": 3
+        },
+        "conformal_a10": {
+          "cost_per_engine": {
+            "mean": 1.0662100456621004,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "failure_rate": {
+            "mean": 0.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "n_failures": {
+            "mean": 0.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "mean_waste": {
+            "mean": 4.833333333333333,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "mean_waste_removed": {
+            "mean": 4.833333333333333,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "n_engines": 6,
+          "n_runs": 3
+        },
+        "conformal_a20": {
+          "cost_per_engine": {
+            "mean": 14.657534246575343,
+            "std_seeds": 4.709754593183866,
+            "std_draws": 0.0
+          },
+          "failure_rate": {
+            "mean": 0.27777777777777773,
+            "std_seeds": 0.09622504486493763,
+            "std_draws": 0.0
+          },
+          "n_failures": {
+            "mean": 1.6666666666666667,
+            "std_seeds": 0.5773502691896257,
+            "std_draws": 0.0
+          },
+          "mean_waste": {
+            "mean": 3.388888888888889,
+            "std_seeds": 0.3849001794597507,
+            "std_draws": 0.0
+          },
+          "mean_waste_removed": {
+            "mean": 4.7,
+            "std_seeds": 0.08660254037844407,
+            "std_draws": 0.0
+          },
+          "n_engines": 6,
+          "n_runs": 3
+        },
+        "conformal_alpha_star": {
+          "cost_per_engine": {
+            "mean": 1.0662100456621004,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "failure_rate": {
+            "mean": 0.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "n_failures": {
+            "mean": 0.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "mean_waste": {
+            "mean": 4.833333333333333,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "mean_waste_removed": {
+            "mean": 4.833333333333333,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "n_engines": 6,
+          "n_runs": 3
+        },
+        "oracle": {
+          "cost_per_engine": {
+            "mean": 1.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "failure_rate": {
+            "mean": 0.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "n_failures": {
+            "mean": 0.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "mean_waste": {
+            "mean": 0.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "mean_waste_removed": {
+            "mean": 0.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "n_engines": 6,
+          "n_runs": 1
+        }
+      },
+      "ci": {
+        "fixed_subset": {
+          "cost": {
+            "estimate": 1.1552511415525113,
+            "lo": 1.0593607305936072,
+            "hi": 1.2511415525114158
+          },
+          "failed": {
+            "estimate": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          },
+          "waste": {
+            "estimate": 11.333333333333334,
+            "lo": 4.333333333333333,
+            "hi": 18.333333333333332
+          }
+        },
+        "fixed_pooled": {
+          "cost": {
+            "estimate": 1.1552511415525113,
+            "lo": 1.0593607305936072,
+            "hi": 1.2511415525114158
+          },
+          "failed": {
+            "estimate": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          },
+          "waste": {
+            "estimate": 11.333333333333334,
+            "lo": 4.333333333333333,
+            "hi": 18.333333333333332
+          }
+        },
+        "point": {
+          "cost": {
+            "estimate": 1.0449010654490107,
+            "lo": 1.0190258751902588,
+            "hi": 1.0722983257229834
+          },
+          "failed": {
+            "estimate": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          },
+          "waste": {
+            "estimate": 3.277777777777778,
+            "lo": 1.388888888888889,
+            "hi": 5.277777777777778
+          }
+        },
+        "conformal_a05": {
+          "cost": {
+            "estimate": 1.0753424657534247,
+            "lo": 1.0426179604261796,
+            "hi": 1.106544901065449
+          },
+          "failed": {
+            "estimate": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          },
+          "waste": {
+            "estimate": 5.5,
+            "lo": 3.111111111111111,
+            "hi": 7.777777777777778
+          }
+        },
+        "conformal_a10": {
+          "cost": {
+            "estimate": 1.0662100456621004,
+            "lo": 1.0342275494672755,
+            "hi": 1.0974124809741248
+          },
+          "failed": {
+            "estimate": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          },
+          "waste": {
+            "estimate": 4.833333333333333,
+            "lo": 2.4986111111111136,
+            "hi": 7.111111111111112
+          }
+        },
+        "conformal_a20": {
+          "cost": {
+            "estimate": 14.657534246575343,
+            "lo": 1.0601217656012176,
+            "hi": 30.974124809741244
+          },
+          "failed": {
+            "estimate": 0.27777777777777773,
+            "lo": 0.0,
+            "hi": 0.611111111111111
+          },
+          "waste": {
+            "estimate": 3.388888888888889,
+            "lo": 1.3888888888888886,
+            "hi": 5.333333333333333
+          }
+        },
+        "conformal_alpha_star": {
+          "cost": {
+            "estimate": 1.0662100456621004,
+            "lo": 1.0342275494672755,
+            "hi": 1.0974124809741248
+          },
+          "failed": {
+            "estimate": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          },
+          "waste": {
+            "estimate": 4.833333333333333,
+            "lo": 2.4986111111111136,
+            "hi": 7.111111111111112
+          }
+        },
+        "oracle": {
+          "cost": {
+            "estimate": 1.0,
+            "lo": 1.0,
+            "hi": 1.0
+          },
+          "failed": {
+            "estimate": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          },
+          "waste": {
+            "estimate": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          }
+        }
+      },
+      "savings": {
+        "conformal_a10": {
+          "fixed_subset": {
+            "absolute": {
+              "estimate": 0.08904109589041087,
+              "lo": 0.006088280060882578,
+              "hi": 0.1637557077625561
+            },
+            "pct_of_base": {
+              "estimate": 7.707509881422919,
+              "lo": 0.5649717514124087,
+              "hi": 13.40545718316491
+            },
+            "pct_of_excess": {
+              "estimate": 57.35294117647058,
+              "lo": 10.144927536231425,
+              "hi": 74.35897435897431
+            }
+          },
+          "fixed_pooled": {
+            "absolute": {
+              "estimate": 0.08904109589041087,
+              "lo": 0.006088280060882578,
+              "hi": 0.1637557077625561
+            },
+            "pct_of_base": {
+              "estimate": 7.707509881422919,
+              "lo": 0.5649717514124087,
+              "hi": 13.40545718316491
+            },
+            "pct_of_excess": {
+              "estimate": 57.35294117647058,
+              "lo": 10.144927536231425,
+              "hi": 74.35897435897431
+            }
+          }
+        },
+        "point": {
+          "fixed_subset": {
+            "absolute": {
+              "estimate": 0.11035007610350056,
+              "lo": 0.021308980213089905,
+              "hi": 0.19025875190258734
+            },
+            "pct_of_base": {
+              "estimate": 9.552042160737797,
+              "lo": 2.0150881546497668,
+              "hi": 15.206812652068113
+            },
+            "pct_of_excess": {
+              "estimate": 71.07843137254895,
+              "lo": 35.71428571428591,
+              "hi": 85.31785714285719
+            }
+          },
+          "fixed_pooled": {
+            "absolute": {
+              "estimate": 0.11035007610350056,
+              "lo": 0.021308980213089905,
+              "hi": 0.19025875190258734
+            },
+            "pct_of_base": {
+              "estimate": 9.552042160737797,
+              "lo": 2.0150881546497668,
+              "hi": 15.206812652068113
+            },
+            "pct_of_excess": {
+              "estimate": 71.07843137254895,
+              "lo": 35.71428571428591,
+              "hi": 85.31785714285719
+            }
+          }
+        },
+        "conformal_a05": {
+          "fixed_subset": {
+            "absolute": {
+              "estimate": 0.07990867579908656,
+              "lo": -0.003805175038051667,
+              "hi": 0.15757229832572253
+            },
+            "pct_of_base": {
+              "estimate": 6.916996047430813,
+              "lo": -0.3531073446327606,
+              "hi": 12.63547971494907
+            },
+            "pct_of_excess": {
+              "estimate": 51.47058823529403,
+              "lo": -4.901960784313622,
+              "hi": 67.60392328660433
+            }
+          },
+          "fixed_pooled": {
+            "absolute": {
+              "estimate": 0.07990867579908656,
+              "lo": -0.003805175038051667,
+              "hi": 0.15757229832572253
+            },
+            "pct_of_base": {
+              "estimate": 6.916996047430813,
+              "lo": -0.3531073446327606,
+              "hi": 12.63547971494907
+            },
+            "pct_of_excess": {
+              "estimate": 51.47058823529403,
+              "lo": -4.901960784313622,
+              "hi": 67.60392328660433
+            }
+          }
+        },
+        "conformal_a20": {
+          "fixed_subset": {
+            "absolute": {
+              "estimate": -13.502283105022832,
+              "lo": -29.866818873668187,
+              "hi": 0.13700532724505327
+            },
+            "pct_of_base": {
+              "estimate": -1168.7747035573125,
+              "lo": -2720.142714830214,
+              "hi": 11.2591310593557
+            },
+            "pct_of_excess": {
+              "estimate": -8697.05882352942,
+              "lo": -32059.66503267986,
+              "hi": 67.01067276538977
+            }
+          },
+          "fixed_pooled": {
+            "absolute": {
+              "estimate": -13.502283105022832,
+              "lo": -29.866818873668187,
+              "hi": 0.13700532724505327
+            },
+            "pct_of_base": {
+              "estimate": -1168.7747035573125,
+              "lo": -2720.142714830214,
+              "hi": 11.2591310593557
+            },
+            "pct_of_excess": {
+              "estimate": -8697.05882352942,
+              "lo": -32059.66503267986,
+              "hi": 67.01067276538977
+            }
+          }
+        },
+        "conformal_alpha_star": {
+          "fixed_subset": {
+            "absolute": {
+              "estimate": 0.08904109589041087,
+              "lo": 0.006088280060882578,
+              "hi": 0.1637557077625561
+            },
+            "pct_of_base": {
+              "estimate": 7.707509881422919,
+              "lo": 0.5649717514124087,
+              "hi": 13.40545718316491
+            },
+            "pct_of_excess": {
+              "estimate": 57.35294117647058,
+              "lo": 10.144927536231425,
+              "hi": 74.35897435897431
+            }
+          },
+          "fixed_pooled": {
+            "absolute": {
+              "estimate": 0.08904109589041087,
+              "lo": 0.006088280060882578,
+              "hi": 0.1637557077625561
+            },
+            "pct_of_base": {
+              "estimate": 7.707509881422919,
+              "lo": 0.5649717514124087,
+              "hi": 13.40545718316491
+            },
+            "pct_of_excess": {
+              "estimate": 57.35294117647058,
+              "lo": 10.144927536231425,
+              "hi": 74.35897435897431
+            }
+          }
+        }
+      },
+      "conformal_a10_vs_point": {
+        "absolute": {
+          "estimate": -0.02130898021308969,
+          "lo": -0.03196347031963476,
+          "hi": -0.011415525114155223
+        },
+        "pct_of_base": {
+          "estimate": -2.039329934450098,
+          "lo": -3.0890804597700807,
+          "hi": -1.1029411764705854
+        },
+        "pct_of_excess": {
+          "estimate": -47.457627118643735,
+          "lo": -89.65517241379283,
+          "hi": -26.828179442508166
+        }
+      },
+      "per_unit": {
+        "fixed_subset": [
+          {
+            "unit_key": 202,
+            "cost": 1.1643835616438356,
+            "failed": 0.0,
+            "waste": 12.0
+          },
+          {
+            "unit_key": 205,
+            "cost": 1.356164383561644,
+            "failed": 0.0,
+            "waste": 26.0
+          },
+          {
+            "unit_key": 210,
+            "cost": 1.2602739726027397,
+            "failed": 0.0,
+            "waste": 19.0
+          },
+          {
+            "unit_key": 216,
+            "cost": 1.0,
+            "failed": 0.0,
+            "waste": 0.0
+          },
+          {
+            "unit_key": 218,
+            "cost": 1.1095890410958904,
+            "failed": 0.0,
+            "waste": 8.0
+          },
+          {
+            "unit_key": 220,
+            "cost": 1.0410958904109588,
+            "failed": 0.0,
+            "waste": 3.0
+          }
+        ],
+        "fixed_pooled": [
+          {
+            "unit_key": 202,
+            "cost": 1.1643835616438356,
+            "failed": 0.0,
+            "waste": 12.0
+          },
+          {
+            "unit_key": 205,
+            "cost": 1.356164383561644,
+            "failed": 0.0,
+            "waste": 26.0
+          },
+          {
+            "unit_key": 210,
+            "cost": 1.2602739726027397,
+            "failed": 0.0,
+            "waste": 19.0
+          },
+          {
+            "unit_key": 216,
+            "cost": 1.0,
+            "failed": 0.0,
+            "waste": 0.0
+          },
+          {
+            "unit_key": 218,
+            "cost": 1.1095890410958904,
+            "failed": 0.0,
+            "waste": 8.0
+          },
+          {
+            "unit_key": 220,
+            "cost": 1.0410958904109588,
+            "failed": 0.0,
+            "waste": 3.0
+          }
+        ],
+        "point": [
+          {
+            "unit_key": 202,
+            "cost": 1.0,
+            "failed": 0.0,
+            "waste": 0.0
+          },
+          {
+            "unit_key": 205,
+            "cost": 1.1050228310502284,
+            "failed": 0.0,
+            "waste": 7.666666666666667
+          },
+          {
+            "unit_key": 210,
+            "cost": 1.0502283105022832,
+            "failed": 0.0,
+            "waste": 3.6666666666666665
+          },
+          {
+            "unit_key": 216,
+            "cost": 1.0456621004566211,
+            "failed": 0.0,
+            "waste": 3.3333333333333335
+          },
+          {
+            "unit_key": 218,
+            "cost": 1.0547945205479452,
+            "failed": 0.0,
+            "waste": 4.0
+          },
+          {
+            "unit_key": 220,
+            "cost": 1.0136986301369864,
+            "failed": 0.0,
+            "waste": 1.0
+          }
+        ],
+        "conformal_a05": [
+          {
+            "unit_key": 202,
+            "cost": 1.0182648401826484,
+            "failed": 0.0,
+            "waste": 1.3333333333333333
+          },
+          {
+            "unit_key": 205,
+            "cost": 1.1369863013698631,
+            "failed": 0.0,
+            "waste": 10.0
+          },
+          {
+            "unit_key": 210,
+            "cost": 1.100456621004566,
+            "failed": 0.0,
+            "waste": 7.333333333333333
+          },
+          {
+            "unit_key": 216,
+            "cost": 1.0639269406392693,
+            "failed": 0.0,
+            "waste": 4.666666666666667
+          },
+          {
+            "unit_key": 218,
+            "cost": 1.095890410958904,
+            "failed": 0.0,
+            "waste": 7.0
+          },
+          {
+            "unit_key": 220,
+            "cost": 1.036529680365297,
+            "failed": 0.0,
+            "waste": 2.6666666666666665
+          }
+        ],
+        "conformal_a10": [
+          {
+            "unit_key": 202,
+            "cost": 1.004566210045662,
+            "failed": 0.0,
+            "waste": 0.3333333333333333
+          },
+          {
+            "unit_key": 205,
+            "cost": 1.1278538812785388,
+            "failed": 0.0,
+            "waste": 9.333333333333334
+          },
+          {
+            "unit_key": 210,
+            "cost": 1.095890410958904,
+            "failed": 0.0,
+            "waste": 7.0
+          },
+          {
+            "unit_key": 216,
+            "cost": 1.0547945205479452,
+            "failed": 0.0,
+            "waste": 4.0
+          },
+          {
+            "unit_key": 218,
+            "cost": 1.0821917808219177,
+            "failed": 0.0,
+            "waste": 6.0
+          },
+          {
+            "unit_key": 220,
+            "cost": 1.0319634703196348,
+            "failed": 0.0,
+            "waste": 2.3333333333333335
+          }
+        ],
+        "conformal_a20": [
+          {
+            "unit_key": 202,
+            "cost": 50.0,
+            "failed": 1.0,
+            "waste": 0.0
+          },
+          {
+            "unit_key": 205,
+            "cost": 1.095890410958904,
+            "failed": 0.0,
+            "waste": 7.0
+          },
+          {
+            "unit_key": 210,
+            "cost": 1.0684931506849316,
+            "failed": 0.0,
+            "waste": 5.0
+          },
+          {
+            "unit_key": 216,
+            "cost": 1.0273972602739727,
+            "failed": 0.0,
+            "waste": 2.0
+          },
+          {
+            "unit_key": 218,
+            "cost": 1.0730593607305936,
+            "failed": 0.0,
+            "waste": 5.333333333333333
+          },
+          {
+            "unit_key": 220,
+            "cost": 33.68036529680365,
+            "failed": 0.6666666666666666,
+            "waste": 1.0
+          }
+        ],
+        "conformal_alpha_star": [
+          {
+            "unit_key": 202,
+            "cost": 1.004566210045662,
+            "failed": 0.0,
+            "waste": 0.3333333333333333
+          },
+          {
+            "unit_key": 205,
+            "cost": 1.1278538812785388,
+            "failed": 0.0,
+            "waste": 9.333333333333334
+          },
+          {
+            "unit_key": 210,
+            "cost": 1.095890410958904,
+            "failed": 0.0,
+            "waste": 7.0
+          },
+          {
+            "unit_key": 216,
+            "cost": 1.0547945205479452,
+            "failed": 0.0,
+            "waste": 4.0
+          },
+          {
+            "unit_key": 218,
+            "cost": 1.0821917808219177,
+            "failed": 0.0,
+            "waste": 6.0
+          },
+          {
+            "unit_key": 220,
+            "cost": 1.0319634703196348,
+            "failed": 0.0,
+            "waste": 2.3333333333333335
+          }
+        ],
+        "oracle": [
+          {
+            "unit_key": 202,
+            "cost": 1.0,
+            "failed": 0.0,
+            "waste": 0.0
+          },
+          {
+            "unit_key": 205,
+            "cost": 1.0,
+            "failed": 0.0,
+            "waste": 0.0
+          },
+          {
+            "unit_key": 210,
+            "cost": 1.0,
+            "failed": 0.0,
+            "waste": 0.0
+          },
+          {
+            "unit_key": 216,
+            "cost": 1.0,
+            "failed": 0.0,
+            "waste": 0.0
+          },
+          {
+            "unit_key": 218,
+            "cost": 1.0,
+            "failed": 0.0,
+            "waste": 0.0
+          },
+          {
+            "unit_key": 220,
+            "cost": 1.0,
+            "failed": 0.0,
+            "waste": 0.0
+          }
+        ]
+      }
+    },
+    "test": {
+      "policies": {
+        "fixed_subset": {
+          "cost_per_engine": {
+            "mean": 17.410958904109588,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "failure_rate": {
+            "mean": 0.3333333333333333,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "n_failures": {
+            "mean": 1.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "mean_waste": {
+            "mean": 5.666666666666667,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "mean_waste_removed": {
+            "mean": 8.5,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "n_engines": 3,
+          "n_runs": 1
+        },
+        "fixed_pooled": {
+          "cost_per_engine": {
+            "mean": 17.410958904109588,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "failure_rate": {
+            "mean": 0.3333333333333333,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "n_failures": {
+            "mean": 1.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "mean_waste": {
+            "mean": 5.666666666666667,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "mean_waste_removed": {
+            "mean": 8.5,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "n_engines": 3,
+          "n_runs": 1
+        },
+        "point": {
+          "cost_per_engine": {
+            "mean": 6.47945205479452,
+            "std_seeds": 9.423466129431231,
+            "std_draws": 0.0
+          },
+          "failure_rate": {
+            "mean": 0.1111111111111111,
+            "std_seeds": 0.19245008972987526,
+            "std_draws": 0.0
+          },
+          "n_failures": {
+            "mean": 0.3333333333333333,
+            "std_seeds": 0.5773502691896258,
+            "std_draws": 0.0
+          },
+          "mean_waste": {
+            "mean": 2.555555555555556,
+            "std_seeds": 0.693888666488711,
+            "std_draws": 0.0
+          },
+          "mean_waste_removed": {
+            "mean": 2.8888888888888893,
+            "std_seeds": 0.5091750772173156,
+            "std_draws": 0.0
+          },
+          "n_engines": 3,
+          "n_runs": 3
+        },
+        "conformal_a05": {
+          "cost_per_engine": {
+            "mean": 1.0456621004566211,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "failure_rate": {
+            "mean": 0.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "n_failures": {
+            "mean": 0.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "mean_waste": {
+            "mean": 3.3333333333333335,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "mean_waste_removed": {
+            "mean": 3.3333333333333335,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "n_engines": 3,
+          "n_runs": 3
+        },
+        "conformal_a10": {
+          "cost_per_engine": {
+            "mean": 1.0456621004566211,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "failure_rate": {
+            "mean": 0.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "n_failures": {
+            "mean": 0.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "mean_waste": {
+            "mean": 3.3333333333333335,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "mean_waste_removed": {
+            "mean": 3.3333333333333335,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "n_engines": 3,
+          "n_runs": 3
+        },
+        "conformal_a20": {
+          "cost_per_engine": {
+            "mean": 11.916286149162863,
+            "std_seeds": 9.42610021936189,
+            "std_draws": 0.0
+          },
+          "failure_rate": {
+            "mean": 0.2222222222222222,
+            "std_seeds": 0.19245008972987526,
+            "std_draws": 0.0
+          },
+          "n_failures": {
+            "mean": 0.6666666666666666,
+            "std_seeds": 0.5773502691896258,
+            "std_draws": 0.0
+          },
+          "mean_waste": {
+            "mean": 2.0000000000000004,
+            "std_seeds": 0.33333333333333337,
+            "std_draws": 0.0
+          },
+          "mean_waste_removed": {
+            "mean": 2.611111111111111,
+            "std_seeds": 0.34694433324435536,
+            "std_draws": 0.0
+          },
+          "n_engines": 3,
+          "n_runs": 3
+        },
+        "conformal_alpha_star": {
+          "cost_per_engine": {
+            "mean": 1.0456621004566211,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "failure_rate": {
+            "mean": 0.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "n_failures": {
+            "mean": 0.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "mean_waste": {
+            "mean": 3.3333333333333335,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "mean_waste_removed": {
+            "mean": 3.3333333333333335,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "n_engines": 3,
+          "n_runs": 3
+        },
+        "oracle": {
+          "cost_per_engine": {
+            "mean": 1.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "failure_rate": {
+            "mean": 0.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "n_failures": {
+            "mean": 0.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "mean_waste": {
+            "mean": 0.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "mean_waste_removed": {
+            "mean": 0.0,
+            "std_seeds": 0.0,
+            "std_draws": 0.0
+          },
+          "n_engines": 3,
+          "n_runs": 1
+        }
+      },
+      "ci": {
+        "fixed_subset": {
+          "cost": {
+            "estimate": 17.410958904109588,
+            "lo": 1.0547945205479452,
+            "hi": 50.0
+          },
+          "failed": {
+            "estimate": 0.3333333333333333,
+            "lo": 0.0,
+            "hi": 1.0
+          },
+          "waste": {
+            "estimate": 5.666666666666667,
+            "lo": 0.0,
+            "hi": 13.0
+          }
+        },
+        "fixed_pooled": {
+          "cost": {
+            "estimate": 17.410958904109588,
+            "lo": 1.0547945205479452,
+            "hi": 50.0
+          },
+          "failed": {
+            "estimate": 0.3333333333333333,
+            "lo": 0.0,
+            "hi": 1.0
+          },
+          "waste": {
+            "estimate": 5.666666666666667,
+            "lo": 0.0,
+            "hi": 13.0
+          }
+        },
+        "point": {
+          "cost": {
+            "estimate": 6.479452054794521,
+            "lo": 1.036529680365297,
+            "hi": 17.34246575342466
+          },
+          "failed": {
+            "estimate": 0.1111111111111111,
+            "lo": 0.0,
+            "hi": 0.3333333333333333
+          },
+          "waste": {
+            "estimate": 2.555555555555556,
+            "lo": 0.6666666666666666,
+            "hi": 4.333333333333333
+          }
+        },
+        "conformal_a05": {
+          "cost": {
+            "estimate": 1.0456621004566211,
+            "lo": 1.0136986301369864,
+            "hi": 1.0684931506849316
+          },
+          "failed": {
+            "estimate": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          },
+          "waste": {
+            "estimate": 3.3333333333333335,
+            "lo": 1.0,
+            "hi": 5.0
+          }
+        },
+        "conformal_a10": {
+          "cost": {
+            "estimate": 1.0456621004566211,
+            "lo": 1.0136986301369864,
+            "hi": 1.0684931506849316
+          },
+          "failed": {
+            "estimate": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          },
+          "waste": {
+            "estimate": 3.3333333333333335,
+            "lo": 1.0,
+            "hi": 5.0
+          }
+        },
+        "conformal_a20": {
+          "cost": {
+            "estimate": 11.916286149162863,
+            "lo": 1.0273972602739727,
+            "hi": 33.67123287671233
+          },
+          "failed": {
+            "estimate": 0.2222222222222222,
+            "lo": 0.0,
+            "hi": 0.6666666666666666
+          },
+          "waste": {
+            "estimate": 1.9999999999999998,
+            "lo": 0.3333333333333333,
+            "hi": 3.6666666666666665
+          }
+        },
+        "conformal_alpha_star": {
+          "cost": {
+            "estimate": 1.0456621004566211,
+            "lo": 1.0136986301369864,
+            "hi": 1.0684931506849316
+          },
+          "failed": {
+            "estimate": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          },
+          "waste": {
+            "estimate": 3.3333333333333335,
+            "lo": 1.0,
+            "hi": 5.0
+          }
+        },
+        "oracle": {
+          "cost": {
+            "estimate": 1.0,
+            "lo": 1.0,
+            "hi": 1.0
+          },
+          "failed": {
+            "estimate": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          },
+          "waste": {
+            "estimate": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          }
+        }
+      },
+      "savings": {
+        "conformal_a10": {
+          "fixed_subset": {
+            "absolute": {
+              "estimate": 16.365296803652967,
+              "lo": 0.041095890410958846,
+              "hi": 48.93150684931507
+            },
+            "pct_of_base": {
+              "estimate": 93.9942302648833,
+              "lo": 3.8961038961038907,
+              "hi": 97.86301369863014
+            },
+            "pct_of_excess": {
+              "estimate": 99.72175848636617,
+              "lo": 69.23076923076924,
+              "hi": 99.86021805982668
+            }
+          },
+          "fixed_pooled": {
+            "absolute": {
+              "estimate": 16.365296803652967,
+              "lo": 0.041095890410958846,
+              "hi": 48.93150684931507
+            },
+            "pct_of_base": {
+              "estimate": 93.9942302648833,
+              "lo": 3.8961038961038907,
+              "hi": 97.86301369863014
+            },
+            "pct_of_excess": {
+              "estimate": 99.72175848636617,
+              "lo": 69.23076923076924,
+              "hi": 99.86021805982668
+            }
+          }
+        },
+        "point": {
+          "fixed_subset": {
+            "absolute": {
+              "estimate": 10.931506849315067,
+              "lo": -16.287671232876715,
+              "hi": 48.94063926940639
+            },
+            "pct_of_base": {
+              "estimate": 62.78520849724626,
+              "lo": -1544.1558441558443,
+              "hi": 97.88127853881278
+            },
+            "pct_of_excess": {
+              "estimate": 66.61101836393989,
+              "lo": -29725.000000000004,
+              "hi": 99.87885565184978
+            }
+          },
+          "fixed_pooled": {
+            "absolute": {
+              "estimate": 10.931506849315067,
+              "lo": -16.287671232876715,
+              "hi": 48.94063926940639
+            },
+            "pct_of_base": {
+              "estimate": 62.78520849724626,
+              "lo": -1544.1558441558443,
+              "hi": 97.88127853881278
+            },
+            "pct_of_excess": {
+              "estimate": 66.61101836393989,
+              "lo": -29725.000000000004,
+              "hi": 99.87885565184978
+            }
+          }
+        },
+        "conformal_a05": {
+          "fixed_subset": {
+            "absolute": {
+              "estimate": 16.365296803652967,
+              "lo": 0.041095890410958846,
+              "hi": 48.93150684931507
+            },
+            "pct_of_base": {
+              "estimate": 93.9942302648833,
+              "lo": 3.8961038961038907,
+              "hi": 97.86301369863014
+            },
+            "pct_of_excess": {
+              "estimate": 99.72175848636617,
+              "lo": 69.23076923076924,
+              "hi": 99.86021805982668
+            }
+          },
+          "fixed_pooled": {
+            "absolute": {
+              "estimate": 16.365296803652967,
+              "lo": 0.041095890410958846,
+              "hi": 48.93150684931507
+            },
+            "pct_of_base": {
+              "estimate": 93.9942302648833,
+              "lo": 3.8961038961038907,
+              "hi": 97.86301369863014
+            },
+            "pct_of_excess": {
+              "estimate": 99.72175848636617,
+              "lo": 69.23076923076924,
+              "hi": 99.86021805982668
+            }
+          }
+        },
+        "conformal_a20": {
+          "fixed_subset": {
+            "absolute": {
+              "estimate": 5.494672754946725,
+              "lo": -32.61643835616439,
+              "hi": 48.949771689497716
+            },
+            "pct_of_base": {
+              "estimate": 31.558702683801023,
+              "lo": -3092.2077922077924,
+              "hi": 97.89954337899545
+            },
+            "pct_of_excess": {
+              "estimate": 33.48172880727137,
+              "lo": -59525.00000000001,
+              "hi": 99.8974932438729
+            }
+          },
+          "fixed_pooled": {
+            "absolute": {
+              "estimate": 5.494672754946725,
+              "lo": -32.61643835616439,
+              "hi": 48.949771689497716
+            },
+            "pct_of_base": {
+              "estimate": 31.558702683801023,
+              "lo": -3092.2077922077924,
+              "hi": 97.89954337899545
+            },
+            "pct_of_excess": {
+              "estimate": 33.48172880727137,
+              "lo": -59525.00000000001,
+              "hi": 99.8974932438729
+            }
+          }
+        },
+        "conformal_alpha_star": {
+          "fixed_subset": {
+            "absolute": {
+              "estimate": 16.365296803652967,
+              "lo": 0.041095890410958846,
+              "hi": 48.93150684931507
+            },
+            "pct_of_base": {
+              "estimate": 93.9942302648833,
+              "lo": 3.8961038961038907,
+              "hi": 97.86301369863014
+            },
+            "pct_of_excess": {
+              "estimate": 99.72175848636617,
+              "lo": 69.23076923076924,
+              "hi": 99.86021805982668
+            }
+          },
+          "fixed_pooled": {
+            "absolute": {
+              "estimate": 16.365296803652967,
+              "lo": 0.041095890410958846,
+              "hi": 48.93150684931507
+            },
+            "pct_of_base": {
+              "estimate": 93.9942302648833,
+              "lo": 3.8961038961038907,
+              "hi": 97.86301369863014
+            },
+            "pct_of_excess": {
+              "estimate": 99.72175848636617,
+              "lo": 69.23076923076924,
+              "hi": 99.86021805982668
+            }
+          }
+        }
+      },
+      "conformal_a10_vs_point": {
+        "absolute": {
+          "estimate": 5.4337899543379,
+          "lo": -0.01826484018264818,
+          "hi": 16.328767123287673
+        },
+        "pct_of_base": {
+          "estimate": 83.86187455954898,
+          "lo": -1.762114537444912,
+          "hi": 94.15481832543445
+        },
+        "pct_of_excess": {
+          "estimate": 99.16666666666667,
+          "lo": -49.99999999999909,
+          "hi": 99.91617770326907
+        }
+      },
+      "per_unit": {
+        "fixed_subset": [
+          {
+            "unit_key": 211,
+            "cost": 50.0,
+            "failed": 1.0,
+            "waste": 0.0
+          },
+          {
+            "unit_key": 214,
+            "cost": 1.178082191780822,
+            "failed": 0.0,
+            "waste": 13.0
+          },
+          {
+            "unit_key": 215,
+            "cost": 1.0547945205479452,
+            "failed": 0.0,
+            "waste": 4.0
+          }
+        ],
+        "fixed_pooled": [
+          {
+            "unit_key": 211,
+            "cost": 50.0,
+            "failed": 1.0,
+            "waste": 0.0
+          },
+          {
+            "unit_key": 214,
+            "cost": 1.178082191780822,
+            "failed": 0.0,
+            "waste": 13.0
+          },
+          {
+            "unit_key": 215,
+            "cost": 1.0547945205479452,
+            "failed": 0.0,
+            "waste": 4.0
+          }
+        ],
+        "point": [
+          {
+            "unit_key": 211,
+            "cost": 1.0593607305936075,
+            "failed": 0.0,
+            "waste": 4.333333333333333
+          },
+          {
+            "unit_key": 214,
+            "cost": 1.036529680365297,
+            "failed": 0.0,
+            "waste": 2.6666666666666665
+          },
+          {
+            "unit_key": 215,
+            "cost": 17.34246575342466,
+            "failed": 0.3333333333333333,
+            "waste": 0.6666666666666666
+          }
+        ],
+        "conformal_a05": [
+          {
+            "unit_key": 211,
+            "cost": 1.0684931506849316,
+            "failed": 0.0,
+            "waste": 5.0
+          },
+          {
+            "unit_key": 214,
+            "cost": 1.0547945205479452,
+            "failed": 0.0,
+            "waste": 4.0
+          },
+          {
+            "unit_key": 215,
+            "cost": 1.0136986301369864,
+            "failed": 0.0,
+            "waste": 1.0
+          }
+        ],
+        "conformal_a10": [
+          {
+            "unit_key": 211,
+            "cost": 1.0684931506849316,
+            "failed": 0.0,
+            "waste": 5.0
+          },
+          {
+            "unit_key": 214,
+            "cost": 1.0547945205479452,
+            "failed": 0.0,
+            "waste": 4.0
+          },
+          {
+            "unit_key": 215,
+            "cost": 1.0136986301369864,
+            "failed": 0.0,
+            "waste": 1.0
+          }
+        ],
+        "conformal_a20": [
+          {
+            "unit_key": 211,
+            "cost": 1.0502283105022832,
+            "failed": 0.0,
+            "waste": 3.6666666666666665
+          },
+          {
+            "unit_key": 214,
+            "cost": 1.0273972602739727,
+            "failed": 0.0,
+            "waste": 2.0
+          },
+          {
+            "unit_key": 215,
+            "cost": 33.67123287671233,
+            "failed": 0.6666666666666666,
+            "waste": 0.3333333333333333
+          }
+        ],
+        "conformal_alpha_star": [
+          {
+            "unit_key": 211,
+            "cost": 1.0684931506849316,
+            "failed": 0.0,
+            "waste": 5.0
+          },
+          {
+            "unit_key": 214,
+            "cost": 1.0547945205479452,
+            "failed": 0.0,
+            "waste": 4.0
+          },
+          {
+            "unit_key": 215,
+            "cost": 1.0136986301369864,
+            "failed": 0.0,
+            "waste": 1.0
+          }
+        ],
+        "oracle": [
+          {
+            "unit_key": 211,
+            "cost": 1.0,
+            "failed": 0.0,
+            "waste": 0.0
+          },
+          {
+            "unit_key": 214,
+            "cost": 1.0,
+            "failed": 0.0,
+            "waste": 0.0
+          },
+          {
+            "unit_key": 215,
+            "cost": 1.0,
+            "failed": 0.0,
+            "waste": 0.0
+          }
+        ]
+      }
+    }
+  },
+  "notes": {
+    "dev_oof": "Dev rows: out-of-fold predictions. Fixed-interval T*, the point margin and alpha* were tuned on these same rows, so their dev numbers are in-sample with respect to tuning; the conformal policies at a fixed alpha have no tuned parameter.",
+    "aggregation": "Per seed: mean over calibration draws. Reported: mean and std over seeds, and the std over draws averaged over seeds. Bootstrap: per-engine values averaged over seeds and draws, engines resampled with replacement."
+  },
+  "preregistration_commit": "e4aa45b701963682343220d99e753820cb6f9ee5",
+  "eval_git": {
+    "sha": "cb52a24120eccbcbc2967a1af5fda523d205e348",
+    "dirty": false,
+    "paths": [
+      "src",
+      "configs",
+      "pyproject.toml",
+      "uv.lock"
+    ],
+    "allow_dirty": false
+  }
+}
