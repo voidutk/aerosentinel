@@ -659,10 +659,13 @@ class ProvenanceError(RuntimeError):
     """Pre-registration missing, a dirty tree, or a stale trained run."""
 
 
-def preregistration_commit(root: Path) -> str | None:
-    """Oldest commit whose README diff adds :data:`PREREG_MARKER` (None if never committed)."""
+def preregistration_commit(root: Path, marker: str = PREREG_MARKER) -> str | None:
+    """Oldest commit whose README diff adds ``marker`` (None if never committed).
+
+    The default is the Phase 4 marker; Phase 5 passes its own.
+    """
     r = subprocess.run(
-        ["git", "log", "--format=%H", "--reverse", "-S", PREREG_MARKER, "--", "README.md"],
+        ["git", "log", "--format=%H", "--reverse", "-S", marker, "--", "README.md"],
         cwd=root,
         capture_output=True,
         text=True,
