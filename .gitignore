@@ -30,3 +30,7 @@ multirun/
 
 # Exported serving model (published as a GitHub release asset; `make fetch-models`)
 /models/
+
+# Landing page (site/): deps and build output
+/site/node_modules/
+/site/dist/

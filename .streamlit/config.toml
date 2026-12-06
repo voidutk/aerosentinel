@@ -1,12 +1,16 @@
 # Fleet Control Room theme (app/fleet_ui.py holds the same tokens for CSS and charts).
 [theme]
 base = "dark"
-primaryColor = "#4FA3E3"
-backgroundColor = "#0E141B"
-secondaryBackgroundColor = "#141C25"
-textColor = "#E6EBF0"
-font = "Barlow:https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap, sans-serif"
-headingFont = "'Barlow Semi Condensed':https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&display=swap, sans-serif"
+# Same palette and type as the landing page (site/src/style.css): ink, paper, grey, mint.
+primaryColor = "#5EF2C6"
+backgroundColor = "#0A0A0B"
+secondaryBackgroundColor = "#131315"
+textColor = "#F2F0EB"
+linkColor = "#5EF2C6"
+borderColor = "#26262A"
+font = "'Inter Tight':https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap, sans-serif"
+headingFont = "'Inter Tight':https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&display=swap, sans-serif"
+codeFont = "'IBM Plex Mono':https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap, monospace"
 
 [client]
 toolbarMode = "minimal"

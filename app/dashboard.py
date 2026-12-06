@@ -67,11 +67,8 @@ _init("playing", False)
 st.markdown(
     '<div class="as-mast"><span class="as-word">AeroSentinel</span>'
     "<h1>Fleet Control Room</h1></div>"
-    '<p class="as-lede">Twenty-nine simulated turbofan engines from NASA N-CMAPSS, replayed flight '
-    "by flight. For every flight the model gives a range for the engine's remaining useful life "
-    "(RUL, in flights), calibrated to contain the true value at the chosen rate. An engine is "
-    f"pulled when the low end of that range reaches the {B.lead}-flight lead time a removal "
-    "needs.</p>",
+    '<p class="as-lede">NASA N-CMAPSS test engines replayed flight by flight: a calibrated '
+    "range for each engine's remaining life, and the removal it triggers.</p>",
     unsafe_allow_html=True,
 )
 c_view, c_alpha = st.columns([3, 2], vertical_alignment="bottom")
@@ -469,6 +466,11 @@ def method_view() -> None:
     md = bench.get("max_abs_diff", {})
     st.markdown(
         f"""<div class="as-prose">
+<div class="as-h">What this is</div>
+<p>Twenty-nine simulated turbofan engines from NASA N-CMAPSS, replayed flight by flight. For
+every flight the model gives a range for the engine's remaining useful life (RUL, in flights),
+calibrated to contain the true value at the chosen rate. An engine is pulled when the low end
+of that range reaches the {B.lead}-flight lead time a removal needs.</p>
 <div class="as-h">Data</div>
 <p>NASA N-CMAPSS: a simulated turbofan driven by real recorded flights at 1 Hz, run until failure.
 The 29 engines here are the official test engines of subsets DS01–DS07. The model never saw them

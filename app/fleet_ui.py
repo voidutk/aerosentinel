@@ -1,8 +1,9 @@
 """Visual system of the Fleet Control Room: tokens, CSS, status chips, chart layout.
 
-Direction: an instrument panel at night. Blue-graphite ground, one instrument-blue accent
-for everything the model says (median and interval), plain ink for the truth, and status
-colours only on status chips, always with an icon and a word.
+Direction: the landing page's system (site/src/style.css). Near-black ground, paper ink,
+one mint accent for everything the model says (median and interval), grey for the truth,
+and status colours only on status chips, always with an icon and a word. Inter Tight for
+text, IBM Plex Mono for labels.
 """
 
 from __future__ import annotations
@@ -11,23 +12,24 @@ import html
 from pathlib import Path
 from typing import Any
 
-PAGE = "#0E141B"
-SURFACE = "#141C25"
-RULE = "#243140"
-AXIS = "#3A4858"
-INK = "#E6EBF0"
-INK_2 = "#93A1B0"
-ACCENT = "#4FA3E3"
-ACCENT_BAND = "rgba(79, 163, 227, 0.22)"
-STATUS = {  # status palette (dataviz reference): never reused for series
-    "ok": ("#0aac23", "✓", "OK"),
-    "plan": ("#fbb315", "◔", "Plan"),
-    "pull": ("#f18a59", "▲", "Pull now"),
-    "removed": ("#93A1B0", "■", "Removed"),
-    "failed": ("#dc3c3d", "✕", "Failed"),
+PAGE = "#0A0A0B"
+SURFACE = "#131315"
+RULE = "#26262A"
+AXIS = "#3D3D42"
+INK = "#F2F0EB"
+INK_2 = "#8B8B8B"
+ACCENT = "#5EF2C6"
+ACCENT_BAND = "rgba(94, 242, 198, 0.18)"
+STATUS = {  # muted status palette, matching the landing page: never reused for series
+    "ok": ("#5EF2C6", "✓", "OK"),
+    "plan": ("#C9AE6A", "◔", "Plan"),
+    "pull": ("#D27F70", "▲", "Pull now"),
+    "removed": ("#8B8B8B", "■", "Removed"),
+    "failed": ("#D27F70", "✕", "Failed"),
 }
-FONT = "Barlow, system-ui, -apple-system, 'Segoe UI', sans-serif"
-FONT_COND = "'Barlow Semi Condensed', Barlow, system-ui, sans-serif"
+FONT = "'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif"
+FONT_COND = FONT  # headings: same family, tighter tracking in CSS
+FONT_MONO = "'IBM Plex Mono', ui-monospace, Menlo, monospace"
 
 _ROOT = Path(__file__).resolve().parent
 
@@ -37,6 +39,7 @@ def css() -> str:
     tokens = {
         "page": PAGE, "surface": SURFACE, "rule": RULE, "axis": AXIS, "ink": INK,
         "ink-2": INK_2, "accent": ACCENT, "font": FONT, "font-cond": FONT_COND,
+        "font-mono": FONT_MONO,
     }  # fmt: skip
     root = ":root { " + " ".join(f"--{k}: {v};" for k, v in tokens.items()) + " }"
     return f"<style>\n{root}\n{(_ROOT / 'fleet.css').read_text()}</style>"

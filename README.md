@@ -1138,6 +1138,23 @@ hf upload <your-user>/aerosentinel build/hf-space . --repo-type space
 
 The Space builds the image and serves the dashboard on CPU basic hardware. To test the same image locally: `docker build -t aerosentinel-space build/hf-space && docker run --rm -p 8501:8501 aerosentinel-space`.
 
+### Landing page (Phase 6b)
+
+A one-page explainer at **https://voidutk.github.io/aerosentinel/** (GitHub Pages, deployed by `.github/workflows/pages.yml` on every push to `main` that touches `site/`, the results or the figures; pull requests build it without deploying).
+
+- **Numbers.** Every number on the page is generated, never typed: `scripts/make_site_data.py` reads `reports/results/*.json` and writes `site/data.json`. Each value records its source file and JSON path. The build fills the values into the static HTML, and draws the three charts in the white interlude as SVG from the same series (`site/src/charts.ts`), in the page's palette rather than as copies of the report figures. `python3 scripts/make_site_data.py --check` and `tests/test_site_data.py` fail if `data.json` is stale.
+- **Stack.** Vite + TypeScript, three.js (the fan, exploded engine and airliner are modelled in code, with no 3D assets), GSAP ScrollTrigger and Lenis. Fonts are self-hosted: Inter Tight and IBM Plex Mono.
+- **Motion and fallbacks.** With `prefers-reduced-motion`, the page is static: no smooth scroll or pinning, one frame per scene. Where WebGL runs on a software rasteriser (no GPU), the hero keeps a pre-rendered poster (`site/public/hero-poster.webp`, made by `scripts/screenshot_site.py --poster`), and the airliner draws a static frame.
+- **Demo link.** Set `DEMO_URL` in `site/src/config.ts` once the Space is live. Until then, the demo buttons point to [the deploy section above](#deploy-the-dashboard-to-hugging-face-spaces). The same file has an optional `AIRLINER_GLB` and `AIRLINER_CREDIT`, for replacing the procedural airliner with a CC0 model.
+- **Commands.** `make site` (install + build, with a 3 MB page-weight check), `make site-dev` and `make site-screens` (Playwright screenshots of every section at 1440×900, 1280×720 and 390×844, plus `reports/figures/site/scroll.gif`).
+- **Engine test.** `tests/test_site_engine.py` scrolls the built page in headless Chromium at all three sizes and reads the scene through `window.__engineState`. It is marked slow: run it with `uv run pytest -q -m slow tests/test_site_engine.py` after `make site`. The Pages workflow runs it on every PR. It checks that:
+  - the parts separate along the axis between steps 01 and 04, and on wide screens the drawing stays clear of the step text;
+  - every sensor label shows at steps 02–04, at its station and clear of the step text, counter, nav and giant word;
+  - with reduced motion, the engine is drawn exploded and at a readable size;
+  - wheel scrolling runs through the pinned section without stalling.
+
+The dashboard uses the same palette and fonts (`.streamlit/config.toml`, `app/fleet_ui.py`).
+
 ### Deviations from SPEC §9 and limitations
 
 - **Model.** The served model is the Phase 4 pooled quantile LightGBM, not a torch model. Phase 4 chose it, and it allows an image without torch.

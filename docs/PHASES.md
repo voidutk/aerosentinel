@@ -18,6 +18,7 @@ Status: update the checkbox when a phase ships.
 - [ ] Phase 4 — Conformal intervals + explainability (3 days) → `v0.4`
 - [ ] Phase 5 — Maintenance policy simulator (2 days) → `v0.5`
 - [ ] Phase 6 — ONNX, API, dashboard, deploy (3–4 days) → `v0.9`
+- [ ] Phase 6b — Landing page (site/) + dashboard restyle → tag after review
 - [ ] Phase 7 — README, report, polish (2 days) → `v1.0`
 
 ---
@@ -197,6 +198,25 @@ Implement SPEC §9. Load the frontend-design skill if available before building 
 5. app/dashboard.py "Fleet Control Room" exactly as SPEC §9 describes, reading only the demo bundle.
 6. First check the current Hugging Face Spaces SDK options (is Streamlit a native SDK, or is the Docker SDK required?) and report what you found. Then add the matching deploy files (app entrypoint + requirements or Dockerfile) and instructions in README.
 Verify: screenshots of each dashboard view, Docker build log, API test output. Record a 15–20 s GIF of the dashboard (I'll record it if you can't) and add it to the README top.
+```
+
+---
+
+## Phase 6b — Landing page + dashboard restyle
+
+```text
+Build a landing page in site/ (Vite + TypeScript, three.js, GSAP ScrollTrigger, Lenis) that links to the
+Fleet Control Room, and restyle the dashboard to match (#0A0A0B / #F2F0EB / #8B8B8B, accent #5EF2C6;
+Inter Tight + IBM Plex Mono). Sections: hero with a procedural fan; scroll-reveal line; tag network;
+pinned exploded line-art turbofan with steps DETECT / PREDICT / CALIBRATE / DECIDE and sensor labels at
+the N-CMAPSS stations; white interlude with real figures; big numbers; closing airliner; footer with the
+NASA citation and "Simulated data. Not for airworthiness decisions."
+- Every number via scripts/make_site_data.py -> site/data.json, never typed.
+- Reduced motion = static page; mobile layout for every section; page weight <= 3 MB; Lighthouse
+  desktop performance >= 90.
+- Deploy to GitHub Pages with a workflow; the demo URL is one config value (site/src/config.ts).
+Verify: Playwright screenshots of every section at 1440x900 and 390x844, a scroll recording,
+Lighthouse report, ruff/mypy/fast tests.
 ```
 
 ---

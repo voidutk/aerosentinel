@@ -1,0 +1,437 @@
+{
+  "generated_by": "scripts/make_site_data.py",
+  "numbers": {
+    "residual_gain": {
+      "without": 5.52,
+      "with": 4.39,
+      "reduction_pct": 20.5,
+      "unit": "cycles RMSE",
+      "sources": [
+        {
+          "file": "ncmapss-ds02_lgbm_single-full-nores6-cap48-ds10",
+          "path": "summary/test_per_cycle_ge6_capped/rmse/mean"
+        },
+        {
+          "file": "ncmapss-ds02_lgbm_single-full-res-cap48-ds10",
+          "path": "summary/test_per_cycle_ge6_capped/rmse/mean"
+        }
+      ]
+    },
+    "coverage": {
+      "target_pct": 90.0,
+      "min_pct": 92.6,
+      "max_pct": 96.2,
+      "settings": [
+        {
+          "setting": "C-MAPSS FD002",
+          "coverage_pct": 95.2,
+          "n_cal_units": 260,
+          "alpha_lo": 0.02,
+          "alpha_hi": 0.08
+        },
+        {
+          "setting": "C-MAPSS FD004",
+          "coverage_pct": 92.6,
+          "n_cal_units": 249,
+          "alpha_lo": 0.02,
+          "alpha_hi": 0.08
+        },
+        {
+          "setting": "N-CMAPSS pooled DS01–07",
+          "coverage_pct": 96.2,
+          "n_cal_units": 45,
+          "alpha_lo": 0.05,
+          "alpha_hi": 0.05
+        }
+      ],
+      "sources": [
+        {
+          "file": "cmapss-fd002_lgbm_cqr-cap125-a10",
+          "path": "summary/cqr_unit/0.10/coverage/mean"
+        },
+        {
+          "file": "cmapss-fd004_lgbm_cqr-cap125-a10",
+          "path": "summary/cqr_unit/0.10/coverage/mean"
+        },
+        {
+          "file": "ncmapss-pooled_lgbm_cqr-single-full-res-caphs-ds10-a10",
+          "path": "summary/cqr_unit/0.10/coverage/mean"
+        }
+      ]
+    },
+    "nets_vs_lgbm": {
+      "net": {
+        "experiment": "ncmapss-ds02_tcn_multi-full-res-cap48-ds10",
+        "family": "tcn",
+        "rmse": 4.32,
+        "std": 0.17,
+        "rank": 2
+      },
+      "lgbm": {
+        "rmse": 4.39,
+        "std": 0.01,
+        "rank": 1
+      },
+      "gap": 0.06,
+      "within_net_std": true,
+      "n_configs_ranked": 14,
+      "sources": [
+        {
+          "file": "ncmapss-ds02_tcn_multi-full-res-cap48-ds10",
+          "path": "summary/test_per_cycle_ge6_capped/rmse"
+        },
+        {
+          "file": "ncmapss-ds02_lgbm_single-full-res-cap48-ds10",
+          "path": "summary/test_per_cycle_ge6_capped/rmse"
+        },
+        {
+          "file": "ncmapss-ds02_data_model-ranking-cap48-ds10",
+          "path": "ranking"
+        }
+      ]
+    },
+    "failures": {
+      "n_engines": 29,
+      "policies": [
+        {
+          "key": "conformal_a10",
+          "label": "Conformal lower bound",
+          "failures": 0.33,
+          "cost_per_engine": 1.168
+        },
+        {
+          "key": "point",
+          "label": "Point threshold",
+          "failures": 0.0,
+          "cost_per_engine": 1.071
+        },
+        {
+          "key": "fixed_subset",
+          "label": "Fixed interval",
+          "failures": 2.0,
+          "cost_per_engine": 1.802
+        }
+      ],
+      "cost_ratio": 10.0,
+      "lead": 5,
+      "sources": [
+        {
+          "file": "ncmapss-pooled_lgbm_policy-cqr-unit-cf10-l5",
+          "path": "results/test/policies/conformal_a10/n_failures/mean"
+        },
+        {
+          "file": "ncmapss-pooled_lgbm_policy-cqr-unit-cf10-l5",
+          "path": "results/test/policies/point/n_failures/mean"
+        },
+        {
+          "file": "ncmapss-pooled_lgbm_policy-cqr-unit-cf10-l5",
+          "path": "results/test/policies/fixed_subset/n_failures/mean"
+        }
+      ]
+    }
+  },
+  "display": {
+    "residual_pct": "20.5",
+    "residual_without": "5.52",
+    "residual_with": "4.39",
+    "cov_min": "92.6",
+    "cov_max": "96.2",
+    "cov_target": "90",
+    "cov_n_settings": "3",
+    "net_name": "TCN",
+    "net_rmse": "4.32",
+    "net_std": "0.17",
+    "lgbm_rmse": "4.39",
+    "lgbm_std": "0.01",
+    "lgbm_rank": "1",
+    "n_configs": "14",
+    "nets_verdict": "A tie within seed noise",
+    "fail_conformal": "0.33",
+    "fail_point": "0",
+    "fail_fixed": "2",
+    "n_engines": "29",
+    "cost_ratio": "10",
+    "lead": "5"
+  },
+  "steps": [
+    {
+      "word": "DETECT",
+      "figure": "0.40–0.66 σ",
+      "figure_label": "T50 residual over each engine's last 5 flights, up from within ±0.02 σ before damage onset (6 DS02 engines)",
+      "source": {
+        "file": "ncmapss-ds02_data_eda",
+        "path": "residual_drift/T50/*/last5_mean"
+      }
+    },
+    {
+      "word": "PREDICT",
+      "figure": "5.3 cycles",
+      "figure_label": "RMSE of the median prediction on 29 held-out engines",
+      "source": {
+        "file": "ncmapss-pooled_lgbm_cqr-single-full-res-caphs-ds10-a10",
+        "path": "summary/cqr_unit/0.10/point_median_rmse_capped"
+      }
+    },
+    {
+      "word": "CALIBRATE",
+      "figure": "96.2 %",
+      "figure_label": "coverage at a 90 % target, mean width 22.3 cycles",
+      "source": {
+        "file": "ncmapss-pooled_lgbm_cqr-single-full-res-caphs-ds10-a10",
+        "path": "summary/cqr_unit/0.10/coverage/mean"
+      }
+    },
+    {
+      "word": "DECIDE",
+      "figure": "1.17 vs 1.80",
+      "figure_label": "cost per engine, interval policy vs fixed interval (within bootstrap uncertainty)",
+      "within_uncertainty": true,
+      "source": {
+        "file": "ncmapss-pooled_lgbm_policy-cqr-unit-cf10-l5",
+        "path": "results/test/policies/*/cost_per_engine/mean"
+      }
+    }
+  ],
+  "charts": {
+    "coverage": {
+      "caption": "Coverage on 29 held-out engines, 90 % target",
+      "target_pct": 90,
+      "rows": [
+        {
+          "label": "Unit-level CQR",
+          "calibrated": true,
+          "pct": 96.2,
+          "lo": 93.4,
+          "hi": 98.5
+        },
+        {
+          "label": "Window-level CQR",
+          "calibrated": true,
+          "pct": 96.0,
+          "lo": 92.3,
+          "hi": 99.0
+        },
+        {
+          "label": "Quantile model, uncalibrated",
+          "calibrated": false,
+          "pct": 84.2,
+          "lo": 78.7,
+          "hi": 89.0
+        },
+        {
+          "label": "Fold ensemble, uncalibrated",
+          "calibrated": false,
+          "pct": 30.9,
+          "lo": 23.9,
+          "hi": 38.6
+        }
+      ],
+      "source": {
+        "file": "ncmapss-pooled_lgbm_cqr-single-full-res-caphs-ds10-a10",
+        "path": "summary/*/0.10/{coverage,bootstrap_ci_coverage}"
+      }
+    },
+    "drift": {
+      "caption": "Residuals before damage vs last 5 flights, 6 engines",
+      "sensors": [
+        {
+          "code": "T50",
+          "name": "LPT outlet temp",
+          "range": "0.40–0.66 σ",
+          "engines": [
+            {
+              "unit": 2,
+              "pre": -0.001,
+              "last5": 0.397
+            },
+            {
+              "unit": 5,
+              "pre": 0.006,
+              "last5": 0.495
+            },
+            {
+              "unit": 10,
+              "pre": 0.011,
+              "last5": 0.46
+            },
+            {
+              "unit": 16,
+              "pre": 0.008,
+              "last5": 0.416
+            },
+            {
+              "unit": 18,
+              "pre": 0.016,
+              "last5": 0.595
+            },
+            {
+              "unit": 20,
+              "pre": 0.006,
+              "last5": 0.665
+            }
+          ]
+        },
+        {
+          "code": "T48",
+          "name": "HPT outlet temp",
+          "range": "0.27–0.36 σ",
+          "engines": [
+            {
+              "unit": 2,
+              "pre": -0.003,
+              "last5": 0.267
+            },
+            {
+              "unit": 5,
+              "pre": 0.005,
+              "last5": 0.346
+            },
+            {
+              "unit": 10,
+              "pre": 0.005,
+              "last5": 0.295
+            },
+            {
+              "unit": 16,
+              "pre": 0.013,
+              "last5": 0.304
+            },
+            {
+              "unit": 18,
+              "pre": 0.011,
+              "last5": 0.364
+            },
+            {
+              "unit": 20,
+              "pre": 0.002,
+              "last5": 0.338
+            }
+          ]
+        },
+        {
+          "code": "Wf",
+          "name": "Fuel flow",
+          "range": "0.05–0.12 σ",
+          "engines": [
+            {
+              "unit": 2,
+              "pre": 0.001,
+              "last5": 0.048
+            },
+            {
+              "unit": 5,
+              "pre": 0.001,
+              "last5": 0.048
+            },
+            {
+              "unit": 10,
+              "pre": 0.005,
+              "last5": 0.061
+            },
+            {
+              "unit": 16,
+              "pre": 0.013,
+              "last5": 0.055
+            },
+            {
+              "unit": 18,
+              "pre": -0.0,
+              "last5": 0.081
+            },
+            {
+              "unit": 20,
+              "pre": 0.013,
+              "last5": 0.121
+            }
+          ]
+        },
+        {
+          "code": "P50",
+          "name": "LPT outlet pressure",
+          "range": "−0.01–0.03 σ",
+          "engines": [
+            {
+              "unit": 2,
+              "pre": 0.004,
+              "last5": -0.005
+            },
+            {
+              "unit": 5,
+              "pre": 0.006,
+              "last5": -0.004
+            },
+            {
+              "unit": 10,
+              "pre": 0.008,
+              "last5": 0.006
+            },
+            {
+              "unit": 16,
+              "pre": 0.003,
+              "last5": -0.002
+            },
+            {
+              "unit": 18,
+              "pre": 0.002,
+              "last5": 0.013
+            },
+            {
+              "unit": 20,
+              "pre": 0.017,
+              "last5": 0.029
+            }
+          ]
+        }
+      ],
+      "source": {
+        "file": "ncmapss-ds02_data_eda",
+        "path": "residual_drift/*/*/{pre_onset_mean,last5_mean}"
+      }
+    },
+    "policy": {
+      "caption": "Failures vs wasted life per policy, 29 engines",
+      "n_engines": 29,
+      "points": [
+        {
+          "key": "fixed_pooled",
+          "label": "Fixed, one interval",
+          "failures": 2.0,
+          "waste": 20.0,
+          "highlight": false
+        },
+        {
+          "key": "fixed_subset",
+          "label": "Fixed, per subset",
+          "failures": 2.0,
+          "waste": 14.1,
+          "highlight": false
+        },
+        {
+          "key": "point",
+          "label": "Point threshold",
+          "failures": 0.0,
+          "waste": 5.6,
+          "highlight": false
+        },
+        {
+          "key": "conformal_a10",
+          "label": "Interval policy",
+          "failures": 0.33,
+          "waste": 5.0,
+          "highlight": true
+        },
+        {
+          "key": "oracle",
+          "label": "Oracle",
+          "failures": 0.0,
+          "waste": 0.0,
+          "highlight": false
+        }
+      ],
+      "source": {
+        "file": "ncmapss-pooled_lgbm_policy-cqr-unit-cf10-l5",
+        "path": "results/test/policies/*/{n_failures,mean_waste}/mean"
+      }
+    }
+  }
+}
