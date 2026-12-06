@@ -91,6 +91,11 @@
                 over, the residual, is wear.
               </p>
               <p class="step__fig"><span class="step__val">{{data:steps.0.figure}}</span><span class="step__lbl">{{data:steps.0.figure_label}}</span></p>
+              <p class="step__plain">
+                In plain terms: near the end of its life, the turbine exhaust runs hotter than the
+                same engine did when healthy, in the same flight conditions. σ is the size of that
+                engine's normal flight-to-flight wobble.
+              </p>
             </li>
             <li class="step" data-step="1">
               <p class="step__n mono">02 Predict</p>
@@ -138,12 +143,9 @@
           </p>
         </div>
         <div class="honest__cards">
-          <figure class="card" data-speed="-18"><img src="/{{data:figures.0.src}}" alt="{{data:figures.0.caption}}" width="{{data:figures.0.width}}" height="{{data:figures.0.height}}" loading="lazy" decoding="async" /><figcaption class="mono">{{data:figures.0.caption}}</figcaption></figure>
-          <figure class="card" data-speed="12"><img src="/{{data:figures.1.src}}" alt="{{data:figures.1.caption}}" width="{{data:figures.1.width}}" height="{{data:figures.1.height}}" loading="lazy" decoding="async" /><figcaption class="mono">{{data:figures.1.caption}}</figcaption></figure>
-          <figure class="card" data-speed="-8"><img src="/{{data:figures.2.src}}" alt="{{data:figures.2.caption}}" width="{{data:figures.2.width}}" height="{{data:figures.2.height}}" loading="lazy" decoding="async" /><figcaption class="mono">{{data:figures.2.caption}}</figcaption></figure>
-          <figure class="card" data-speed="20"><img src="/{{data:figures.3.src}}" alt="{{data:figures.3.caption}}" width="{{data:figures.3.width}}" height="{{data:figures.3.height}}" loading="lazy" decoding="async" /><figcaption class="mono">{{data:figures.3.caption}}</figcaption></figure>
-          <figure class="card" data-speed="-14"><img src="/{{data:figures.4.src}}" alt="{{data:figures.4.caption}}" width="{{data:figures.4.width}}" height="{{data:figures.4.height}}" loading="lazy" decoding="async" /><figcaption class="mono">{{data:figures.4.caption}}</figcaption></figure>
-          <figure class="card" data-speed="9"><img src="/{{data:figures.5.src}}" alt="{{data:figures.5.caption}}" width="{{data:figures.5.width}}" height="{{data:figures.5.height}}" loading="lazy" decoding="async" /><figcaption class="mono">{{data:figures.5.caption}}</figcaption></figure>
+          <figure class="card" data-speed="-14">{{chart:coverage}}<figcaption class="mono">{{data:charts.coverage.caption}}</figcaption></figure>
+          <figure class="card" data-speed="12">{{chart:drift}}<figcaption class="mono">{{data:charts.drift.caption}}</figcaption></figure>
+          <figure class="card" data-speed="-8">{{chart:policy}}<figcaption class="mono">{{data:charts.policy.caption}}</figcaption></figure>
         </div>
       </section>
 
@@ -202,6 +204,31 @@
 
       <!-- 7 Closing -->
       <section class="close" aria-labelledby="close-title">
+        <svg class="close__sky" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="hz" x1="0" x2="1">
+              <stop offset="0" stop-color="#f2f0eb" stop-opacity="0" />
+              <stop offset=".25" stop-color="#f2f0eb" stop-opacity=".32" />
+              <stop offset=".75" stop-color="#f2f0eb" stop-opacity=".32" />
+              <stop offset="1" stop-color="#f2f0eb" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <path class="sky__horizon" d="M0 618H1440" stroke="url(#hz)" />
+          <g class="sky__haze">
+            <path d="M140 640h360M610 652h240M980 636h330" />
+            <path d="M60 668h220M420 676h520M1120 664h260" />
+          </g>
+          <g class="sky__cloud" data-drift="-30">
+            <path d="M1010 452c-4-22 14-38 34-32 6-26 44-36 62-14 16-14 44-6 46 16 18-2 30 18 18 30z" />
+            <path d="M1030 470h160" />
+          </g>
+          <g class="sky__cloud sky__cloud--far" data-drift="20">
+            <path d="M196 336c-2-15 10-25 23-21 5-18 31-24 42-9 11-9 30-4 31 11 12-1 20 12 12 19z" />
+          </g>
+          <g class="sky__cloud sky__cloud--far" data-drift="-16">
+            <path d="M1236 566c-1-10 7-17 15-14 4-12 21-16 28-6 7-6 20-3 21 7 8 0 13 8 8 13z" />
+          </g>
+        </svg>
         <div class="close__canvas" data-scene="airliner" aria-hidden="true"></div>
         <div class="close__body">
           <h2 id="close-title" class="close__title">Watch a fleet age, flight by flight.</h2>

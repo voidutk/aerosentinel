@@ -192,42 +192,246 @@
       }
     }
   ],
-  "figures": [
-    {
-      "src": "figures/phase4_coverage.png",
-      "caption": "Interval coverage per method on held-out engines",
-      "width": 1580,
-      "height": 567
+  "charts": {
+    "coverage": {
+      "caption": "Coverage on 29 held-out engines, 90 % target",
+      "target_pct": 90,
+      "rows": [
+        {
+          "label": "Unit-level CQR",
+          "calibrated": true,
+          "pct": 96.2,
+          "lo": 93.4,
+          "hi": 98.5
+        },
+        {
+          "label": "Window-level CQR",
+          "calibrated": true,
+          "pct": 96.0,
+          "lo": 92.3,
+          "hi": 99.0
+        },
+        {
+          "label": "Quantile model, uncalibrated",
+          "calibrated": false,
+          "pct": 84.2,
+          "lo": 78.7,
+          "hi": 89.0
+        },
+        {
+          "label": "Fold ensemble, uncalibrated",
+          "calibrated": false,
+          "pct": 30.9,
+          "lo": 23.9,
+          "hi": 38.6
+        }
+      ],
+      "source": {
+        "file": "ncmapss-pooled_lgbm_cqr-single-full-res-caphs-ds10-a10",
+        "path": "summary/*/0.10/{coverage,bootstrap_ci_coverage}"
+      }
     },
-    {
-      "src": "figures/phase5_failure_vs_waste.png",
-      "caption": "Failures against wasted life, per maintenance policy",
-      "width": 1189,
-      "height": 621
+    "drift": {
+      "caption": "Residuals before damage vs last 5 flights, 6 engines",
+      "sensors": [
+        {
+          "code": "T50",
+          "name": "LPT outlet temp",
+          "range": "0.40–0.66 σ",
+          "engines": [
+            {
+              "unit": 2,
+              "pre": -0.001,
+              "last5": 0.397
+            },
+            {
+              "unit": 5,
+              "pre": 0.006,
+              "last5": 0.495
+            },
+            {
+              "unit": 10,
+              "pre": 0.011,
+              "last5": 0.46
+            },
+            {
+              "unit": 16,
+              "pre": 0.008,
+              "last5": 0.416
+            },
+            {
+              "unit": 18,
+              "pre": 0.016,
+              "last5": 0.595
+            },
+            {
+              "unit": 20,
+              "pre": 0.006,
+              "last5": 0.665
+            }
+          ]
+        },
+        {
+          "code": "T48",
+          "name": "HPT outlet temp",
+          "range": "0.27–0.36 σ",
+          "engines": [
+            {
+              "unit": 2,
+              "pre": -0.003,
+              "last5": 0.267
+            },
+            {
+              "unit": 5,
+              "pre": 0.005,
+              "last5": 0.346
+            },
+            {
+              "unit": 10,
+              "pre": 0.005,
+              "last5": 0.295
+            },
+            {
+              "unit": 16,
+              "pre": 0.013,
+              "last5": 0.304
+            },
+            {
+              "unit": 18,
+              "pre": 0.011,
+              "last5": 0.364
+            },
+            {
+              "unit": 20,
+              "pre": 0.002,
+              "last5": 0.338
+            }
+          ]
+        },
+        {
+          "code": "Wf",
+          "name": "Fuel flow",
+          "range": "0.05–0.12 σ",
+          "engines": [
+            {
+              "unit": 2,
+              "pre": 0.001,
+              "last5": 0.048
+            },
+            {
+              "unit": 5,
+              "pre": 0.001,
+              "last5": 0.048
+            },
+            {
+              "unit": 10,
+              "pre": 0.005,
+              "last5": 0.061
+            },
+            {
+              "unit": 16,
+              "pre": 0.013,
+              "last5": 0.055
+            },
+            {
+              "unit": 18,
+              "pre": -0.0,
+              "last5": 0.081
+            },
+            {
+              "unit": 20,
+              "pre": 0.013,
+              "last5": 0.121
+            }
+          ]
+        },
+        {
+          "code": "P50",
+          "name": "LPT outlet pressure",
+          "range": "−0.01–0.03 σ",
+          "engines": [
+            {
+              "unit": 2,
+              "pre": 0.004,
+              "last5": -0.005
+            },
+            {
+              "unit": 5,
+              "pre": 0.006,
+              "last5": -0.004
+            },
+            {
+              "unit": 10,
+              "pre": 0.008,
+              "last5": 0.006
+            },
+            {
+              "unit": 16,
+              "pre": 0.003,
+              "last5": -0.002
+            },
+            {
+              "unit": 18,
+              "pre": 0.002,
+              "last5": 0.013
+            },
+            {
+              "unit": 20,
+              "pre": 0.017,
+              "last5": 0.029
+            }
+          ]
+        }
+      ],
+      "source": {
+        "file": "ncmapss-ds02_data_eda",
+        "path": "residual_drift/*/*/{pre_onset_mean,last5_mean}"
+      }
     },
-    {
-      "src": "figures/ncmapss_residuals_over_life.png",
-      "caption": "Healthy-baseline residuals drifting over an engine's life",
-      "width": 1038,
-      "height": 643
-    },
-    {
-      "src": "figures/ncmapss_phase4_attributions.png",
-      "caption": "Which sensor residuals the models lean on, per engine",
-      "width": 1391,
-      "height": 743
-    },
-    {
-      "src": "figures/ncmapss_phase4_ds02_intervals.png",
-      "caption": "RUL intervals for the DS02 test engines (illustrative)",
-      "width": 1492,
-      "height": 549
-    },
-    {
-      "src": "figures/ncmapss_phase3_model_comparison.png",
-      "caption": "Deep nets and LightGBM under one protocol",
-      "width": 1035,
-      "height": 766
+    "policy": {
+      "caption": "Failures vs wasted life per policy, 29 engines",
+      "n_engines": 29,
+      "points": [
+        {
+          "key": "fixed_pooled",
+          "label": "Fixed, one interval",
+          "failures": 2.0,
+          "waste": 20.0,
+          "highlight": false
+        },
+        {
+          "key": "fixed_subset",
+          "label": "Fixed, per subset",
+          "failures": 2.0,
+          "waste": 14.1,
+          "highlight": false
+        },
+        {
+          "key": "point",
+          "label": "Point threshold",
+          "failures": 0.0,
+          "waste": 5.6,
+          "highlight": false
+        },
+        {
+          "key": "conformal_a10",
+          "label": "Interval policy",
+          "failures": 0.33,
+          "waste": 5.0,
+          "highlight": true
+        },
+        {
+          "key": "oracle",
+          "label": "Oracle",
+          "failures": 0.0,
+          "waste": 0.0,
+          "highlight": false
+        }
+      ],
+      "source": {
+        "file": "ncmapss-pooled_lgbm_policy-cqr-unit-cf10-l5",
+        "path": "results/test/policies/*/{n_failures,mean_waste}/mean"
+      }
     }
-  ]
+  }
 }

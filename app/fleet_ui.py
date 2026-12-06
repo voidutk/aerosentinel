@@ -20,12 +20,12 @@ INK = "#F2F0EB"
 INK_2 = "#8B8B8B"
 ACCENT = "#5EF2C6"
 ACCENT_BAND = "rgba(94, 242, 198, 0.18)"
-STATUS = {  # status palette (dataviz reference): never reused for series
-    "ok": ("#0aac23", "✓", "OK"),
-    "plan": ("#fbb315", "◔", "Plan"),
-    "pull": ("#f18a59", "▲", "Pull now"),
+STATUS = {  # muted status palette, matching the landing page: never reused for series
+    "ok": ("#5EF2C6", "✓", "OK"),
+    "plan": ("#C9AE6A", "◔", "Plan"),
+    "pull": ("#D27F70", "▲", "Pull now"),
     "removed": ("#8B8B8B", "■", "Removed"),
-    "failed": ("#dc3c3d", "✕", "Failed"),
+    "failed": ("#D27F70", "✕", "Failed"),
 }
 FONT = "'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif"
 FONT_COND = FONT  # headings: same family, tighter tracking in CSS

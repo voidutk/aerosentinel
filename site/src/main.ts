@@ -175,16 +175,18 @@ if (motion) {
   gsap.set(lines, { strokeDasharray: 1, strokeDashoffset: 1 });
   gsap.set(tags, { autoAlpha: 0, y: 14 });
   gsap.set(dots, { autoAlpha: 0 });
+  // Starts as soon as the section's heading is on screen, and each spoke draws with its tag,
+  // so there is no empty stretch between the heading and the network.
   ScrollTrigger.create({
-    trigger: stageEl,
-    start: "top 72%",
+    trigger: ".net",
+    start: "top 82%",
     once: true,
     onEnter: () => {
       const tl = gsap.timeline();
       tl.to(tags, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.08, ease: "power3.out" })
-        .to(spokes, { strokeDashoffset: 0, duration: 1.1, stagger: 0.06, ease: "power2.inOut" }, 0.2)
-        .to(dots, { autoAlpha: 1, duration: 0.3, stagger: 0.06 }, 0.9)
-        .to(ring, { strokeDashoffset: 0, duration: 1.4, stagger: 0.05, ease: "power1.inOut" }, 0.6)
+        .to(spokes, { strokeDashoffset: 0, duration: 1.0, stagger: 0.08, ease: "power2.inOut" }, 0)
+        .to(dots, { autoAlpha: 1, duration: 0.3, stagger: 0.08 }, 0.6)
+        .to(ring, { strokeDashoffset: 0, duration: 1.3, stagger: 0.05, ease: "power1.inOut" }, 0.4)
         .add(() => {
           lines.forEach((l) => l.removeAttribute("pathLength"));
           gsap.set(spokes, { clearProps: "strokeDasharray,strokeDashoffset" });
@@ -223,9 +225,16 @@ let progress = 0;
 let current = 0;
 
 const ease = (x: number) => x * x * (3 - 2 * x);
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+/**
+ * Scroll progress q (0..1 over the pin) to the scene: assembled at the start of step 01, the
+ * parts separate along the axis through late step 01 and step 02 (q 0.10-0.40), then keep
+ * opening a little through steps 03-04 so the scroll always moves something. Labels fade in
+ * early in step 01 and stay.
+ */
 function engineState(q: number) {
-  const explode = ease(Math.min(1, Math.max(0, (q - 0.02) / 0.3)));
-  return { explode, orbit: q, labels: Math.min(1, Math.max(0, (q - 0.12) / 0.12)) };
+  const explode = ease(clamp01((q - 0.1) / 0.3)) + 0.18 * clamp01((q - 0.4) / 0.6);
+  return { explode, orbit: q, labels: clamp01((q - 0.03) / 0.06) };
 }
 function applyEngine() {
   if (!engine) return;
@@ -256,6 +265,13 @@ function showStep(i: number) {
     gsap.to(hot, { h: i === 2 ? 1 : 0, duration: 0.6, ease: "power2.out", onUpdate: () => e.setHot(hot.h) });
   }
 }
+
+// Test hook: a snapshot of the engine scene (component positions, labels, keep-out areas).
+Object.defineProperty(window, "__engineState", {
+  configurable: true,
+  get: () => ({ mounted: engine !== null, progress, step: current + 1, ...(engine?.debug() ?? {}) }),
+});
+ScrollTrigger.addEventListener("refresh", () => engine?.refreshLayout());
 
 whenNear(engineSec, "120% 0px", () =>
   import("./scenes/engine").then(({ mountEngine }) => {
@@ -290,15 +306,14 @@ if (motion) {
 /* ---------- 5 White interlude: cards float at different speeds ---------- */
 if (motion) {
   const mm = gsap.matchMedia();
-  mm.add("(min-width: 761px)", () => {
+  mm.add("(min-width: 1101px)", () => {
     $$(".card").forEach((card) => {
       const speed = Number(card.dataset.speed ?? 0);
       gsap.fromTo(
         card,
-        { yPercent: -speed * 2.2, rotation: speed * 0.06 },
+        { yPercent: -speed * 2.2 },
         {
           yPercent: speed * 2.2,
-          rotation: -speed * 0.06,
           ease: "none",
           scrollTrigger: { trigger: ".honest", start: "top bottom", end: "bottom top", scrub: true },
         },
@@ -341,6 +356,17 @@ if (motion) {
 }
 
 /* ---------- 7 Closing airliner ---------- */
+if (motion) {
+  // Clouds drift a little against the scroll, at their own depths.
+  $$<SVGGElement>(".sky__cloud").forEach((g) => {
+    const d = Number(g.dataset.drift ?? 0);
+    gsap.fromTo(
+      g,
+      { x: -d },
+      { x: d, ease: "none", scrollTrigger: { trigger: ".close", start: "top bottom", end: "bottom top", scrub: true } },
+    );
+  });
+}
 const credit = $(".close__credit");
 if (config.AIRLINER_GLB && config.AIRLINER_CREDIT) credit.textContent = config.AIRLINER_CREDIT;
 whenNear($(".close"), "80% 0px", () =>

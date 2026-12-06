@@ -45,29 +45,28 @@ function bladeGeometry(): THREE.BufferGeometry {
   return g;
 }
 
-/** Spinner (nose cone) profile revolved about Z. */
+/**
+ * Spinner (nose cone): an ogive that meets the hub with a short cylindrical skirt and ends in a
+ * small rounded tip, revolved about Z. No painted marking, so it reads as hardware, not a glyph.
+ */
 function spinner(): THREE.BufferGeometry {
-  const pts: THREE.Vector2[] = [];
-  for (let i = 0; i <= 24; i++) {
-    const u = i / 24;
-    const r = HUB * 1.02 * Math.sin((Math.PI / 2) * Math.pow(u, 0.62));
-    pts.push(new THREE.Vector2(Math.max(r, 0.0001), 0.42 * (1 - u)));
+  const pts: THREE.Vector2[] = [new THREE.Vector2(HUB * 1.04, -0.08), new THREE.Vector2(HUB * 1.04, 0.0)];
+  const L = 0.56; // cone length along +Z
+  for (let i = 1; i <= 32; i++) {
+    const u = i / 32; // 0 at the base, 1 at the tip
+    // tangent ogive: r = R * sqrt(1 - u^1.6), slightly blunted at the tip
+    const r = HUB * 1.04 * Math.sqrt(Math.max(0, 1 - Math.pow(u, 1.6)));
+    pts.push(new THREE.Vector2(Math.max(r, 0.0001), L * u));
   }
-  const g = new THREE.LatheGeometry(pts, 64);
-  g.rotateX(Math.PI / 2); // lathe Y -> Z
+  // Base first (increasing y): LatheGeometry's normals then point outwards.
+  const g = new THREE.LatheGeometry(pts, 72);
+  g.rotateX(Math.PI / 2); // lathe Y -> Z: the tip points at the viewer (+Z)
   return g;
 }
 
-/** The white spiral painted on real spinners (a rotation cue for ground crews). */
-function spiral(): THREE.BufferGeometry {
-  const pts: THREE.Vector3[] = [];
-  for (let i = 0; i <= 80; i++) {
-    const u = i / 80;
-    const r = HUB * 1.03 * Math.sin((Math.PI / 2) * Math.pow(u, 0.62));
-    const a = u * Math.PI * 2.2;
-    pts.push(new THREE.Vector3(r * Math.cos(a), r * Math.sin(a), 0.425 * (1 - u) + 0.004));
-  }
-  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 160, 0.0042, 6, false);
+/** A thin ring where the spinner meets the blade roots. */
+function spinnerSeam(): THREE.BufferGeometry {
+  return new THREE.TorusGeometry(HUB * 1.045, 0.006, 6, 96);
 }
 
 /** Nacelle inlet: a rounded lip and the inner duct wall. */
@@ -112,10 +111,12 @@ export function mountFan(el: HTMLElement, opts: { animate: boolean }): void {
   rotor.add(blades);
   const cone = new THREE.Mesh(
     spinner(),
-    new THREE.MeshStandardMaterial({ color: 0x4a4f57, metalness: 0.9, roughness: 0.24 }),
+    new THREE.MeshStandardMaterial({ color: 0x3b4048, metalness: 0.8, roughness: 0.3 }),
   );
   rotor.add(cone);
-  rotor.add(new THREE.Mesh(spiral(), new THREE.MeshBasicMaterial({ color: 0xf2f0eb })));
+  rotor.add(
+    new THREE.Mesh(spinnerSeam(), new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.6 })),
+  );
   scene.add(rotor);
 
   // Core behind the fan (blocks the background) and the inlet.

@@ -1,10 +1,11 @@
-"""Screenshot every section of the landing page (desktop and phone) and record a scroll GIF.
+"""Screenshot every section of the landing page (3 viewports) and record a scroll GIF.
 
 Serves the built site (``site/dist``, from ``npm run build``) with ``vite preview`` on a free
 port, or uses ``--url``. With headless Chromium (Playwright) it writes
-``reports/figures/site/<section>_<device>.png`` (with ``?gl``, so the live WebGL scenes
-render even on this GPU-less software rasteriser), reduced-motion shots of the hero and engine,
-and with ``--gif`` (ffmpeg on PATH) ``reports/figures/site/scroll.gif``.
+``reports/figures/site/<section>_<device>.png`` at 1440×900, 1280×720 and 390×844 (with
+``?gl``, so the live WebGL scenes render even on this GPU-less software rasteriser),
+reduced-motion shots of the hero and engine, and with ``--gif`` (ffmpeg on PATH)
+``reports/figures/site/scroll.gif``.
 
 Usage::
 
@@ -27,7 +28,7 @@ from playwright.sync_api import Page, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 OUT = ROOT / "reports" / "figures" / "site"
-DEVICES = {"desktop": (1440, 900), "phone": (390, 844)}
+DEVICES = {"desktop": (1440, 900), "laptop": (1280, 720), "phone": (390, 844)}
 SETTLE_S = 1.6
 
 
@@ -71,12 +72,13 @@ def shots(page: Page) -> list[tuple[str, float]]:
     out = [
         ("1-hero", 0.0),
         ("2-reveal", top_of(page, ".reveal__text") - 0.3 * vh),
-        ("3-network", top_of(page, ".net__stage") - 0.1 * vh),
+        ("3-network", top_of(page, ".net")),
     ]
     out += [(f"4-engine-step{k + 1}", eng + pin_len * (k + 0.55) / 4) for k in range(4)]
     out += [
         ("5-honest", top_of(page, ".honest") + 0.55 * vh),
-        ("5-honest-cards", top_of(page, ".honest") + 1.35 * vh),
+        ("5-honest-cards", top_of(page, ".card:nth-child(1)") - 0.12 * vh),
+        ("5-honest-cards-2", top_of(page, ".card:nth-child(3)") - 0.3 * vh),
         ("6-numbers", top_of(page, ".nums")),
         ("6-numbers-2", top_of(page, ".num:nth-child(3)") - 0.1 * vh),
         ("7-close", top_of(page, ".close")),
@@ -86,7 +88,7 @@ def shots(page: Page) -> list[tuple[str, float]]:
 
 
 def shoot(base: str, browser_args: list[str]) -> list[Path]:
-    """Every section at both viewports, plus reduced-motion hero and engine on desktop."""
+    """Every section at each viewport, plus reduced-motion hero and engine on desktop."""
     OUT.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
     with sync_playwright() as pw:

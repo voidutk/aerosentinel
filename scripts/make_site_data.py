@@ -1,14 +1,14 @@
 """Build ``site/data.json`` (every number on the landing page) from ``reports/results/*.json``.
 
 Nothing on the landing page is typed by hand: each value here is read from a results JSON
-and carries its source (file stem + JSON path), so the page can cite it. The script also
-copies the figures the page shows from ``reports/figures/`` into ``site/public/figures/``.
+and carries its source (file stem + JSON path), so the page can cite it. The interlude
+charts are re-plotted on the page (in its palette) from the series written here.
 
 Standard library only, so the GitHub Pages workflow can run it with plain ``python3``.
 
 Usage::
 
-    python3 scripts/make_site_data.py          # write site/data.json + copy figures
+    python3 scripts/make_site_data.py          # write site/data.json
     python3 scripts/make_site_data.py --check  # exit 1 if the committed data.json is stale
 """
 
@@ -16,17 +16,14 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
 import sys
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "reports" / "results"
-FIGURES = ROOT / "reports" / "figures"
 SITE = ROOT / "site"
 OUT = SITE / "data.json"
-FIG_OUT = SITE / "public" / "figures"
 
 # Results files the page reads (stems), named once.
 DS02_RES = "ncmapss-ds02_lgbm_single-full-res-cap48-ds10"
@@ -42,14 +39,25 @@ CONFORMAL = {
 POOLED_CQR = "ncmapss-pooled_lgbm_cqr-single-full-res-caphs-ds10-a10"
 NETS = ("tcn", "tsmixer", "transformer")
 
-# Figures shown in the white interlude: file name -> caption (describes the figure, no number).
-FIGURE_CAPTIONS: dict[str, str] = {
-    "phase4_coverage.png": "Interval coverage per method on held-out engines",
-    "phase5_failure_vs_waste.png": "Failures against wasted life, per maintenance policy",
-    "ncmapss_residuals_over_life.png": "Healthy-baseline residuals drifting over an engine's life",
-    "ncmapss_phase4_attributions.png": "Which sensor residuals the models lean on, per engine",
-    "ncmapss_phase4_ds02_intervals.png": "RUL intervals for the DS02 test engines (illustrative)",
-    "ncmapss_phase3_model_comparison.png": "Deep nets and LightGBM under one protocol",
+# Sensor and policy names for the interlude charts (labels only; every value is read below).
+SENSORS = {
+    "T50": "LPT outlet temp",
+    "T48": "HPT outlet temp",
+    "Wf": "Fuel flow",
+    "P50": "LPT outlet pressure",
+}
+COVERAGE_METHODS = {
+    "cqr_unit": ("Unit-level CQR", True),
+    "cqr_split": ("Window-level CQR", True),
+    "qr_uncal": ("Quantile model, uncalibrated", False),
+    "ens_uncal": ("Fold ensemble, uncalibrated", False),
+}
+POLICIES = {
+    "fixed_pooled": "Fixed, one interval",
+    "fixed_subset": "Fixed, per subset",
+    "point": "Point threshold",
+    "conformal_a10": "Interval policy",
+    "oracle": "Oracle",
 }
 
 
@@ -235,21 +243,80 @@ def steps() -> list[dict[str, Any]]:
     ]
 
 
-def png_size(path: Path) -> tuple[int, int]:
-    """Width and height from a PNG header (so the page can reserve the space)."""
-    head = path.read_bytes()[:24]
-    if head[:8] != b"\x89PNG\r\n\x1a\n":
-        raise ValueError(f"not a PNG: {path}")
-    return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+def charts() -> dict[str, Any]:
+    """Series for the three interlude charts, re-plotted on the page in its own palette."""
+    pooled = load(POOLED_CQR)
+    a10 = pooled["summary"]
+    target = round(100 * (1 - float(pooled["alpha"])))
+    n = int(pooled["n_test_units"])
+    rows = []
+    for key, (label, calibrated) in COVERAGE_METHODS.items():
+        st = a10[key]["0.10"]
+        ci = st["bootstrap_ci_coverage"]
+        rows.append(
+            {
+                "label": label,
+                "calibrated": calibrated,
+                "pct": round(100 * float(st["coverage"]["mean"]), 1),
+                "lo": round(100 * float(ci["lo"]), 1),
+                "hi": round(100 * float(ci["hi"]), 1),
+            }
+        )
+    eda = load(EDA)["residual_drift"]
 
+    def sigma_range(vals: list[float]) -> str:
+        # Same formatting as the DETECT step figure, with true minus signs.
+        lo, hi = (f"{v:.2f}".replace("-", "\u2212") for v in (min(vals), max(vals)))
+        return f"{lo}–{hi} σ"
 
-def figures() -> list[dict[str, Any]]:
-    """Figure list for the page (paths relative to the site root) with pixel sizes."""
-    out = []
-    for name, cap in FIGURE_CAPTIONS.items():
-        w, h = png_size(FIGURES / name)
-        out.append({"src": f"figures/{name}", "caption": cap, "width": w, "height": h})
-    return out
+    sensors = [
+        {
+            "code": code,
+            "name": name,
+            "range": sigma_range([float(v["last5_mean"]) for v in eda[code].values()]),
+            "engines": [
+                {
+                    "unit": int(u),
+                    "pre": round(float(v["pre_onset_mean"]), 3),
+                    "last5": round(float(v["last5_mean"]), 3),
+                }
+                for u, v in eda[code].items()
+            ],
+        }
+        for code, name in SENSORS.items()
+    ]
+    n_eng = len(sensors[0]["engines"])
+    pol = load(POLICY)["results"]["test"]["policies"]
+    points = [
+        {
+            "key": k,
+            "label": label,
+            "failures": round(float(pol[k]["n_failures"]["mean"]), 2),
+            "waste": round(float(pol[k]["mean_waste"]["mean"]), 1),
+            "highlight": k == "conformal_a10",
+        }
+        for k, label in POLICIES.items()
+    ]
+    n_pol = int(pol["conformal_a10"]["n_engines"])
+    return {
+        "coverage": {
+            "caption": f"Coverage on {n} held-out engines, {target} % target",
+            "target_pct": target,
+            "rows": rows,
+            "source": _src(POOLED_CQR, "summary/*/0.10/{coverage,bootstrap_ci_coverage}"),
+        },
+        "drift": {
+            "caption": f"Residuals before damage vs last 5 flights, {n_eng} engines",
+            "sensors": sensors,
+            "source": _src(EDA, "residual_drift/*/*/{pre_onset_mean,last5_mean}"),
+        },
+        "policy": {
+            "caption": f"Failures vs wasted life per policy, {n_pol} engines",
+            "n_engines": n_pol,
+            "points": points,
+            "source": _src(POLICY, "results/test/policies/*/{n_failures,mean_waste}/mean"),
+        },
+    }
 
 
 def num(x: float, digits: int) -> str:
@@ -307,18 +374,12 @@ def build() -> dict[str, Any]:
         "numbers": numbers,
         "display": display(numbers),
         "steps": steps(),
-        "figures": figures(),
+        "charts": charts(),
     }
 
 
 def render(data: dict[str, Any]) -> str:
     return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
-
-
-def copy_figures() -> None:
-    FIG_OUT.mkdir(parents=True, exist_ok=True)
-    for name in FIGURE_CAPTIONS:
-        shutil.copy2(FIGURES / name, FIG_OUT / name)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -333,8 +394,7 @@ def main(argv: list[str] | None = None) -> int:
         print("site/data.json is up to date")
         return 0
     OUT.write_text(text)
-    copy_figures()
-    print(f"wrote {OUT.relative_to(ROOT)} and {len(FIGURE_CAPTIONS)} figures")
+    print(f"wrote {OUT.relative_to(ROOT)}")
     return 0
 
 

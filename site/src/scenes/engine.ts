@@ -181,7 +181,7 @@ interface Station {
   at: [number, number, number];
   codes: string[];
   note: string;
-  /** Hang the label below the point (keeps the turbine labels clear of the step text). */
+  /** Preferred side: hang the label below the point. Placement may flip it to avoid overlaps. */
   down?: boolean;
 }
 const STATIONS: Station[] = [
@@ -194,13 +194,68 @@ const STATIONS: Station[] = [
   { part: "lpt", at: [2.14, -0.98, 0.1], codes: ["T50", "P50"], note: "LPT exit", down: true },
 ];
 
+/** A rectangle in the labels layer's coordinates (CSS px; the layer covers the pinned frame). */
+export interface Box {
+  l: number;
+  t: number;
+  r: number;
+  b: number;
+}
+const hit = (a: Box, b: Box) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
+const grow = (b: Box, p: number): Box => ({ l: b.l - p, t: b.t - p, r: b.r + p, b: b.b + p });
+
+/** A snapshot for tests (exposed as `window.__engineState` by main.ts). */
+export interface EngineDebug {
+  explode: number;
+  orbit: number;
+  narrow: boolean;
+  /** World position of each component group: [x, y, z]. */
+  groups: Record<string, [number, number, number]>;
+  /** Each label: the projected station point (`anchor`, px), its text box and its leader box. */
+  labels: {
+    codes: string;
+    part: string;
+    shown: boolean;
+    opacity: number;
+    anchor: [number, number];
+    box: Box;
+    lead: Box;
+  }[];
+  /** Areas labels must not cover: nav, step counter, step text, giant word. */
+  zones: Box[];
+  /** The step text's boxes (all four steps) and the engine drawing's screen box. */
+  steps: Box[];
+  engine: Box;
+}
+
 export interface EngineScene {
-  /** 0 = assembled, 1 = fully exploded; `orbit` 0..1 turns the camera slowly. */
+  /** 0 = assembled, 1 = fully exploded (a little more opens further); `orbit` 0..1 turns the camera. */
   set(explode: number, orbit: number): void;
   /** 0..1 blend of the turbine section's lines to mint. */
   setHot(h: number): void;
   /** 0..1 opacity of the sensor labels. */
   setLabels(o: number): void;
+  /** Re-read the page layout the labels avoid (after a resize or a ScrollTrigger refresh). */
+  refreshLayout(): void;
+  debug(): EngineDebug;
+}
+
+interface Label {
+  s: Station;
+  div: HTMLElement;
+  t: HTMLElement;
+  v: THREE.Vector3;
+  /** Text block size, measured once per layout. */
+  w: number;
+  h: number;
+  /** Last placement, tried first next frame so labels don't hop between equal choices. */
+  last: { stem: number; down: boolean; align: "start" | "end" | "mid" } | null;
+  anchor: [number, number];
+  /** Text box and leader box of the current placement. */
+  box: Box;
+  lead: Box;
+  shown: boolean;
+  css: string;
 }
 
 export function mountEngine(el: HTMLElement, labelsEl: HTMLElement): EngineScene {
@@ -216,9 +271,8 @@ export function mountEngine(el: HTMLElement, labelsEl: HTMLElement): EngineScene
   const hotMat = lineMat.clone();
 
   const groups = new Map<string, THREE.Group>();
-  const parts = buildParts();
   const root = new THREE.Group();
-  for (const p of parts) {
+  for (const p of buildParts()) {
     const g = new THREE.Group();
     g.add(new THREE.LineSegments(mergeGeometries(p.lines)!, p.turbine ? hotMat : lineMat));
     g.add(new THREE.Mesh(mergeGeometries(p.fills.map((f) => f.toNonIndexed()))!, fillMat));
@@ -239,46 +293,197 @@ export function mountEngine(el: HTMLElement, labelsEl: HTMLElement): EngineScene
   );
   scene.add(root);
 
-  // Labels: one element per station, positioned from the projected station point.
-  const labels = STATIONS.map((s) => {
+  // All state and helpers are declared before stage.onResize below, which calls back at once.
+  const pin = labelsEl.parentElement as HTMLElement;
+  const labels: Label[] = STATIONS.map((s) => {
     const div = document.createElement("div");
-    div.className = s.down ? "slabel down" : "slabel";
-    div.innerHTML = `<b>${s.codes.join(" ")}</b><small>${s.note}</small>`;
+    div.className = "slabel";
+    div.innerHTML = `<span class="slabel__t"><b>${s.codes.join(" ")}</b><small>${s.note}</small></span>`;
     labelsEl.appendChild(div);
-    return { s, div, v: new THREE.Vector3() };
+    const t = div.firstElementChild as HTMLElement;
+    return { s, div, t, v: new THREE.Vector3(), w: 0, h: 0, last: null, anchor: [0, 0], box: { l: 0, t: 0, r: 0, b: 0 }, lead: { l: 0, t: 0, r: 0, b: 0 }, shown: false, css: "" };
   });
   let labelOpacity = 0;
-
-  // Phones: engine centred, filling the width. Desktop: engine centred at ~38 % of the width
-  // (a view offset), leaving the right column to the step text.
+  let zones: Box[] = [];
+  let stepZones: Box[] = [];
+  let wordZone: Box | null = null;
   let narrow = false;
   let state = { explode: 0, orbit: 0 };
-  stage.onResize((w, h) => {
-    narrow = window.innerWidth <= 760;
-    if (narrow) camera.clearViewOffset();
-    else camera.setViewOffset(w * 1.2, h, w * 0.2, 0, w, h);
-    apply();
-  });
+
   /** Camera distance that fits a projected half-length into `frac` of the canvas width. */
   function fitDistance(halfLen: number, frac: number): number {
     const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
     return (halfLen * 0.5) / (frac * tanH);
   }
 
-  function placeLabels() {
-    const canvas = stage.renderer.domElement;
-    const ox = canvas.offsetLeft + (el.offsetLeft || 0);
-    const oy = el.offsetTop;
+  /**
+   * Read the layout once (not per frame): label sizes, and the areas labels must stay out of:
+   * the fixed nav, the step counter, the step text (the union of all four steps, ignoring their
+   * slide transforms, so labels don't jump when the step changes) and the giant word.
+   */
+  function refreshLayout() {
     for (const l of labels) {
-      const g = groups.get(l.s.part)!;
-      l.v.set(...l.s.at).applyMatrix4(g.matrixWorld).project(camera);
+      l.w = l.t.offsetWidth;
+      l.h = l.t.offsetHeight;
+    }
+    const o = labelsEl.getBoundingClientRect();
+    const local = (r: DOMRect, p: number) =>
+      grow({ l: r.left - o.left, t: r.top - o.top, r: r.right - o.left, b: r.bottom - o.top }, p);
+    const out: Box[] = [];
+    // The nav is fixed: its viewport box is its box in the pinned frame.
+    for (const sel of [".nav__pill", ".nav__brand"]) {
+      const r = document.querySelector(sel)?.getBoundingClientRect();
+      if (r) out.push(grow({ l: r.left, t: r.top, r: r.right, b: r.bottom }, 10));
+    }
+    const head = pin.querySelector(".engine__head");
+    if (head) out.push(local(head.getBoundingClientRect(), 14));
+    const stepsEl = pin.querySelector<HTMLElement>(".engine__steps");
+    stepZones = [];
+    if (stepsEl) {
+      const c = stepsEl.getBoundingClientRect();
+      stepsEl.querySelectorAll<HTMLElement>(".step").forEach((st) => {
+        stepZones.push(local(new DOMRect(c.left, c.top + st.offsetTop, c.width, st.offsetHeight), 14));
+      });
+    }
+    out.push(...stepZones);
+    // Last on purpose: placement lets leaders (not text) cross the giant word.
+    const word = pin.querySelector(".engine__word");
+    wordZone = word ? local(word.getBoundingClientRect(), 6) : null;
+    out.push(wordZone ?? { l: 0, t: 0, r: 0, b: 0 });
+    zones = out;
+  }
+
+  /**
+   * Collision-aware placement. Each label hangs from its station on a vertical leader. Candidates,
+   * in order of preference: the label's previous spot, then short to long leaders, its own side
+   * (up or down) before the other, text starting at the leader, ending at it, or centred on it.
+   * A candidate is taken if its text stays inside the frame, out of the keep-out areas and clear
+   * of the other labels' text, leaders and station dots, and its leader stays out of the hard
+   * keep-out areas (it may cross the giant word) and clear of other text and dots. Greedy
+   * placement depends on the order, so a few orders are tried and the one showing the most
+   * labels wins. Labels move; the engine never changes to make room. A label with no clear spot
+   * is hidden rather than drawn over the step text (the e2e test checks all are shown at
+   * steps 02-04).
+   */
+  type Cand = { stem: number; down: boolean; align: "start" | "end" | "mid" };
+  type Geom = { left: number; top: number; text: Box; lead: Box };
+  function placeLabels() {
+    const ox = el.offsetLeft;
+    const oy = el.offsetTop;
+    const W = labelsEl.clientWidth;
+    const H = labelsEl.clientHeight;
+    const stems = narrow ? [14, 26, 40, 56, 74, 96] : [26, 44, 64, 88, 116, 148];
+    const hard = zones.slice(0, -1);
+    const word = zones.slice(-1);
+    const pts = labels.map((l) => {
+      l.v.set(...l.s.at).applyMatrix4(groups.get(l.s.part)!.matrixWorld).project(camera);
       const x = ox + ((l.v.x + 1) / 2) * stage.size.w;
       const y = oy + ((1 - l.v.y) / 2) * stage.size.h;
-      const hgt = l.div.offsetHeight;
-      const ty = l.s.down ? y - 4 : y - hgt + 4;
-      l.div.style.transform = `translate(${x - 4}px, ${ty}px)`;
-      l.div.style.opacity = String(labelOpacity);
+      l.anchor = [x, y];
+      return { l, x, y, dot: { l: x - 5, t: y - 5, r: x + 5, b: y + 5 } };
+    });
+    const geom = (l: Label, x: number, y: number, c: Cand): Geom => {
+      const w = Math.max(l.w, 7);
+      const left = c.align === "start" ? x - 3.5 : c.align === "end" ? x + 3.5 - w : x - w / 2;
+      // Column: text, 2 px gap, leader, 2 px gap, 7 px dot centred on the station (or reversed).
+      const top = c.down ? y - 3.5 : y - l.h - c.stem - 7.5;
+      const tt = c.down ? y + 7.5 + c.stem : top;
+      const text: Box = { l: left, t: tt, r: left + w, b: tt + l.h };
+      const lead: Box = c.down
+        ? { l: x - 1, t: y + 4, r: x + 1, b: y + 5.5 + c.stem }
+        : { l: x - 1, t: top + l.h + 2, r: x + 1, b: y - 4 };
+      return { left, top, text, lead };
+    };
+    const pass = (order: typeof pts) => {
+      const texts: Box[] = [];
+      const leads: Box[] = [];
+      const out = new Map<Label, { c: Cand; g: Geom } | null>();
+      let stemSum = 0;
+      for (const p of order) {
+        const { l, x, y } = p;
+        const others = pts.filter((o) => o !== p).map((o) => o.dot);
+        const cands: Cand[] = l.last ? [l.last] : [];
+        for (const stem of stems)
+          for (const down of l.s.down ? [true, false] : [false, true])
+            for (const align of ["start", "end", "mid"] as const) cands.push({ stem, down, align });
+        let found: { c: Cand; g: Geom } | null = null;
+        for (const c of cands) {
+          const g = geom(l, x, y, c);
+          const t = g.text;
+          if (t.l < 4 || t.r > W - 4 || t.t < 2 || t.b > H - 2) continue;
+          if (hard.some((z) => hit(t, z) || hit(g.lead, z)) || word.some((z) => hit(t, z))) continue;
+          if (texts.some((q) => hit(grow(t, 6), q)) || leads.some((q) => hit(grow(t, 3), q))) continue;
+          if (texts.some((q) => hit(g.lead, grow(q, 2)))) continue;
+          if (others.some((d) => hit(t, d) || hit(g.lead, d))) continue;
+          found = { c, g };
+          break;
+        }
+        out.set(l, found);
+        if (found) {
+          texts.push(found.g.text);
+          leads.push(found.g.lead);
+          stemSum += found.c.stem;
+        }
+      }
+      const shown = [...out.values()].filter(Boolean).length;
+      return { out, score: shown * 1e6 - stemSum };
+    };
+    const byX = [...pts].sort((a, b) => a.x - b.x);
+    const orders = [byX, [...byX].reverse(), [...pts].sort((a, b) => a.y - b.y), [...pts].sort((a, b) => b.y - a.y)];
+    let best = pass(orders[0]);
+    for (const o of orders.slice(1)) {
+      if ([...best.out.values()].every(Boolean)) break;
+      const r = pass(o);
+      if (r.score > best.score) best = r;
     }
+    for (const l of labels) {
+      const f = best.out.get(l) ?? null;
+      l.last = f?.c ?? null;
+      l.shown = f !== null;
+      if (f) {
+        l.box = f.g.text;
+        l.lead = f.g.lead;
+      }
+      const hot = l.div.classList.contains("hot") ? " hot" : "";
+      const c = f?.c;
+      const cls = `slabel${c?.down ? " down" : ""}${c && c.align !== "start" ? ` ${c.align}` : ""}${hot}`;
+      const css = f ? `${cls}|${c!.stem}|${Math.round(f.g.left)},${Math.round(f.g.top)}|${labelOpacity}` : `${cls}|hidden`;
+      if (css !== l.css) {
+        l.css = css;
+        l.div.className = cls;
+        if (f) {
+          l.div.style.setProperty("--stem", `${c!.stem}px`);
+          l.div.style.transform = `translate(${Math.round(f.g.left)}px, ${Math.round(f.g.top)}px)`;
+        }
+        l.div.style.opacity = String(f ? labelOpacity : 0);
+      }
+    }
+  }
+
+  // Each part's box in its own (unexploded) frame, for measuring the engine on screen.
+  const partBoxes = [...groups.values()].map((g) => ({ g, box: new THREE.Box3().setFromObject(g) }));
+  const corner = new THREE.Vector3();
+
+  /** The engine's screen box (labels-layer px) at the current camera. */
+  function extent(): Box {
+    const ox = el.offsetLeft;
+    const oy = el.offsetTop;
+    let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+    for (const { g, box } of partBoxes) {
+      for (let i = 0; i < 8; i++) {
+        corner
+          .set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z)
+          .add(g.position)
+          .project(camera);
+        const x = ox + ((corner.x + 1) / 2) * stage.size.w;
+        const y = oy + ((1 - corner.y) / 2) * stage.size.h;
+        l = Math.min(l, x);
+        r = Math.max(r, x);
+        t = Math.min(t, y);
+        b = Math.max(b, y);
+      }
+    }
+    return { l, t, r, b };
   }
 
   function apply() {
@@ -290,19 +495,63 @@ export function mountEngine(el: HTMLElement, labelsEl: HTMLElement): EngineScene
     // Camera: three-quarter view from the front left, swinging round as the steps advance.
     const az = THREE.MathUtils.degToRad(-58 + 26 * state.orbit);
     const el_ = THREE.MathUtils.degToRad(22 - 8 * state.orbit);
-    const dist = fitDistance(2.9 + 1.9 * e, narrow ? 0.5 : 0.27);
-    camera.position.set(
-      dist * Math.cos(el_) * Math.sin(az) * -1,
-      dist * Math.sin(el_),
-      dist * Math.cos(el_) * Math.cos(az),
-    );
-    camera.lookAt(0, -0.05, 0);
+    let dist = fitDistance(2.9 + 1.9 * e, narrow ? 0.5 : 0.27);
+    const place = () => {
+      camera.position.set(
+        dist * Math.cos(el_) * Math.sin(az) * -1,
+        dist * Math.sin(el_),
+        dist * Math.cos(el_) * Math.cos(az),
+      );
+      camera.lookAt(0, -0.05, 0);
+      camera.updateMatrixWorld();
+    };
+    place();
+    // Keep the drawing clear of the step text and of the giant word: zoom out about the view
+    // centre when the engine's screen box would reach them (wide screens: the text column on
+    // the right; phones: the text below). The orbit and the late opening change the projected
+    // length, so this is checked on every update. Under reduced motion the labels layer and
+    // the word are not displayed and the steps sit below the canvas: nothing to avoid.
+    if (labelsEl.offsetParent !== null) {
+      const stepsL = stepZones.length ? Math.min(...stepZones.map((z) => z.l)) : Infinity;
+      const stepsT = stepZones.length ? Math.min(...stepZones.map((z) => z.t)) : Infinity;
+      const limitR = narrow ? labelsEl.clientWidth - 8 : Math.min(labelsEl.clientWidth - 8, stepsL - 24);
+      const limitB = Math.min(
+        labelsEl.clientHeight - 8,
+        (wordZone && wordZone.b > wordZone.t ? wordZone.t : Infinity) - 8,
+        narrow ? stepsT - 8 : Infinity,
+      );
+      const cx = el.offsetLeft + (narrow ? 0.5 : 0.4) * stage.size.w; // principal point (view offset)
+      const cy = el.offsetTop + 0.5 * stage.size.h;
+      // A limit at or behind the view centre can't be met by zooming: ignore it. Cap at 2x.
+      const need = (reach: number, room: number) => (room > 40 ? reach / room : 1);
+      const fitted = dist;
+      for (let i = 0; i < 3; i++) {
+        const b = extent();
+        const k = Math.max(1, need(b.r - cx, limitR - cx), need(b.b - cy, limitB - cy));
+        if (k <= 1.001) break;
+        dist = Math.min(dist * k, fitted * 2);
+        place();
+      }
+    }
     root.updateMatrixWorld(true);
     stage.render();
     placeLabels();
   }
 
-  apply();
+  // Phones: engine centred, filling the width. Desktop: engine centred at ~38 % of the width
+  // (a view offset), leaving the right column to the step text.
+  stage.onResize((w, h) => {
+    narrow = window.innerWidth <= 760;
+    if (narrow) camera.clearViewOffset();
+    else camera.setViewOffset(w * 1.2, h, w * 0.2, 0, w, h);
+    refreshLayout();
+    apply();
+  });
+  document.fonts?.ready.then(() => {
+    refreshLayout();
+    placeLabels();
+  });
+
   return {
     set(explode, orbit) {
       state = { explode, orbit };
@@ -310,12 +559,42 @@ export function mountEngine(el: HTMLElement, labelsEl: HTMLElement): EngineScene
     },
     setHot(h) {
       hotMat.color.copy(PAPER).lerp(MINT, h);
-      labels.forEach((l) => l.div.classList.toggle("hot", h > 0.5 && ["hpt", "lpt"].includes(l.s.part)));
+      labels.forEach((l) => {
+        l.div.classList.toggle("hot", h > 0.5 && ["hpt", "lpt"].includes(l.s.part));
+        l.css = "";
+      });
       stage.render();
+      placeLabels();
     },
     setLabels(o) {
       labelOpacity = o;
       placeLabels();
+    },
+    refreshLayout() {
+      refreshLayout();
+      placeLabels();
+    },
+    debug() {
+      const pos: Record<string, [number, number, number]> = {};
+      groups.forEach((g, k) => (pos[k] = [g.position.x, g.position.y, g.position.z]));
+      return {
+        explode: state.explode,
+        orbit: state.orbit,
+        narrow,
+        groups: pos,
+        labels: labels.map((l) => ({
+          codes: l.s.codes.join(" "),
+          part: l.s.part,
+          shown: l.shown,
+          opacity: l.shown ? labelOpacity : 0,
+          anchor: [...l.anchor] as [number, number],
+          box: { ...l.box },
+          lead: { ...l.lead },
+        })),
+        zones: zones.map((z) => ({ ...z })),
+        steps: stepZones.map((z) => ({ ...z })),
+        engine: extent(),
+      };
     },
   };
 }

@@ -172,25 +172,78 @@ export async function mountAirliner(
   const { scene, camera } = stage;
   const geos = opts.glb ? await loadGlb(opts.glb) : airlinerParts();
   const plane = lineArt(geos, opts.glb ? 30 : 18);
+  // frame: placement in the sky (set on resize); rig: the bob; plane: heading, bank, pitch.
+  const frame = new THREE.Group();
   const rig = new THREE.Group();
   rig.add(plane);
-  scene.add(rig);
+  frame.add(rig);
+  scene.add(frame);
 
   // Heading towards the viewer's right, seen from slightly below and in front. Euler order
   // YXZ: yaw first, then bank (X) and pitch (Z) about the aircraft's own axes.
   const HEADING = -0.92;
+  const REST = { x: 0.05, y: HEADING, z: 0 };
   plane.rotation.order = "YXZ";
-  plane.rotation.y = HEADING;
-  // Fit the aircraft to the canvas width and float it in the upper part of the sky
-  // (a vertical view offset), seen from slightly below and in front.
+  plane.rotation.set(REST.x, REST.y, REST.z);
+
+  // The line-art vertices (every 3rd), for measuring the plane's on-screen box.
+  const lines = plane.children.find((c) => (c as THREE.LineSegments).isLineSegments) as THREE.LineSegments;
+  const pos = lines.geometry.getAttribute("position");
+  const pts: THREE.Vector3[] = [];
+  for (let i = 0; i < pos.count; i += 3) pts.push(new THREE.Vector3().fromBufferAttribute(pos, i));
+  const v = new THREE.Vector3();
+  const ELEV = THREE.MathUtils.degToRad(-11);
+
+  /** Screen box (px) of the plane in its rest pose with the camera at distance d. */
+  function measure(d: number, w: number, h: number) {
+    camera.position.set(0, d * Math.sin(ELEV), d * Math.cos(ELEV));
+    camera.lookAt(0, 0, 0);
+    camera.updateMatrixWorld();
+    const saved = plane.rotation.clone();
+    const savedY = rig.position.y;
+    plane.rotation.set(REST.x, REST.y, REST.z);
+    rig.position.y = 0;
+    frame.updateMatrixWorld(true);
+    let l = Infinity, r = -Infinity, t = Infinity, b = -Infinity;
+    for (const p of pts) {
+      v.copy(p).applyMatrix4(plane.matrixWorld).project(camera);
+      const x = ((v.x + 1) / 2) * w;
+      const y = ((1 - v.y) / 2) * h;
+      l = Math.min(l, x);
+      r = Math.max(r, x);
+      t = Math.min(t, y);
+      b = Math.max(b, y);
+    }
+    plane.rotation.copy(saved);
+    rig.position.y = savedY;
+    return { l, r, t, b };
+  }
+
+  // Frame the aircraft from its measured screen box: ~76 % of the width (25 % larger than
+  // the first version), but never taller than the band between the nav and the closing
+  // title, centred in that band. The bob and bank stay inside the margins.
   stage.onResize((w, h) => {
     const narrow = window.innerWidth <= 760;
-    const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
-    const d = Math.max((3.7 * 0.5) / ((narrow ? 0.28 : 0.27) * tanH), 9);
-    const el = THREE.MathUtils.degToRad(-11);
-    camera.position.set(0, d * Math.sin(el), d * Math.cos(el));
-    camera.lookAt(0, 0, 0);
-    camera.setViewOffset(w, h * 1.4, 0, h * (narrow ? 0.46 : 0.42), w, h);
+    camera.clearViewOffset();
+    const body = el.parentElement?.querySelector<HTMLElement>(".close__body");
+    const top = narrow ? 96 : 124; // below the fixed nav, with room for the bob and bank
+    const bottom = (body ? body.offsetTop : h * 0.6) - (narrow ? 32 : 48);
+    const maxW = 0.76 * w;
+    const maxH = Math.max(80, bottom - top);
+    frame.position.set(0, 0, 0);
+    let d = 20;
+    for (let i = 0; i < 3; i++) {
+      const m = measure(d, w, h);
+      d /= Math.min(maxW / (m.r - m.l), maxH / (m.b - m.t));
+    }
+    const m = measure(d, w, h);
+    // Shift along the camera's right and up axes to centre the box in the band.
+    const perPx = (2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / h;
+    const dx = (w / 2 - (m.l + m.r) / 2) * perPx;
+    const dy = ((top + bottom) / 2 - (m.t + m.b) / 2) * perPx;
+    const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+    const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+    frame.position.addScaledVector(right, dx).addScaledVector(up, -dy);
   });
 
   stage.onFrame((_dt, t) => {
@@ -199,6 +252,5 @@ export async function mountAirliner(
     plane.rotation.z = Math.sin(t * 0.55 + 0.8) * 0.025; // pitch with the bob
     plane.rotation.y = HEADING + Math.sin(t * 0.38 - 0.6) * 0.05; // yaw follows the bank
   });
-  plane.rotation.x = 0.05;
   stage.render();
 }

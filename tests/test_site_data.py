@@ -27,13 +27,13 @@ def test_committed_data_json_is_current() -> None:
 def test_every_source_exists_and_every_value_is_set() -> None:
     data = json.loads(sd.OUT.read_text())
     assert None not in _walk(data)
-    sources = [s for block in data["numbers"].values() for s in block["sources"]] + [
-        step["source"] for step in data["steps"]
-    ]
+    sources = (
+        [s for block in data["numbers"].values() for s in block["sources"]]
+        + [step["source"] for step in data["steps"]]
+        + [c["source"] for c in data["charts"].values()]
+    )
     for s in sources:
         assert (sd.RESULTS / f"{s['file']}.json").exists(), s
-    for f in data["figures"]:
-        assert (sd.FIGURES / f["src"].split("/")[-1]).exists(), f
 
 
 def test_values_match_their_source_paths() -> None:
@@ -48,6 +48,25 @@ def test_values_match_their_source_paths() -> None:
     assert n["coverage"]["max_pct"] == round(max(covs), 1)
     for p, s in zip(n["failures"]["policies"], n["failures"]["sources"], strict=True):
         assert p["failures"] == round(sd.get(sd.load(s["file"]), s["path"]), 2)
+
+
+def test_chart_series_match_the_results() -> None:
+    """The re-plotted interlude charts use the results' own values."""
+    c = json.loads(sd.OUT.read_text())["charts"]
+    pooled = sd.load(sd.POOLED_CQR)["summary"]
+    for row, key in zip(c["coverage"]["rows"], sd.COVERAGE_METHODS, strict=True):
+        assert row["pct"] == round(100 * pooled[key]["0.10"]["coverage"]["mean"], 1)
+    pol = sd.load(sd.POLICY)["results"]["test"]["policies"]
+    for p in c["policy"]["points"]:
+        assert p["failures"] == round(pol[p["key"]]["n_failures"]["mean"], 2)
+        assert p["waste"] == round(pol[p["key"]]["mean_waste"]["mean"], 1)
+    eda = sd.load(sd.EDA)["residual_drift"]
+    for sensor in c["drift"]["sensors"]:
+        for e in sensor["engines"]:
+            assert e["last5"] == round(eda[sensor["code"]][str(e["unit"])]["last5_mean"], 3)
+    # The chart's T50 range and the DETECT step figure are the same number, formatted once.
+    t50 = next(s for s in c["drift"]["sensors"] if s["code"] == "T50")
+    assert t50["range"] == json.loads(sd.OUT.read_text())["steps"][0]["figure"]
 
 
 def test_display_drops_zero_fraction() -> None:
